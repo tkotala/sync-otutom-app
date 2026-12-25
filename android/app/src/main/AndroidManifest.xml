@@ -19,6 +19,8 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <queries><package android:name="moe.shizuku.privileged.api" /></queries>
+
     <!-- Zálohování vypnuté: klíč zařízení nesmí odejít do cloudu ani se zdvojit. -->
     <application
         android:allowBackup="false"
@@ -44,5 +46,12 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".HlidacReceiver" android:exported="false" />
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

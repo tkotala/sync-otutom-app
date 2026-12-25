@@ -175,6 +175,15 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun baterie() = runOnUiThread { zadostBaterie() }
 
+        /** Hlídání přes Shizuku; výsledek stránka uvidí po překreslení. */
+        @JavascriptInterface
+        fun shizuku(zap: Boolean) = runOnUiThread {
+            Drzeni.prepni(applicationContext, zap) { runOnUiThread { web?.evaluateJavascript("drawSet()", null) } }
+        }
+
+        @JavascriptInterface
+        fun shizukuOtevri() = runOnUiThread { Drzeni.otevri(this@MainActivity) }
+
         /** Povolit Bluetooth; po dvojím odmítnutí se systém už neptá, pak pomůže jen jeho nastavení. */
         @JavascriptInterface
         fun bluetooth() = runOnUiThread {

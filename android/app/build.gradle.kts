@@ -34,4 +34,6 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // Skener si o přístup ke kameře říká přes androidx.core, ale mezi svými závislostmi ho neuvádí; bez něj aplikace padá.
     implementation("androidx.core:core:1.17.0")
+    implementation("dev.rikka.shizuku:api:13.1.5") // hlídání běhu, viz Drzeni.kt
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 }

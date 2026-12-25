@@ -92,6 +92,15 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   if (await p.$('text=opakovaně ukončuje')) errs.push('upozornění na ukončování přišlo už po 2 závadách');
   await p.fill('#sBT', '35'); await p.click('#bBT'); await p.waitForSelector('text=Uloženo');
   await p.evaluate(() => { window.B = { skryte: true, baterie: true, zavady: { system: 3, pad: 1 } }; document.activeElement.blur(); window.onBack(); }); await p.waitForSelector('text=opakovaně ukončuje'); await p.waitForSelector('text=Zase ho ukazovat'); await over(p, 'upozornění');
+  // Shizuku: karta jen když je v telefonu, zapíná se výslovně, zastavené to řekne.
+  if (await p.$('#cShizuku')) errs.push('karta Shizuku bez Shizuku');
+  await p.evaluate(() => { window.B.shizuku = { stav: 'zeptat', zapnuto: false, zruseno: 0, polozky: {} }; window.SyncNative.shizukuOtevri = () => {};
+    window.SyncNative.shizuku = z => { window.B.shizuku = { stav: 'ok', zapnuto: z, zruseno: 2, polozky: { baterie: true, pozadi: true, opravneni: false } }; setTimeout(() => drawSet(), 50); }; drawSet(); });
+  await p.waitForSelector('#cShizuku'); if (await p.isChecked('#cShizuku')) errs.push('Shizuku je zapnuté samo');
+  await p.click('#cShizuku'); await p.waitForSelector('text=✓ výjimka z úspory baterie'); await p.waitForSelector('text=✗ oprávnění zůstanou'); await p.waitForSelector('text=obnovila: 2×'); await over(p, 'Shizuku');
+  await p.evaluate(() => { window.B.shizuku.stav = 'stoji'; drawSet(); }); await p.waitForSelector('text=Shizuku teď neběží'); await p.waitForSelector('text=Otevřít Shizuku'); await over(p, 'Shizuku neběží');
+  const malo = await p.evaluate(() => folderLine({ ...state.folders[0], state: 'malo-mista', short: 3 * 2 ** 30, left: 2 }, {}));
+  console.log('málo místa:', malo); if (malo[0] !== 'bad' || !malo[1].includes('málo místa')) errs.push('málo místa se nehlásí');
   // Opožděná odpověď na dotaz odeslaný před uložením nesmí vrátit staré údaje.
   await p.click('#back'); await p.click('#folders >> text=Upravit'); await p.fill('#fName', 'Nový název'); let brzdit = true;
   await p.route('**/api/state', async r => { const x = await r.fetch(); if (brzdit) { brzdit = false; await new Promise(z => setTimeout(z, 1500)); } await r.fulfill({ response: x }); });

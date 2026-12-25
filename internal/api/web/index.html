@@ -228,6 +228,18 @@ function behCard(b) {
     el('button', { id: 'bBeh', style: 'margin-top:10px', on: () => window.SyncNative.oznameni() }, b.skryte ? T('Zase ho ukazovat', 'Show it again') : T('Skrýt oznámení', 'Hide notification')),
     b.skryte ? null : el('small', { style: 'display:block;margin-top:6px' }, T('Otevře se nastavení telefonu, tam ho vypni.', 'The phone settings open; turn it off there.'))) : '';
 }
+// Jen když je Shizuku v telefonu. Mění nastavení telefonu, proto se zapíná výslovně a říká, co drží.
+function shizukuCard(b) {
+  const s = b?.shizuku; if (!s || s.stav === 'chybi') return '';
+  const N = window.SyncNative, name = { baterie: T('výjimka z úspory baterie', 'battery saving exemption'), pozadi: T('neomezený běh na pozadí', 'unrestricted background use'), opravneni: T('oprávnění zůstanou i při nepoužívání', 'permissions are kept when unused'), start: T('automatické spouštění', 'autostart') };
+  const list = Object.entries(s.polozky);
+  return el('div', { className: 'card' }, el('div', { className: 'name' }, T('Hlídat běh přes Shizuku', 'Guard running with Shizuku')),
+    el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'cShizuku', checked: s.zapnuto, disabled: !s.zapnuto && s.stav === 'stoji', onchange: e => N.shizuku(e.target.checked) }), T('Aplikace si v telefonu sama udrží povolený běh a po ukončení systémem se znovu spustí', 'The app keeps itself allowed to run and restarts after the system stops it')),
+    s.stav === 'stoji' ? el('div', { className: s.zapnuto ? 'warn' : 'dim' }, T('Shizuku teď neběží.', 'Shizuku is not running.')) : null,
+    s.stav === 'stoji' ? el('button', { style: 'margin-top:8px', on: () => N.shizukuOtevri() }, T('Otevřít Shizuku', 'Open Shizuku')) : null,
+    ...(s.zapnuto ? list.map(([k, ok]) => el('div', { className: ok ? 'ok' : 'bad' }, (ok ? '✓ ' : '✗ ') + (name[k] || k))) : []),
+    s.zapnuto && s.zruseno ? el('small', { style: 'display:block;margin-top:6px' }, T('Telefon to zrušil a aplikace obnovila: ', 'Reset by the phone and restored: ') + s.zruseno + '×') : null);
+}
 
 function drawSet() {
   const b = beh();
@@ -241,7 +253,7 @@ function drawSet() {
     state.logErr ? el('div', { className: 'bad' }, state.logErr) : null,
     el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', on: act(async () => {
       await api('prefs', { name: $('sName').value, received: $('sRecv').value.trim(), logDir: $('sLog').value.trim() }); await api('keep', { keep: +$('sKeep').value || 0 }); msg(T('Uloženo', 'Saved')); }) }, T('Uložit', 'Save')))),
-    limitCard(), btCard() || '', behCard(b), updateCard(),
+    limitCard(), btCard() || '', behCard(b), shizukuCard(b), updateCard(),
     ...state.peers.map(p => {
       const a = el('input', { type: 'text', id: 'a' + p.id, placeholder: '100.x.y.z', autocomplete: 'off' });
       return el('div', { className: 'card' }, el('div', { className: 'name' }, p.name),

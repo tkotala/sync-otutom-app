@@ -97,6 +97,7 @@ object Pady {
         val druhy = (0 until h.length()).map { h.getJSONObject(it) }.filter { it.getLong("konec") > od }.groupingBy { it.getString("proc") }.eachCount()
         return JSONObject().put("skryte", skryte(c))
             .put("baterie", c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName))
+            .put("shizuku", Drzeni.prehled(c))
             .put("zavady", JSONObject(druhy)).toString()
     }
 

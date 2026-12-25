@@ -86,6 +86,8 @@ class SyncService : Service() {
                 adresa = app!!.address()
                 app!!.log("Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}")
                 Pady.zapis(this) { app!!.log(it) }
+                log = app
+                Drzeni.start(applicationContext)
                 if (Build.VERSION.SDK_INT >= 31 && Radio.umi(this)) radio = Radio(this, app!!)
                 tep.run()
             } catch (e: Exception) {
@@ -113,6 +115,7 @@ class SyncService : Service() {
         unregisterReceiver(probuzeni)
         sit.stop()
         adresa = null
+        log = null
         h.removeCallbacksAndMessages(null)
         h.post { if (Build.VERSION.SDK_INT >= 31) radio?.stop(); radio = null; app?.stop(); app = null; vlakno.quitSafely() }
         multicast?.release()
@@ -130,6 +133,9 @@ class SyncService : Service() {
         const val KANAL = "beh" // nepřejmenovávat: uživatel si ho může skrýt, nový by byl zase vidět
         @Volatile var adresa: String? = null
         @Volatile var chyba: String? = null
+        @Volatile private var log: mobile.App? = null
+
+        fun zapis(text: String) { runCatching { log?.log(text) } }
 
         fun spust(c: Context) {
             if (adresa == null) chyba = null
