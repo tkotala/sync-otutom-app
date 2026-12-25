@@ -396,7 +396,7 @@ func (x *server) round() (more bool, err error) {
 		}
 	}()
 	f := n.folder(c.Folder)
-	if f == nil || !f.Ready() {
+	if f == nil || !f.Ready() || !f.Compared() { // dokud se neví, co tu leží, nic se nestahuje
 		return false, folder.ErrStopped
 	}
 	x.mu.Lock()

@@ -16,6 +16,7 @@ const (
 	Waiting   = "cekam"
 	Paused    = "pozastaveno"
 	Asking    = "rozhodnout"
+	Full      = "malo-mista"
 	Failed    = "chyba"
 )
 
@@ -41,7 +42,8 @@ type Status struct {
 	Hashed    int64             `json:"hashed,omitempty"`
 	Left      int64             `json:"left"` // souborů a bajtů zbývá stáhnout
 	LeftBytes int64             `json:"leftBytes"`
-	AllBytes  int64             `json:"allBytes"` // celá dávka
+	AllBytes  int64             `json:"allBytes"`        // celá dávka
+	Short     int64             `json:"short,omitempty"` // tolik místa v zařízení chybí
 	Rate      int64             `json:"rate"`
 	Sent      int64             `json:"sent"`
 	Current   []Current         `json:"current"`
@@ -70,6 +72,9 @@ func (f *Folder) Status() Status {
 	s.Err, s.Guard, s.LastDone, s.Count = f.err, f.guard, f.lastDone, len(f.probs)
 	s.Left, s.LeftBytes = f.left()
 	s.AllBytes = f.need.bytes + f.need.doneBytes
+	if s.Left > 0 {
+		s.Short = f.shortLocked()
+	}
 	if f.scanning {
 		s.Hashed = f.hashed
 	}
@@ -94,8 +99,10 @@ func (f *Folder) Status() Status {
 		s.State = Asking
 	case len(f.inflight) > 0:
 		s.State = Moving
-	case f.scanning && f.hashed > 0:
+	case f.scanning && f.hashed > 0, !f.whole.Load():
 		s.State = Comparing
+	case s.Short > 0:
+		s.State = Full
 	case s.Left > int64(f.need.waiting):
 		s.State = Moving
 	case s.Left > 0:

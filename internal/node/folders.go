@@ -242,7 +242,7 @@ func (n *Node) folderDB(id string) string { return filepath.Join(n.dir, "slozky"
 
 func (n *Node) openFolder(c folder.Config, reset bool) error {
 	f, err := folder.Open(c, folder.Options{DB: n.folderDB(c.ID), Name: n.Name, Net: folderNet{n, c.ID}, Log: n.log.Log, Reset: reset, Hold: n.hold, Keep: n.keep,
-		Changed: func() { n.pokeServers(c.ID) }})
+		Changed: func() { n.pokeServers(c.ID) }, Big: n.big})
 	if err != nil {
 		return err
 	}
@@ -464,6 +464,7 @@ func (n *Node) RemoveFolder(id string) error {
 	n.tellAllFolders()
 	if f != nil {
 		f.Close()
+		f.Forget()
 	}
 	os.Remove(n.folderDB(id)) // jen vlastní index
 	n.log.Log("složka %s se už nesynchronizuje, soubory zůstaly", name)

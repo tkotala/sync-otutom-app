@@ -365,23 +365,14 @@ func (f *Folder) keep() int {
 
 // cleanup uklidí starý archiv a zapomenuté rozdělané soubory.
 func (f *Folder) cleanup(r *os.Root) {
-	list := func(dir string) []fs.DirEntry {
-		d, err := r.Open(filepath.FromSlash(dir))
-		if err != nil {
-			return nil
-		}
-		defer d.Close()
-		out, _ := d.ReadDir(-1)
-		return out
-	}
 	days := f.keep()
-	for _, d := range list(ctlDir + "/archiv") {
+	for _, d := range entries(r, ctlDir+"/archiv") {
 		if t, err := time.ParseInLocation("2006-01-02", d.Name(), time.Local); err == nil && time.Since(t) > time.Duration(days+1)*24*time.Hour {
 			r.RemoveAll(filepath.Join(ctlDir, "archiv", d.Name()))
 			f.o.Log("archiv: smazán den %s, je starší než %d dní", d.Name(), days)
 		}
 	}
-	for _, d := range list(ctlDir + "/tmp") {
+	for _, d := range entries(r, tmpDir) {
 		if st, err := d.Info(); err == nil && time.Since(st.ModTime()) > 14*24*time.Hour {
 			r.Remove(filepath.Join(ctlDir, "tmp", d.Name()))
 		}

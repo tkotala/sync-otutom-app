@@ -276,7 +276,7 @@ type serverRound struct {
 	n       atomic.Int64 // provedené změny
 }
 
-const serverTmp = ctlDir + "/tmp"
+const serverTmp = tmpDir
 
 // Round udělá jedno celé srovnání. more = něco se změnilo, má smysl brzy zopakovat.
 func (s *Server) Round(ctx context.Context, server srv.FS) (more bool, err error) {
@@ -1086,6 +1086,9 @@ func (r *serverRound) down(it *item, j *job) error {
 }
 
 func (r *serverRound) fetch(it *item, tmp string, j *job) ([]byte, error) {
+	if err := r.f.room(j, it.info.Size); err != nil {
+		return nil, err
+	}
 	rd, err := r.fs.Open(r.ctx, it.p)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, errChanged

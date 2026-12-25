@@ -107,7 +107,11 @@ func (f *Folder) scan(paths []string) error {
 		again := s.again
 		time.AfterFunc(f.o.racy, func() { f.queueScan(again...) })
 	}
-	if s.n > 0 || len(gone) > 0 {
+	first := paths[0] == "" && !f.whole.Swap(true)
+	if first && f.o.Changed != nil {
+		f.o.Changed()
+	}
+	if first || s.n > 0 || len(gone) > 0 {
 		poke(f.wakePull)
 	}
 	f.tell()
@@ -223,6 +227,11 @@ func (s *scanner) dir(p string) {
 			s.problem(strings.ToValidUTF8(q, "�"), "název souboru nejde přenést")
 			continue
 		}
+		if p != "" && e.Name() == ctlDir && e.IsDir() { // vnořená složka se dřív synchronizovala zvlášť, teď už nemůže
+			if n, size := dropParts(s.r, p); n > 0 {
+				s.f.o.Log("složka %s: %s: smazáno %d rozdělaných stahování po dřívější synchronizaci, %d B", s.f.cfg().Name, p, n, size)
+			}
+		}
 		if ignored(q, s.f.cfg().Ignore) {
 			continue
 		}
@@ -239,6 +248,11 @@ func (s *scanner) dir(p string) {
 }
 
 func (s *scanner) entry(p string, st fs.FileInfo) {
+	if !filepath.IsLocal(filepath.FromSlash(p)) { // nul, con…: Windows je otevřít nedovolí
+		s.skip(p)
+		s.problem(p, "název tady systém nedovoluje")
+		return
+	}
 	if !st.IsDir() && !st.Mode().IsRegular() { // odkazy a zařízení se nesynchronizují, smazání to ale není
 		s.skip(p)
 		s.problem(p, "odkaz na jiné místo, přenášejí se jen soubory a složky")

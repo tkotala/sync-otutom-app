@@ -102,6 +102,7 @@ type Node struct {
 	in       map[string]*incoming
 
 	folders   map[string]*folder.Folder
+	big       chan struct{}     // jeden velký soubor naráz přes všechny složky
 	folderErr map[string]string // proč se složka neotevřela
 	offers    map[identity.ID][]offered
 	servers   map[string]*server
@@ -151,7 +152,7 @@ func Start(o Options) (*Node, error) {
 	}
 	n := &Node{id: id, version: o.Version, dir: o.Dir, plat: o.Platform, cfg: cfg, log: newLogger(cfg.Name, cfg.LogDir),
 		wake: make(chan bool, 1), peers: map[identity.ID]*peer{}, near: map[identity.ID]nearby{},
-		servers: map[string]*server{}, vault: o.Vault, folders: map[string]*folder.Folder{}, folderErr: map[string]string{}, offers: map[identity.ID][]offered{}, gets: map[string]*fget{},
+		servers: map[string]*server{}, vault: o.Vault, folders: map[string]*folder.Folder{}, big: make(chan struct{}, 1), folderErr: map[string]string{}, offers: map[identity.ID][]offered{}, gets: map[string]*fget{},
 		attempts: map[string]Attempt{}, out: map[string]*outgoing{}, in: map[string]*incoming{}}
 	if n.vault == nil {
 		n.vault = systemVault()

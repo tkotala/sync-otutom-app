@@ -93,7 +93,13 @@ type Options struct {
 	// Changed ohlásí, že se ve složce něco změnilo, ať už odkudkoli. Nesmí čekat.
 	Changed func()
 
+	// Big pustí v celém zařízení jen jeden velký soubor naráz; bez něj platí v rámci složky.
+	Big chan struct{}
+
 	workers int
+	big     int64         // od téhle velikosti je soubor velký
+	partAge time.Duration // jak staré nepotřebné stahování se smí smazat
+	space   func(dir string) (avail, total int64, err error)
 	racy    time.Duration
 	manual  bool // zkoušky: žádná vlastní vlákna
 	fail    func(step string) bool
@@ -105,7 +111,8 @@ type Folder struct {
 	st    *store
 	ready atomic.Bool // st, fold a watch jsou nastavené; dřív se na ně nesahá
 	dead  atomic.Bool
-	fold  bool // systém nerozlišuje velikost písmen
+	whole atomic.Bool // celá složka je porovnaná; dřív se neví, co tu už leží, a nic se nestahuje
+	fold  bool        // systém nerozlišuje velikost písmen
 	lock  keyLock
 	win   *window
 	rate  rate.Meter // přijaté bloky
@@ -121,6 +128,8 @@ type Folder struct {
 	idle     chan struct{} // doběhl poslední rozdělaný soubor
 	watch    *watcher
 	cleaned  time.Time // kdy se naposledy uklidil koš
+	swept    time.Time // a rozdělaná stahování
+	queued   bool      // velký soubor čeká, až skončí jiný; jen vlákno stahování
 
 	mu       sync.Mutex
 	toScan   map[string]bool
@@ -155,12 +164,15 @@ type job struct {
 	size int64
 	have atomic.Int64
 	key  string
+
+	granted bool // místo na disku má slíbené; hlídá f.mu
 }
 
 type backoff struct {
 	until time.Time
 	n     int
 	why   string
+	short int64 // tolik místa chybí
 }
 
 type inMsg struct {
@@ -175,6 +187,18 @@ func Open(c Config, o Options) (*Folder, error) {
 	}
 	if o.racy == 0 {
 		o.racy = 2 * time.Second
+	}
+	if o.big == 0 {
+		o.big = 64 << 20
+	}
+	if o.partAge == 0 && !o.manual {
+		o.partAge = 10 * time.Minute
+	}
+	if o.space == nil {
+		o.space = diskSpace
+	}
+	if o.Big == nil {
+		o.Big = make(chan struct{}, 1)
 	}
 	f := &Folder{o: o, win: newWindow(12 << 20), in: make(chan inMsg, 64), wakeScan: make(chan struct{}, 1), wakePull: make(chan struct{}, 1), idle: make(chan struct{}, 1),
 		toScan: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
@@ -236,6 +260,9 @@ func (f *Folder) load(reset bool) error {
 	f.ready.Store(true)
 	return nil
 }
+
+// Compared: po spuštění už je celá složka porovnaná.
+func (f *Folder) Compared() bool { return f.whole.Load() }
 
 // Ready: index složky je otevřený.
 func (f *Folder) Ready() bool { return f.ready.Load() && !f.dead.Load() }
@@ -322,6 +349,7 @@ func (f *Folder) Rescan() {
 	f.mu.Lock()
 	clear(f.back)
 	f.mu.Unlock()
+	f.whole.Store(false)
 	f.queueScan("")
 	poke(f.wakePull)
 	for _, p := range f.cfg().Peers {

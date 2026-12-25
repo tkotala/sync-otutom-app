@@ -283,6 +283,7 @@ function folderLine(f, names) {
     case 'rozhodnout': return ['warn', T('Potřebuji rozhodnutí', 'Needs your decision')];
     case 'porovnavam': return ['dim', T('Porovnávám', 'Comparing') + (f.hashed ? ' · ' + filesWord(f.hashed) : '')];
     case 'prenasim': return ['', [T('Stahuji · zbývá ', 'Downloading · ') + size(f.leftBytes) + T(' z ', ' left of ') + size(f.allBytes), filesWord(f.left), f.rate ? size(f.rate) + '/s' : '', f.rate ? time(f.leftBytes / f.rate) : '', via && T('přes ', 'via ') + via].filter(Boolean).join(' · ')];
+    case 'malo-mista': return ['bad', T('V zařízení je málo místa, uvolni ještě ', 'Not enough storage, free up another ') + size(f.short) + T(' · chybí ', ' · missing ') + filesWord(f.left)];
     case 'cekam': if (slow) return ['warn', T('Větší soubory počkají na síť · chybí ', 'Larger files wait for the network · missing ') + filesWord(f.left)];
       return ['warn', T('Čekám na zařízení · chybí ', 'Waiting for device · missing ') + filesWord(f.left)];
   }

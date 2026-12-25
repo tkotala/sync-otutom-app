@@ -300,3 +300,11 @@ Nouzová cesta pro malé soubory mezi telefony a tablety (Android 12 a novějš�
 - Naráz jsou na cestě nejvýš dva bloky, ať zprávy o životě spojení neuváznou za daty.
 - Zkouška `TestBluetooth` nahrazuje rádio rourou. **Rádio samo (`Radio.kt`) na Serveru vyzkoušet nejde**, ověřuje se na dvou telefonech.
 - Windows a Linux Bluetooth zatím neumí.
+
+## Stahování a místo na disku (25. 12. 2026)
+- Dokud po spuštění, přidání nebo pokračování neskončí první celé porovnání složky (`Folder.whole`), nic se nestahuje. Jinak by se stahovalo i to, co na disku už leží.
+- Před stažením se cesta ověří na disku; leží-li tam něco, co index nezná, jen se porovná.
+- Soubory od 64 MB jdou jeden po druhém v celém zařízení (`Options.Big`), rozdělaný má přednost. Malé kvůli nim nečekají.
+- `.sync-otutom/tmp/*.part`, které už nikdo nechce, se mažou po 10 minutách, při nedostatku místa hned. Uklidí se i po odebrané složce a ve vnořené složce, která se dřív synchronizovala zvlášť. Koš zůstává.
+- Volných zůstane vždy 5 % disku, nejvýš 2 GB. Když se soubor nevejde, složka hlásí `malo-mista` a kolik chybí, po minutě to zkusí znovu.
+- Názvy, které Windows nedovolí (`nul`, `con`), se přeskočí s jedním hlášením.

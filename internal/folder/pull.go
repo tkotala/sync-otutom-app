@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -210,6 +209,7 @@ func (f *Folder) pull() time.Duration {
 		f.setErr(err)
 		return 0
 	}
+	compared := f.whole.Load()
 	f.mu.Lock()
 	n := &f.need
 	n.files, n.bytes = p.files64, p.bytes
@@ -231,12 +231,25 @@ func (f *Folder) pull() time.Duration {
 		return 0
 	}
 	defer root.Close()
+	if !compared {
+		return time.Minute // konec porovnání se ozve sám
+	}
 	if len(p.merge) > 0 {
 		if err := f.merge(root, p.merge); err != nil {
 			return time.Second
 		}
 	}
 	again := len(p.merge) > 0
+	if short := f.short() > 0; !again && (f.o.manual || short || time.Since(f.swept) > time.Minute) {
+		f.swept = time.Now()
+		age := f.o.partAge
+		if short { // místo je potřeba hned
+			age = 0
+		}
+		f.sweep(root, p.files, age)
+	}
+	f.queued = false
+	f.resumeFirst(root, p.files)
 	small := func(list []task) {
 		for _, t := range list {
 			if f.held(t.path) || f.stopped() {
@@ -266,6 +279,38 @@ func (f *Folder) pull() time.Duration {
 	return f.nextRetry()
 }
 
+// resumeFirst dá dopředu velké soubory, které už jsou zčásti stažené.
+func (f *Folder) resumeFirst(root *os.Root, files []task) {
+	if !slices.ContainsFunc(files, func(t task) bool { return t.size >= f.o.big }) {
+		return
+	}
+	parts := map[string]bool{}
+	for _, d := range entries(root, tmpDir) {
+		parts[d.Name()] = true
+	}
+	order := func(t task) int {
+		if t.size >= f.o.big && parts[partName(t.key)] {
+			return 0
+		}
+		return 1
+	}
+	slices.SortStableFunc(files, func(a, b task) int { return order(a) - order(b) })
+}
+
+// short vrátí, kolik místa chybí největšímu čekajícímu souboru.
+func (f *Folder) short() (n int64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.shortLocked()
+}
+
+func (f *Folder) shortLocked() (n int64) {
+	for _, b := range f.back {
+		n = max(n, b.short)
+	}
+	return
+}
+
 // replan: mezitím přišel nový index, plán nemusí platit. Procházet nabídky po každé zprávě by bylo drahé.
 func (f *Folder) replan(since time.Time) bool {
 	return len(f.wakePull) > 0 && (f.o.manual || time.Since(since) > 2*time.Second)
@@ -292,6 +337,9 @@ func (f *Folder) nextRetry() time.Duration {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	next := time.Minute
+	if f.queued { // velký soubor jiné složky se neozve
+		next = 5 * time.Second
+	}
 	for _, b := range f.back {
 		if d := time.Until(b.until); d > 0 {
 			next = min(next, d+10*time.Millisecond)
@@ -330,14 +378,18 @@ func (f *Folder) after(t task, err error) bool {
 	if errors.Is(err, errRetry) || errors.Is(err, errChanged) {
 		wait = f.o.racy / 4 * time.Duration(min(b.n, 40))
 	}
-	b.why = err.Error()
+	b.why, b.short = err.Error(), 0
+	var full *spaceError
+	if errors.As(err, &full) {
+		b.short, wait = full.missing, time.Minute
+	}
 	b.until = time.Now().Add(wait)
 	if err == errNoPeer {
 		f.need.waiting++
 	}
 	f.mu.Unlock()
 	quiet := errors.Is(err, errRetry) || errors.Is(err, errChanged)
-	if err != errNoPeer && (b.n >= 3 && !quiet || b.n >= 30) {
+	if err != errNoPeer && full == nil && (b.n >= 3 && !quiet || b.n >= 30) {
 		f.problem(t.path, err.Error())
 	}
 	return false
@@ -346,10 +398,22 @@ func (f *Folder) after(t task, err error) bool {
 // begin zařadí soubor ke stažení; čeká na volné místo.
 func (f *Folder) begin(t task) bool {
 	j := &job{path: t.path, size: t.size, key: t.key}
+	big := t.size >= f.o.big
+	if big { // velké jeden po druhém, ať je každý co nejdřív celý
+		select {
+		case f.o.Big <- struct{}{}:
+		default:
+			f.queued = true
+			return false
+		}
+	}
 	f.mu.Lock()
 	for _, x := range f.inflight { // stejný obsah stačí stáhnout jednou
 		if x.key == t.key {
 			f.mu.Unlock()
+			if big {
+				<-f.o.Big
+			}
 			return false
 		}
 	}
@@ -365,6 +429,10 @@ func (f *Folder) begin(t task) bool {
 		last := len(f.inflight) == 0
 		f.mu.Unlock()
 		f.after(t, err)
+		if big {
+			<-f.o.Big
+			poke(f.wakePull) // na řadě je další velký
+		}
 		if last {
 			poke(f.idle)
 		}
@@ -395,11 +463,19 @@ func (f *Folder) fetchAndApply(j *job) error {
 	defer root.Close()
 	var d decision
 	f.st.db.View(func(tx *bolt.Tx) error { d = f.decide(tx, j.path); return nil })
-	if d.do != doApply || !d.e.file() {
+	if d.do != doApply || !d.e.file() || d.e.key() != j.key {
 		return errRetry
 	}
 	if ok, err := f.rename(root, &d); ok || err != nil {
 		return err
+	}
+	if f.clash(j.path, "") == "" { // na místě leží něco, co index nezná: nejdřív to porovnat, možná je to ono
+		if ok, err := f.matches(root, j.path, d.rec); err != nil {
+			return err
+		} else if !ok {
+			f.queueScan(j.path)
+			return errChanged
+		}
 	}
 	if !slices.ContainsFunc(d.peers, func(p string) bool { return f.reach(p, d.e.Size) }) {
 		var local []string
@@ -408,7 +484,7 @@ func (f *Folder) fetchAndApply(j *job) error {
 			return errNoPeer
 		}
 	}
-	tmp := ctlDir + "/tmp/" + hex.EncodeToString([]byte(d.e.key())[:16]) + ".part"
+	tmp := tmpDir + "/" + partName(d.e.key())
 	defer f.lock.lock(tmp)()
 	if err := f.fetch(root, j, &d, tmp); err != nil {
 		return err
@@ -505,7 +581,7 @@ func (f *Folder) clash(p, except string) (found string) {
 // fetch připraví celý ověřený obsah v dočasném souboru.
 func (f *Folder) fetch(root *os.Root, j *job, d *decision, tmp string) error {
 	e := &d.e
-	if err := root.MkdirAll(ctlDir+"/tmp", 0o755); err != nil {
+	if err := root.MkdirAll(tmpDir, 0o755); err != nil {
 		return err
 	}
 	file, err := root.OpenFile(filepath.FromSlash(tmp), os.O_RDWR|os.O_CREATE, 0o644)
@@ -515,6 +591,7 @@ func (f *Folder) fetch(root *os.Root, j *job, d *decision, tmp string) error {
 	defer file.Close()
 	n := e.blocks()
 	todo := make([]int, 0, n)
+	missing := int64(0)
 	buf := make([]byte, min(blockSize(e.Size), e.Size))
 	st, err := file.Stat()
 	if err != nil {
@@ -532,6 +609,14 @@ func (f *Folder) fetch(root *os.Root, j *job, d *decision, tmp string) error {
 			}
 		}
 		todo = append(todo, i)
+		missing += size
+	}
+	if err := f.room(j, missing); err != nil && missing > 0 {
+		if st.Size() == 0 {
+			file.Close()
+			root.Remove(filepath.FromSlash(tmp))
+		}
+		return err
 	}
 	if len(todo) > 0 {
 		if todo, err = f.copyLocal(root, j, e, file, todo, buf); err != nil {
