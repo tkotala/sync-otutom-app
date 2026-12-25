@@ -43,6 +43,7 @@ type Server struct {
 	last    time.Time
 	exact   bool // zkoušky: nikdy nevěřit shodné velikosti a času
 	racy    time.Duration
+	stuck   map[string]bool // názvy, u kterých server velikost písmen nezachová; mění jen srovnání
 	cleaned string
 }
 
@@ -167,11 +168,14 @@ const (
 	actUp      // nahrát na server
 	actDelHere // místní do archivu
 	actDelThere
-	actMeet // je na obou stranách jinak: porovnat obsah, případně konflikt
+	actMeet      // je na obou stranách jinak: porovnat obsah, případně konflikt
+	actCaseHere  // liší se jen velikost písmen v názvu: přejmenovat tady podle serveru
+	actCaseThere // a na serveru podle zařízení
 )
 
 type item struct {
 	p    string
+	to   string // actCase: nový název
 	do   act
 	rec  *record // místní stav, nil = nezná nebo smazaný
 	info *srv.Info
@@ -508,15 +512,19 @@ func (r *serverRound) plan() ([]*item, error) {
 		return nil, err
 	}
 	folds := r.folds()
+	var out []*item
+	var held map[string]bool
 	if folds {
 		r.twins = map[string]string{}
 		for p := range r.there {
 			r.twins[fold(p)] = p
 		}
+		if out, held, err = r.recase(items); err != nil {
+			return nil, err
+		}
 	}
-	var out []*item
 	for p, it := range items {
-		if covered(r.unknown, p) || ignored(p, r.f.cfg().Ignore) {
+		if covered(r.unknown, p) || covered(held, p) || ignored(p, r.f.cfg().Ignore) {
 			continue
 		}
 		if it.do = decideServer(it.rec, it.info, it.b, r.mode); it.do == actNone {
@@ -727,6 +735,10 @@ func (r *serverRound) one(it *item) error {
 		err = r.delHere(it)
 	case actDelThere:
 		err = r.delThere(it)
+	case actCaseHere:
+		err = r.caseHere(it)
+	case actCaseThere:
+		err = r.caseThere(it)
 	}
 	switch {
 	case err == nil:
@@ -817,7 +829,7 @@ func (r *serverRound) archiveThere(it *item) error {
 	if err := r.mkdir(path.Dir(to)); err != nil {
 		return err
 	}
-	a := archived{it.p, *seen("", *it.info)}
+	a := archived{Path: it.p, Was: *seen("", *it.info)}
 	a.Was.Tag = "" // po přesunu může být jiný
 	if err := r.s.note(to, &a); err != nil {
 		return err
@@ -832,6 +844,7 @@ func (r *serverRound) archiveThere(it *item) error {
 type archived struct {
 	Path string `json:"p"`
 	Was  base   `json:"w"`
+	Back bool   `json:"b,omitempty"` // jen přejmenování přes jiný název: vždy vrátit pod Path
 }
 
 func (s *Server) note(to string, a *archived) error {
@@ -852,7 +865,7 @@ func (r *serverRound) settle(to string, a archived) error {
 	if err != nil {
 		return err
 	}
-	if a.Was.same(&now) {
+	if !a.Back && a.Was.same(&now) {
 		return r.s.note(to, nil)
 	}
 	if r.mkdir(path.Dir(a.Path)) != nil { // složka už tam být nemůže, vrátí se aspoň do kořene
@@ -1267,8 +1280,11 @@ func (r *serverRound) delThere(it *item) error {
 	if it.info == nil {
 		return r.s.save(it.p, nil)
 	}
-	rec, err := r.local(it.p)
-	if err != nil {
+	var rec *record
+	var err error
+	if r.f.fold && !exactly(r.root, it.p) { // pod tímhle názvem tu není, i když ho systém najde jako jiný
+		r.f.st.db.View(func(tx *bolt.Tx) error { rec = get(tx, it.p); return nil })
+	} else if rec, err = r.local(it.p); err != nil {
 		return err
 	}
 	if !sameRecord(rec, it.rec) {

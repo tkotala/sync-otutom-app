@@ -2,7 +2,10 @@
 
 package node
 
-import "syscall"
+import (
+	"os"
+	"syscall"
+)
 
 var (
 	eRefused = []syscall.Errno{syscall.ECONNREFUSED}
@@ -10,3 +13,5 @@ var (
 	ePerm    = []syscall.Errno{syscall.EPERM, syscall.EACCES}
 	eReset   = []syscall.Errno{syscall.ECONNRESET, syscall.EPIPE, syscall.ECONNABORTED}
 )
+
+func rename(from, to string) error { return os.Rename(from, to) }

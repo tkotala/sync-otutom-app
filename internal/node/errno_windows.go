@@ -1,6 +1,13 @@
 package node
 
-import "syscall"
+import (
+	"errors"
+	"os"
+	"syscall"
+	"time"
+
+	"golang.org/x/sys/windows"
+)
 
 // Kódy Winsock.
 var (
@@ -9,3 +16,15 @@ var (
 	ePerm    = []syscall.Errno{10013}
 	eReset   = []syscall.Errno{10054, 10053}
 )
+
+// rename: čerstvě zapsaný soubor může chvíli držet antivir nebo indexování, proto se přejmenování zkouší až dvě vteřiny.
+func rename(from, to string) error {
+	var err error
+	for wait := 10 * time.Millisecond; wait < 2*time.Second; wait *= 2 {
+		if err = os.Rename(from, to); err == nil || !errors.Is(err, windows.ERROR_SHARING_VIOLATION) && !errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+			return err
+		}
+		time.Sleep(wait)
+	}
+	return err
+}

@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -234,7 +235,7 @@ func TestServery(t *testing.T) {
 			big := make([]byte, 3<<20+17)
 			rand.Read(big)
 			files := map[string][]byte{"velký.bin": big, "prázdný": {}, ".skrytý": []byte("s"), "-a": []byte("pomlčka"), "a b+c%20?.txt": []byte("znaky")}
-			if name == "smb" { // Windows otazník v názvu neumí
+			if name == "smb" || runtime.GOOS == "windows" { // Windows otazník v názvu neumí
 				delete(files, "a b+c%20?.txt")
 			}
 			for n, b := range files {

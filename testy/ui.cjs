@@ -30,6 +30,9 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.click('#folders >> text=Upravit'); await t.click('text=Další možnosti'); const own = await t.innerText('#fKeepOwn'); if (!own.includes('14 dní')) errs.push('výchozí koš: ' + own);
   await t.selectOption('#fKeepOwn', '1'); await t.fill('#fKeep', '3'); await t.click('#fSave'); await t.waitForSelector('#home:not([hidden])');
   await t.click('#folders >> text=Upravit'); if (await t.inputValue('#fKeep') !== '3') errs.push('vlastní koš se neuložil'); await t.click('#back');
+  // Tlačítko na kartě, která se po uložení nezměnila, nesmí vrátit předchozí nastavení.
+  await t.click('#folders >> text=Pozastavit'); await t.waitForSelector('#folders >> text=Pozastaveno'); await t.click('#folders >> text=Pokračovat'); await t.waitForSelector('#folders >> text=Hotovo');
+  await t.click('#folders >> text=Upravit'); if (await t.inputValue('#fKeep') !== '3') errs.push('Pozastavit vrátilo staré nastavení'); await t.click('#back');
   // Naskenovaný QR musí stránka přijmout odkudkoli a chybu ukázat.
   await t.evaluate(() => window.onQR('nesmysl')); await t.waitForFunction(() => !document.getElementById('msg').hidden && !/Páruji|Uloženo/.test(document.getElementById('msg').textContent)); console.log('vadný QR:', await t.innerText('#msg')); const e4 = errs.findIndex(e => e.includes('status of 400')); if (e4 >= 0) errs.splice(e4, 1); // odmítnutí je tu správně
   // Servery: rclone místo NASu, přidat přes stránku, soubory musí projít oběma směry i skryté.
@@ -75,6 +78,25 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.waitForSelector('#set >> text=ve všech sítích'); await t.click('#set >> text=Jen v téhle síti >> nth=0'); await t.waitForSelector('#set >> text=teď tady');
   await t.click('#set >> text=Odebrat'); await t.waitForSelector('#set >> text=ve všech sítích');
   console.log('přetečení šířky:', await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'písmo', await t.evaluate(() => getComputedStyle(document.body).fontSize));
+  // Nová verze: volba se uloží (dotaz na web zkouší TestUpdate, tady se ven nechodí).
+  await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked);
+  // Co má jen telefon: Bluetooth. Stránce se podstrčí, co by hlásil Android.
+  const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' };
+  const p = await m.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
+  await p.exposeFunction('volano', x => { bt = { max: bt.max }; });
+  await p.addInitScript(() => { window.SyncNative = { bluetooth: () => window.volano('bluetooth'), scan() {} }; });
+  await p.route('**/api/state', async r => { const x = await r.fetch(), j = await x.json(); j.bluetooth = { ...bt }; await r.fulfill({ response: x, json: j }); });
+  await p.goto(u2); await p.click('#folders >> text=Upravit'); await p.check('#fBT'); await over(p, 'Bluetooth u složky'); await p.click('#fSave'); await p.waitForSelector('#home:not([hidden])');
+  await p.click('#folders >> text=Upravit'); if (!await p.isChecked('#fBT')) errs.push('Bluetooth u složky se neuložil'); await p.click('#back');
+  await p.click('#bSet'); await p.waitForSelector('#set >> text=Zapnuté u složek'); await p.waitForSelector('#set >> text=Největší soubor přes Bluetooth'); await over(p, 'Bluetooth v nastavení');
+  await p.fill('#sBT', '35'); await p.click('#bBT'); await p.waitForSelector('text=Uloženo');
+  // Opožděná odpověď na dotaz odeslaný před uložením nesmí vrátit staré údaje.
+  await p.click('#back'); await p.click('#folders >> text=Upravit'); await p.fill('#fName', 'Nový název'); let brzdit = true;
+  await p.route('**/api/state', async r => { const x = await r.fetch(); if (brzdit) { brzdit = false; await new Promise(z => setTimeout(z, 1500)); } await r.fulfill({ response: x }); });
+  await p.evaluate(() => { refresh(); }); await p.waitForTimeout(300); await p.click('#fSave'); await p.waitForSelector('#folders >> text=Nový název'); await p.waitForTimeout(200);
+  let vratil = false; for (let i = 0; i < 20; i++) { vratil ||= !(await p.innerText('#folders')).includes('Nový název'); await p.waitForTimeout(100); } if (vratil) errs.push('opožděná odpověď vrátila staré údaje');
+  await p.click('#bSet');
+  console.log('--- telefon\n' + await p.innerText('#set'), wide); if (Object.values(wide).some(x => x > 0)) errs.push('přetečení šířky');
   console.log('chyby stránky:', errs); await b.close();
   if (errs.length) process.exit(1);
 })().catch(e => { console.log('CHYBA', e.message); process.exit(1); });

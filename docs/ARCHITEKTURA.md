@@ -239,6 +239,8 @@ Místní stav se bere z indexu složky (nic se znovu nečte), vzdálený z výpi
 - Přerušené stahování i nahrávání začíná znovu od začátku souboru; rozdělané kusy jsou `.part` v pracovní složce a uklidí se.
 - Server s hrubým časem (starý FTP, jen minuty) dostane u čerstvých souborů base s neplatným časem, takže se příště porovnají znovu.
 - Server, který neumí nastavit čas, nevadí: po nahrání se do base uloží to, co vrátí výpis.
+- Server bez rozlišení velikosti písmen (`server_case.go`): foto → Foto se před srovnáním najde jako dvojice a na druhé straně se jen přejmenuje.
+  Na serveru to jde přes archiv a zápis v `stranou`, takže výpadek uprostřed nevypadá jako smazání. Smazání uvnitř složky se provedou dřív než její přejmenování.
 
 - **Mez:** server hlásí jen velikost a čas (WebDAV někdy i ETag). Když někdo mezi dvěma výpisy na místo souboru přejmenuje jiný se stejnou velikostí i časem,
   záměna se nepozná. Změní-li se zároveň místní verze, nahraje se přes něj a cizí obsah zůstane jen v archivu na serveru (náhodné zkoušky, semínko 1199).

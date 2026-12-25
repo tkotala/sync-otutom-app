@@ -90,7 +90,7 @@ func saveConfig(dir string, c Config) error {
 	if err != nil {
 		return err
 	}
-	return os.Rename(path+".tmp", path)
+	return rename(path+".tmp", path)
 }
 
 const maxAddrs = 12

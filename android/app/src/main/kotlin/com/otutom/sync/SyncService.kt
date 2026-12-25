@@ -61,7 +61,7 @@ class SyncService : Service() {
         super.onCreate()
         Pady.hlidej(this)
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(KANAL, getString(R.string.kanal), NotificationManager.IMPORTANCE_LOW))
+            .createNotificationChannel(NotificationChannel("beh", getString(R.string.kanal), NotificationManager.IMPORTANCE_LOW))
         startForeground(1, oznameni(getString(R.string.spoustim)), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         vlakno = HandlerThread("sync").apply { start() }
         h = Handler(vlakno.looper)
@@ -120,14 +120,13 @@ class SyncService : Service() {
         super.onDestroy()
     }
 
-    private fun oznameni(text: String): Notification = Notification.Builder(this, KANAL)
+    private fun oznameni(text: String): Notification = Notification.Builder(this, "beh")
         .setSmallIcon(R.drawable.stav).setContentTitle(getString(R.string.app)).setContentText(text)
         .setOngoing(true).setOnlyAlertOnce(true)
         .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
         .build()
 
     companion object {
-        const val KANAL = "beh" // nepřejmenovávat: uživatel si ho může skrýt, nový by byl zase vidět
         @Volatile var adresa: String? = null
         @Volatile var chyba: String? = null
 

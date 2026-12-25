@@ -89,9 +89,16 @@ func received(t *testing.T, dir, name string, want []byte) {
 	t.Helper()
 	p := filepath.Join(dir, "in", name)
 	until(t, "soubor "+name, 60*time.Second, func() bool { s, err := os.Stat(p); return err == nil && s.Size() == int64(len(want)) })
-	got, _ := os.ReadFile(p)
+	var got []byte
+	until(t, "přečtení souboru "+name, 10*time.Second, func() bool { // ve Windows ho může hned po uložení držet antivir
+		var err error
+		if got, err = os.ReadFile(p); err != nil {
+			t.Log(err)
+		}
+		return err == nil
+	})
 	if !bytes.Equal(got, want) {
-		t.Fatal("obsah nesouhlasí")
+		t.Fatalf("obsah nesouhlasí, přečteno %d B z %d", len(got), len(want))
 	}
 }
 

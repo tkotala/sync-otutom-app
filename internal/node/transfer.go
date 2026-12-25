@@ -590,7 +590,7 @@ func publish(part, dir, name string) (string, error) {
 			return "", err
 		}
 		f.Close()
-		if err = os.Rename(part, path); err != nil {
+		if err = rename(part, path); err != nil {
 			os.Remove(path)
 			return "", err
 		}

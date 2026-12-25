@@ -23,9 +23,26 @@ import (
 type diskFS struct {
 	root string
 	fail func(op string) error
+	fold bool // velikost písmen nerozlišuje, i když disk pod ním ano
 }
 
-func (d *diskFS) at(p string) string { return filepath.Join(d.root, filepath.FromSlash(p)) }
+func (d *diskFS) at(p string) string {
+	if !d.fold {
+		return filepath.Join(d.root, filepath.FromSlash(p))
+	}
+	at := d.root
+	for _, name := range strings.Split(p, "/") {
+		if list, err := os.ReadDir(at); err == nil {
+			for _, e := range list {
+				if strings.EqualFold(e.Name(), name) {
+					name = e.Name()
+				}
+			}
+		}
+		at = filepath.Join(at, name)
+	}
+	return at
+}
 
 func (d *diskFS) do(op string, run func() error) error {
 	if err := d.fail(op); err != nil {
@@ -211,7 +228,7 @@ func runServerSim(t *testing.T, seed uint64) {
 	}
 	x := &simServer{d: &simDev{s: s, name: "S", root: filepath.Join(top, "S")}, host: s.devs[0], db: filepath.Join(top, "server.db")}
 	os.Mkdir(x.d.root, 0o755)
-	x.fs = &diskFS{x.d.root, x.hook}
+	x.fs = &diskFS{root: x.d.root, fail: x.hook}
 	for _, d := range append(slices.Clone(s.devs), x.d) {
 		for range s.r.IntN(4) {
 			d.user()
@@ -287,7 +304,7 @@ func newSrvRig(t *testing.T, mode string) *srvRig {
 	g := &srvRig{t: t, here: filepath.Join(top, "tady"), far: filepath.Join(top, "server")}
 	os.Mkdir(g.here, 0o755)
 	os.Mkdir(g.far, 0o755)
-	g.fs = &diskFS{g.far, func(string) error { return nil }}
+	g.fs = &diskFS{root: g.far, fail: func(string) error { return nil }}
 	f, err := Open(Config{ID: "s", Name: "S", Path: g.here}, Options{DB: filepath.Join(top, "f.db"), Name: func() string { return "A" }, Net: &direct{},
 		Log: t.Logf, Reset: true, racy: time.Millisecond, manual: true})
 	if err != nil {

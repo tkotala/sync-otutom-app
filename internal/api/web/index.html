@@ -80,7 +80,7 @@ let state = null, view = 'home', fileFor = '';
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
-    if (k === 'on') e.addEventListener('click', v); else if (k in e) e[k] = v; else e.setAttribute(k, v);
+    if (k === 'on') e.onclick = v; else if (k in e) e[k] = v; else e.setAttribute(k, v);
   }
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== '') e.append(k);
   return e;
@@ -115,7 +115,9 @@ function go(v) {
 
 function put(node, kids) { // nepřekreslovat beze změny, ať neskáče výběr a klávesnice
   const t = document.createElement('div'); t.append(...kids.filter(Boolean));
-  if (node.dataset.h !== t.innerHTML) { node.dataset.h = t.innerHTML; node.replaceChildren(...t.childNodes); }
+  if (node.dataset.h !== t.innerHTML) { node.dataset.h = t.innerHTML; node.replaceChildren(...t.childNodes); return; }
+  // Vypadá to stejně, ale tlačítka musí dostat nová data: Upravit a Pozastavit by jinak vrátily nastavení, které na kartě není vidět.
+  const now = t.querySelectorAll('*'); node.querySelectorAll('*').forEach((x, i) => { x.onclick = now[i].onclick; x.onchange = now[i].onchange; });
 }
 
 function drawHome() {
@@ -206,31 +208,9 @@ async function drawDiag() {
   put($('diag'), kids);
 }
 
-// Závady hlásí telefon sám; upozornění až když se opakují, ne preventivně.
-const beh = () => { try { return JSON.parse(window.SyncNative.beh()); } catch (e) { return null; } };
-window.onBack = () => { if (view === 'set' && !$('set').contains(document.activeElement)) drawSet(); };
-function behWarn(b) {
-  if (!b) return '';
-  const z = b.zavady, n = Object.values(z).reduce((a, x) => a + x, 0); if (n < 3) return '';
-  const top = Object.entries(z).sort((a, b) => b[1] - a[1])[0][0], own = top === 'pad' || top === 'nereaguje';
-  const why = { pad: T('Příčina je chyba v aplikaci.', 'The cause is a bug in the app.'), nereaguje: T('Aplikace přestala odpovídat.', 'The app stopped responding.'), pamet: T('Telefonu docházela paměť.', 'The phone was running out of memory.'), spotreba: T('Systém ji ukončil kvůli velké spotřebě.', 'The system stopped it for using too much power.'), system: T('Ukončil ji systém telefonu.', 'The phone system stopped it.') }[top];
-  const N = window.SyncNative;
-  return el('div', { className: 'card' }, el('div', { className: 'name warn' }, T('Aplikace se tu opakovaně ukončuje', 'The app keeps being stopped here')),
-    el('div', {}, T('Za posledních 7 dní ', 'In the last 7 days: ') + n + '×. ' + why),
-    el('div', { style: 'margin-top:8px' }, own ? T('Pošli log na počítač, je v něm, co se stalo.', 'Send the log to a computer; it shows what happened.') : !b.baterie ? T('Pomůže povolit jí běh se zhasnutým displejem.', 'Allowing it to run with the screen off helps.') : b.skryte ? T('Zkus zase zapnout stálé oznámení, telefon ji pak ukončuje méně.', 'Try showing the permanent notification again; the phone then stops the app less often.') : top === 'pamet' ? T('Pomůže zavřít náročné aplikace nebo hry.', 'Closing demanding apps or games helps.') : T('Podívej se v nastavení telefonu, jestli aplikaci neuspává.', 'Check the phone settings to see whether they put the app to sleep.')),
-    own ? null : !b.baterie ? el('button', { style: 'margin-top:10px', on: () => N.baterie() }, T('Povolit běh', 'Allow')) : b.skryte ? el('button', { style: 'margin-top:10px', on: () => N.oznameni() }, T('Nastavení oznámení', 'Notification settings')) : null);
-}
-function behCard(b) {
-  return b ? el('div', { className: 'card' }, el('div', { className: 'name' }, T('Oznámení o běhu', 'Running notification')),
-    el('div', {}, b.skryte ? T('Skryté. Synchronizace běží dál.', 'Hidden. Syncing keeps running.') : T('Telefon ho ukazuje, dokud aplikace běží. Když ho skryješ, synchronizace běží dál.', 'The phone shows it while the app runs. If you hide it, syncing keeps running.')),
-    el('button', { id: 'bBeh', style: 'margin-top:10px', on: () => window.SyncNative.oznameni() }, b.skryte ? T('Zase ho ukazovat', 'Show it again') : T('Skrýt oznámení', 'Hide notification')),
-    b.skryte ? null : el('small', { style: 'display:block;margin-top:6px' }, T('Otevře se nastavení telefonu, tam ho vypni.', 'The phone settings open; turn it off there.'))) : '';
-}
-
 function drawSet() {
-  const b = beh();
   const f = (id, label, val, x) => [el('label', { htmlFor: id }, label), el('input', { type: 'text', id, value: val, autocomplete: 'off', ...x })];
-  $('set').replaceChildren(behWarn(b), el('div', { className: 'card' },
+  $('set').replaceChildren(el('div', { className: 'card' },
     ...f('sName', T('Název tohoto zařízení', 'Name of this device'), state.name),
     ...f('sRecv', T('Složka pro přijaté soubory', 'Folder for received files'), state.received),
     ...f('sKeep', T('Koš: kolik dní v něm nechat smazané a přepsané soubory', 'Trash: days to keep deleted and replaced files'), state.keep, { type: 'number', min: 1, max: 3650 }),
@@ -239,7 +219,7 @@ function drawSet() {
     state.logErr ? el('div', { className: 'bad' }, state.logErr) : null,
     el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', on: act(async () => {
       await api('prefs', { name: $('sName').value, received: $('sRecv').value.trim(), logDir: $('sLog').value.trim() }); await api('keep', { keep: +$('sKeep').value || 0 }); msg(T('Uloženo', 'Saved')); }) }, T('Uložit', 'Save')))),
-    limitCard(), btCard() || '', behCard(b), updateCard(),
+    limitCard(), btCard() || '', updateCard(),
     ...state.peers.map(p => {
       const a = el('input', { type: 'text', id: 'a' + p.id, placeholder: '100.x.y.z', autocomplete: 'off' });
       return el('div', { className: 'card' }, el('div', { className: 'name' }, p.name),
@@ -490,7 +470,9 @@ function limitCard() {
     ...here.map(n => el('button', { style: 'margin-top:8px', on: set({ networks: [...l.networks, n] }) }, (l.networks.length ? T('Přidat i tuhle síť ', 'Add this network ') : T('Jen v téhle síti ', 'Only in this network ')) + n)));
 }
 
-async function refresh() { state = await api('state'); drawHome(); if (view === 'add') drawNear(); if (view === 'diag') await drawDiag(); }
+// Odpověď vyžádaná dřív, ale došlá později, nesmí přepsat novější stav: Upravit by hned po uložení ukázalo a uložilo staré údaje.
+let asked = 0, shown = 0;
+async function refresh() { const n = ++asked, s = await api('state'); if (n < shown) return; shown = n; state = s; drawHome(); if (view === 'add') drawNear(); if (view === 'diag') await drawDiag(); }
 $('file').onchange = act(async () => {
   const f = $('file').files[0]; if (!f) return;
   msg(T('Připravuji ', 'Preparing ') + f.name);
