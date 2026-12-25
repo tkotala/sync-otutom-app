@@ -29,14 +29,45 @@ type marker struct {
 	Replica string `json:"replica"`
 }
 
+// markerFile je společná značka: na serveru dosud, v místní složce jen od verzí do 25. 12. 2026.
 const markerFile = ctlDir + "/slozka.json"
 
-func readMarker(r *os.Root) (m marker, err error) {
-	b, err := r.ReadFile(markerFile)
+// ownMarker je značka jen pro tuto repliku. Když složku mezi zařízeními kopíruje i jiný program
+// (Resilio, Syncthing), donese sem i cizí značky; společný soubor by si zařízení navzájem přepisovala.
+func ownMarker(replica string) string { return ctlDir + "/slozka-" + replica + ".json" }
+
+func readMarker(r *os.Root, file string) (m marker, err error) {
+	b, err := r.ReadFile(file)
 	if err == nil {
 		err = json.Unmarshal(b, &m)
 	}
 	return
+}
+
+// findMarker: replika, kterou pro složku už známe, má přednost. Jen cizí značka = složka je pravá, ale index k ní nepatří.
+func findMarker(r *os.Root, folder, replica string) (marker, bool) {
+	if replica != "" {
+		if m, err := readMarker(r, ownMarker(replica)); err == nil && m == (marker{folder, replica}) {
+			return m, true
+		}
+	}
+	if m, err := readMarker(r, markerFile); err == nil && m.Folder == folder {
+		return m, true
+	}
+	d, err := r.Open(ctlDir)
+	if err != nil {
+		return marker{}, false
+	}
+	defer d.Close()
+	names, _ := d.Readdirnames(-1)
+	for _, n := range names {
+		if ok, _ := path.Match("slozka-*.json", n); ok {
+			if m, err := readMarker(r, ctlDir+"/"+n); err == nil && m.Folder == folder {
+				return m, true
+			}
+		}
+	}
+	return marker{}, false
 }
 
 func writeMarker(r *os.Root, m marker) error {
@@ -44,11 +75,12 @@ func writeMarker(r *os.Root, m marker) error {
 		return err
 	}
 	j, _ := json.Marshal(m)
-	if err := r.WriteFile(markerFile+".tmp", j, 0o644); err != nil {
+	file := ownMarker(m.Replica)
+	if err := r.WriteFile(file+".tmp", j, 0o644); err != nil {
 		return err
 	}
 	r.WriteFile(ctlDir+"/.nomedia", nil, 0o644) // galerie v telefonu nemá archiv ukazovat
-	return r.Rename(markerFile+".tmp", markerFile)
+	return r.Rename(file+".tmp", file)
 }
 
 // open otevře kořen a ověří, že je to opravdu tahle složka, ne prázdný bod připojení.
@@ -68,7 +100,8 @@ func (f *Folder) open() (*os.Root, error) {
 }
 
 func (f *Folder) present(r *os.Root) error {
-	if m, err := readMarker(r); err != nil || m.Folder != f.st.meta.Folder || m.Replica != f.st.meta.Replica {
+	me := marker{f.st.meta.Folder, f.st.meta.Replica}
+	if m, err := readMarker(r, ownMarker(me.Replica)); err != nil || m != me {
 		return errGone
 	}
 	return nil

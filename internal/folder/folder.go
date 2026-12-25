@@ -199,25 +199,33 @@ func (f *Folder) load(reset bool) error {
 		return fmt.Errorf("%w: %v", errGone, err)
 	}
 	defer r.Close()
-	m, err := readMarker(r)
-	if (err != nil || m.Folder != c.ID) && !reset {
-		return errGone
-	}
 	if err = os.MkdirAll(filepath.Dir(f.o.DB), 0o700); err != nil {
 		return err
 	}
-	if m.Folder != c.ID || m.Replica == "" {
+	known, err := knownReplica(f.o.DB, c.ID)
+	if err != nil {
+		return err
+	}
+	m, ok := findMarker(r, c.ID, known)
+	if !ok && !reset {
+		return errGone
+	}
+	if m.Replica == "" {
 		m.Replica = "žádná"
 	}
 	st, err := openStore(f.o.DB, c.ID, m.Replica)
 	if err != nil {
 		return err
 	}
-	if st.meta.Replica != m.Replica {
-		if err = writeMarker(r, marker{c.ID, st.meta.Replica}); err != nil {
+	me := marker{c.ID, st.meta.Replica}
+	if own, err := readMarker(r, ownMarker(me.Replica)); err != nil || own != me {
+		if err = writeMarker(r, me); err != nil {
 			st.db.Close()
 			return err
 		}
+	}
+	if known != "" && known != me.Replica { // index začal znovu, stará značka už nikomu nepatří
+		r.Remove(ownMarker(known))
 	}
 	f.st, f.fold = st, foldsCase(r)
 	if err = f.unfinished(r); err != nil { // soubory zůstávají v archivu, zkusí se to příště
@@ -412,7 +420,15 @@ func (f *Folder) scanLoop() {
 			}
 			poke(f.wakePull)
 		}
-		if f.watch == nil {
+		if f.watch == nil { // nedostupnou složku nemá smysl každých 15 s celou obcházet
+			r, err := f.open()
+			if err != nil {
+				if !errors.Is(err, errDead) {
+					f.setErr(err)
+				}
+				continue
+			}
+			r.Close()
 			f.watch = newWatcher(f)
 		}
 		if list := f.takeScan(); len(list) > 0 {

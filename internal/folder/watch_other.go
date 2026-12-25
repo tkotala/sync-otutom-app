@@ -3,6 +3,7 @@
 package folder
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -67,7 +68,10 @@ func (w *watcher) add(n *fsnotify.Watcher, root, from string) {
 		if p, ok := rel(root, full); !ok || p != "." && ignored(p, w.f.cfg().Ignore) {
 			return filepath.SkipDir
 		}
-		if n.Add(full) != nil {
+		if err := n.Add(full); errors.Is(err, fsnotify.ErrClosed) {
+			failed = 0
+			return filepath.SkipAll
+		} else if err != nil {
 			failed++
 		}
 		return nil

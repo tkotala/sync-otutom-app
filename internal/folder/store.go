@@ -49,6 +49,29 @@ type store struct {
 	meta meta
 }
 
+// knownReplica přečte z indexu, kterou replikou složky jsme; "" = index není nebo je k jiné složce.
+func knownReplica(file, folder string) (string, error) {
+	if _, err := os.Stat(file); errors.Is(err, os.ErrNotExist) {
+		return "", nil
+	}
+	db, err := bolt.Open(file, 0o600, &bolt.Options{Timeout: 5 * time.Second, NoFreelistSync: true, FreelistType: bolt.FreelistMapType})
+	if err != nil {
+		return "", err
+	}
+	defer db.Close()
+	var m meta
+	db.View(func(tx *bolt.Tx) error {
+		if b := tx.Bucket(bMeta); b != nil {
+			json.Unmarshal(b.Get([]byte("meta")), &m)
+		}
+		return nil
+	})
+	if m.Folder != folder {
+		return "", nil
+	}
+	return m.Replica, nil
+}
+
 // openStore otevře index; nesouhlasí-li s očekávanou složkou nebo replikou, začne nový.
 func openStore(file, folder, replica string) (*store, error) {
 	db, err := bolt.Open(file, 0o600, &bolt.Options{Timeout: 5 * time.Second, NoFreelistSync: true, FreelistType: bolt.FreelistMapType})

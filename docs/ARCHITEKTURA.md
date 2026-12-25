@@ -186,7 +186,8 @@ by je rozbila) a `$RECYCLE.BIN` se `System Volume Information`. Další výjimky
 Příznak „skrytý“ se při nahrazení souboru novou verzí zachová, na druhé zařízení se nepřenáší.
 
 ### Pojistky
-- V kořeni je `.sync-otutom/slozka.json` s číslem složky a repliky. Chybí-li (odpojená karta, prázdný bod připojení), složka stojí. Jiná replika = nový index, jen slučování.
+- V kořeni je `.sync-otutom/slozka-<replika>.json` s číslem složky a repliky. Chybí-li (odpojená karta, prázdný bod připojení), složka stojí. Jen cizí značka = nový index, jen slučování.
+  Každá replika má vlastní soubor: Resilio nebo Syncthing nad stejnou složkou kopíruje i `.sync-otutom` a společnou `slozka.json` (verze do 25. 12. 2026) si zařízení navzájem přepisovala.
 - Zmizí-li najednou aspoň 10 souborů a zároveň čtvrtina složky, nebo aspoň 1000 souborů, složka se zastaví a zeptá se: smazat i jinde, nebo obnovit.
 - Nečitelná složka neznamená smazaný obsah.
 - Složka smazaná jinde, ve které je tady ještě něco nesynchronizovaného, se obnoví i tam.

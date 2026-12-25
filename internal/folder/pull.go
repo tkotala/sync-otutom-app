@@ -315,6 +315,9 @@ func (f *Folder) after(t task, err error) bool {
 		return true
 	case errors.Is(err, errDead), f.dead.Load(), errors.Is(err, context.Canceled):
 		return false
+	case errors.Is(err, errGone): // chyba celé složky, ne každého souboru zvlášť
+		f.setErr(err)
+		return false
 	}
 	f.mu.Lock()
 	b := f.back[t.path]

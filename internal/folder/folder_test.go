@@ -173,6 +173,54 @@ func TestOdpojenaSlozka(t *testing.T) {
 	g.until("návrat", func() bool { return g.has("A/b.txt", "b") && g.has("A/a.txt", "a") })
 }
 
+// Složku zároveň kopíruje jiný program (Resilio) i s naší skrytou složkou: značky si zařízení nesmí přepsat.
+func TestJinaSynchronizace(t *testing.T) {
+	g := newRig(t, nil)
+	copyAll := func(from, to string) { // stejně jako Resilio přepíše, co je na druhé straně jiné
+		m, _ := filepath.Glob(filepath.Join(g.dir, from, ctlDir, "*.json"))
+		for _, p := range m {
+			b, _ := os.ReadFile(p)
+			if err := os.WriteFile(filepath.Join(g.dir, to, ctlDir, filepath.Base(p)), b, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	replica := func(n string) string { return g.f[n].st.meta.Replica }
+	g.write("A/a.txt", "a")
+	g.start()
+	g.until("přenos", func() bool { return g.has("B/a.txt", "a") })
+	copyAll("A", "B")
+	copyAll("B", "A")
+	g.write("B/b.txt", "b")
+	g.f["A"].Rescan()
+	g.f["B"].Rescan()
+	g.until("přenos po cizím kopírování", func() bool { return g.has("A/b.txt", "b") })
+
+	// Po novém spuštění zůstává stejný index, i když ve složce leží i značka druhého zařízení.
+	reopen := func(n string) {
+		g.f[n].Close()
+		g.f[n] = g.open(n, nil)
+		g.f[n].Start()
+	}
+	old := replica("B")
+	reopen("B")
+	if replica("B") != old {
+		t.Fatal("index začal zbytečně znovu")
+	}
+
+	// Přechod ze starší verze: společná značka přepsaná značkou druhého zařízení.
+	os.Remove(filepath.Join(g.dir, "B", filepath.FromSlash(ownMarker(old))))
+	os.Remove(filepath.Join(g.dir, "B", filepath.FromSlash(ownMarker(replica("A")))))
+	g.write("B/"+markerFile, `{"folder":"x","replica":"`+replica("A")+`"}`)
+	reopen("B")
+	g.write("B/c.txt", "c")
+	g.f["B"].Rescan()
+	g.until("přenos po přechodu", func() bool { return g.has("A/c.txt", "c") && g.f["B"].Status().State == Done })
+	if !g.has("B/a.txt", "a") || !g.has("B/b.txt", "b") {
+		t.Fatal("při přechodu zmizely soubory")
+	}
+}
+
 func TestRezimy(t *testing.T) {
 	g := newRig(t, map[string]string{"A": Send, "B": Recv}, "*.log")
 	g.write("A/a.txt", "a")
