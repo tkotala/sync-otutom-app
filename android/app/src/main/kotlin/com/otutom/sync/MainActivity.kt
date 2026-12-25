@@ -3,6 +3,7 @@ package com.otutom.sync
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
         super.onResume()
         uvodHotov = uvodHotov || getPreferences(MODE_PRIVATE).getBoolean("uvod", false)
         if (Environment.isExternalStorageManager() && uvodHotov) spust() else uvod()
+        web?.evaluateJavascript("window.onBack&&onBack()", null) // návrat z nastavení telefonu
     }
 
     override fun onPause() {
@@ -158,6 +160,20 @@ class MainActivity : Activity() {
             IntentIntegrator(this@MainActivity).setDesiredBarcodeFormats(IntentIntegrator.QR_CODE)
                 .setPrompt(getString(R.string.qr)).setBeepEnabled(false).setOrientationLocked(false).initiateScan()
         }
+
+        @JavascriptInterface
+        fun beh(): String = Pady.prehled(this@MainActivity)
+
+        /** Skrýt stálé oznámení smí jen uživatel v nastavení telefonu, aplikace mu ho otevře. */
+        @JavascriptInterface
+        fun oznameni() = runOnUiThread {
+            val vse = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+            startActivity(Intent(if (vse) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, SyncService.KANAL))
+        }
+
+        @JavascriptInterface
+        fun baterie() = runOnUiThread { zadostBaterie() }
 
         /** Povolit Bluetooth; po dvojím odmítnutí se systém už neptá, pak pomůže jen jeho nastavení. */
         @JavascriptInterface

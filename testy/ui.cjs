@@ -80,16 +80,18 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   console.log('přetečení šířky:', await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'písmo', await t.evaluate(() => getComputedStyle(document.body).fontSize));
   // Nová verze: volba se uloží (dotaz na web zkouší TestUpdate, tady se ven nechodí).
   await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked);
-  // Co má jen telefon: Bluetooth. Stránce se podstrčí, co by hlásil Android.
-  const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' };
+  // Co má jen telefon: Bluetooth a oznámení o běhu. Stránce se podstrčí, co by hlásil Android.
+  const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 };
   const p = await m.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
   await p.exposeFunction('volano', x => { bt = { max: bt.max }; });
-  await p.addInitScript(() => { window.SyncNative = { bluetooth: () => window.volano('bluetooth'), scan() {} }; });
+  await p.addInitScript(() => { window.SyncNative = { beh: () => JSON.stringify(window.B), bluetooth: () => window.volano('bluetooth'), oznameni() {}, baterie() {}, scan() {} }; window.B = { skryte: false, baterie: true, zavady: { system: 2 } }; });
   await p.route('**/api/state', async r => { const x = await r.fetch(), j = await x.json(); j.bluetooth = { ...bt }; await r.fulfill({ response: x, json: j }); });
   await p.goto(u2); await p.click('#folders >> text=Upravit'); await p.check('#fBT'); await over(p, 'Bluetooth u složky'); await p.click('#fSave'); await p.waitForSelector('#home:not([hidden])');
   await p.click('#folders >> text=Upravit'); if (!await p.isChecked('#fBT')) errs.push('Bluetooth u složky se neuložil'); await p.click('#back');
-  await p.click('#bSet'); await p.waitForSelector('#set >> text=Zapnuté u složek'); await p.waitForSelector('#set >> text=Největší soubor přes Bluetooth'); await over(p, 'Bluetooth v nastavení');
+  await p.click('#bSet'); await p.waitForSelector('#set >> text=Zapnuté u složek'); await p.waitForSelector('#set >> text=Největší soubor přes Bluetooth'); await p.waitForSelector('text=Skrýt oznámení'); await over(p, 'Bluetooth v nastavení');
+  if (await p.$('text=opakovaně ukončuje')) errs.push('upozornění na ukončování přišlo už po 2 závadách');
   await p.fill('#sBT', '35'); await p.click('#bBT'); await p.waitForSelector('text=Uloženo');
+  await p.evaluate(() => { window.B = { skryte: true, baterie: true, zavady: { system: 3, pad: 1 } }; document.activeElement.blur(); window.onBack(); }); await p.waitForSelector('text=opakovaně ukončuje'); await p.waitForSelector('text=Zase ho ukazovat'); await over(p, 'upozornění');
   // Opožděná odpověď na dotaz odeslaný před uložením nesmí vrátit staré údaje.
   await p.click('#back'); await p.click('#folders >> text=Upravit'); await p.fill('#fName', 'Nový název'); let brzdit = true;
   await p.route('**/api/state', async r => { const x = await r.fetch(); if (brzdit) { brzdit = false; await new Promise(z => setTimeout(z, 1500)); } await r.fulfill({ response: x }); });
@@ -97,6 +99,6 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   let vratil = false; for (let i = 0; i < 20; i++) { vratil ||= !(await p.innerText('#folders')).includes('Nový název'); await p.waitForTimeout(100); } if (vratil) errs.push('opožděná odpověď vrátila staré údaje');
   await p.click('#bSet');
   console.log('--- telefon\n' + await p.innerText('#set'), wide); if (Object.values(wide).some(x => x > 0)) errs.push('přetečení šířky');
-  console.log('chyby stránky:', errs); await b.close();
+  console.log('chyby stránky:', errs); await p.unrouteAll({ behavior: 'ignoreErrors' }); await b.close();
   if (errs.length) process.exit(1);
 })().catch(e => { console.log('CHYBA', e.message); process.exit(1); });
