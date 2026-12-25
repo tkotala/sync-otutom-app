@@ -1,0 +1,80 @@
+// Loopback platí za Tailscale, po chvíli kopie přejdou na vlastní adresu stroje (LAN). Projde stránku aplikace na dvou kopiích: párování, soubor, Diagnostika, log, přepínač, nastavení. Jen v Actions.
+const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(2);
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  const open = async (u, w) => { const c = await b.newContext({ locale: 'cs-CZ', viewport: { width: w, height: 800 } }); const p = await c.newPage();
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.setDefaultTimeout(8000); await p.goto(u); return p; };
+  const a = await open(u1, 1000), t = await open(u2, 360);
+  await a.click('#bAdd'); await a.click('text=Zobrazit kód na tomto zařízení');
+  const code = (await a.textContent('.code')); const qr = await a.$eval('.qr', i => i.decode().then(() => i.naturalWidth));
+  console.log('kód', code.length, 'znaků, QR', qr, 'px');
+  await t.click('#bAdd'); await t.fill('#code', code); await t.fill('#addr', '127.0.0.1:28481'); await t.click('text=Spárovat podle adresy');
+  await t.waitForSelector('text=Spojeno přes '); console.log('po spárování:', (await t.innerText('#peers')).split('\n')[1]); await a.click('#back'); await a.waitForSelector('text=Spojeno přes ');
+  const [fc] = await Promise.all([t.waitForEvent('filechooser'), t.click('text=Poslat soubor')]);
+  await fc.setFiles({ name: 'zkouška <b>.txt', mimeType: 'text/plain', buffer: Buffer.from('ahoj') });
+  await t.waitForSelector('#xfer >> text=hotovo'); 
+  // Složka: na první kopii přidat, na druhé přijmout, soubor musí projít oběma směry.
+  const fs = require('fs'), os = require('os'), path = require('path'), home = os.homedir(), wide = {};
+  const over = async (p, k) => { wide[k] = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); };
+  const choose = async (p, name) => { await p.click('#fPick'); await p.click(`.pickrow:text-is("${home}")`); await over(p, 'výběr ' + name); await p.fill('#newDir', name); await p.click('#mk'); await p.waitForSelector(`.name:text-is("${path.join(home, name)}")`); await p.click('#pickThis'); };
+  await a.click('#bFolder'); await choose(a, 'slozka-a'); await a.fill('#fName', 'Moje složka'); await a.click('#fSave'); await a.waitForSelector('#folders >> text=Moje složka');
+  fs.writeFileSync(path.join(home, 'slozka-a', 'první.txt'), 'jedna');
+  await t.click('text=Vybrat, kam ji uložit'); await choose(t, 'slozka-b'); await over(t, 'složka'); await t.click('#fSave');
+  const has = async (f, x) => { for (let i = 0; i < 100; i++) { try { if (fs.readFileSync(f, 'utf8') === x) return; } catch (e) {} await t.waitForTimeout(100); } throw new Error('nedorazil ' + f); };
+  await has(path.join(home, 'slozka-b', 'první.txt'), 'jedna'); fs.writeFileSync(path.join(home, 'slozka-b', 'druhý.txt'), 'dva'); await has(path.join(home, 'slozka-a', 'druhý.txt'), 'dva');
+  await t.waitForSelector('#folders >> text=Hotovo'); console.log('--- složky\n' + await t.innerText('#folders'), wide);
+  await t.click('#folders >> text=Pozastavit'); await t.waitForSelector('#folders >> text=Pozastaveno'); await t.click('#folders >> text=Pokračovat'); await t.waitForSelector('#folders >> text=Hotovo');
+  await t.click('#folders >> text=Upravit'); await t.selectOption('#fMode', 'prijimat'); await t.click('#fSave'); await t.waitForSelector('#folders >> text=Hotovo');
+  // Koš: výchozí doba z Nastavení platí pro složku, dokud nemá vlastní.
+  await t.click('#bSet'); await t.fill('#sKeep', '14'); await over(t, 'nastavení'); await t.click('#set >> text=Uložit'); await t.waitForSelector('text=Uloženo'); await t.click('#back');
+  await t.click('#folders >> text=Upravit'); await t.click('text=Další možnosti'); const own = await t.innerText('#fKeepOwn'); if (!own.includes('14 dní')) errs.push('výchozí koš: ' + own);
+  await t.selectOption('#fKeepOwn', '1'); await t.fill('#fKeep', '3'); await t.click('#fSave'); await t.waitForSelector('#home:not([hidden])');
+  await t.click('#folders >> text=Upravit'); if (await t.inputValue('#fKeep') !== '3') errs.push('vlastní koš se neuložil'); await t.click('#back');
+  // Naskenovaný QR musí stránka přijmout odkudkoli a chybu ukázat.
+  await t.evaluate(() => window.onQR('nesmysl')); await t.waitForFunction(() => !document.getElementById('msg').hidden && !/Páruji|Uloženo/.test(document.getElementById('msg').textContent)); console.log('vadný QR:', await t.innerText('#msg')); const e4 = errs.findIndex(e => e.includes('status of 400')); if (e4 >= 0) errs.splice(e4, 1); // odmítnutí je tu správně
+  // Servery: rclone místo NASu, přidat přes stránku, soubory musí projít oběma směry i skryté.
+  const cp = require('child_process');
+  if (cp.spawnSync('rclone', ['version']).error) console.log('servery: rclone chybí, PŘESKOČENO'); else {
+    const run = []; t.on('dialog', d => { console.log('dotaz:', d.message().split('\n')[0]); d.accept(); });
+    const help = cp.spawnSync('rclone', ['serve', '--help'], { encoding: 'utf8' }).stdout;
+    try {
+      const kinds = [['sftp', 28491, '127.0.0.1:28491'], ['webdav', 28492, 'http://127.0.0.1:28492'], ['ftp', 28493, '127.0.0.1:28493']].filter(([k]) => new RegExp('^  ' + k + ' ', 'm').test(help) || console.log(k + ': rclone ho neumí, PŘESKOČENO'));
+      for (const [k, port] of kinds) { const d = path.join(home, 'server-' + k); fs.mkdirSync(d); run.push(cp.spawn('rclone', ['serve', k, d, '--addr', '127.0.0.1:' + port, '--user', 'tom', '--pass', 'heslo-7x', '--dir-cache-time', '0s', '--vfs-cache-mode', 'writes'], { stdio: 'ignore' })); }
+      fs.mkdirSync(path.join(home, 'slozka-b', '.skrytá', 'hloub'), { recursive: true }); fs.writeFileSync(path.join(home, 'slozka-b', '.skrytá', 'hloub', '.s'), 's');
+      await t.waitForTimeout(1500);
+      for (const [k, , addr] of kinds) {
+        if (k === 'webdav') await t.click('#bServer'); else { await t.click('#folders >> text=Upravit'); await t.click('#fServer'); }
+        await t.selectOption('#vtype', k);
+        await t.fill('#vaddr', addr); await t.fill('#vpath', 'zaloha'); await t.fill('#vuser', 'tom'); await t.fill('#vpass', 'heslo-7x'); await over(t, 'server ' + k);
+        await t.click('#vSave'); await t.waitForSelector('#home:not([hidden])', { timeout: 20000 });
+        const z = path.join(home, 'server-' + k, 'zaloha');
+        await has(path.join(z, 'první.txt'), 'jedna'); await has(path.join(z, '.skrytá', 'hloub', '.s'), 's'); console.log(k, 'nahráno');
+      }
+      await t.waitForFunction(n => { const x = [...document.querySelectorAll('.server')]; return x.length === n && x.every(e => e.innerText.includes('Hotovo')); }, kinds.length, { timeout: 20000 });
+      fs.writeFileSync(path.join(home, 'slozka-a', 'pro všechny.txt'), 'x3'); for (const [k] of kinds) await has(path.join(home, 'server-' + k, 'zaloha', 'pro všechny.txt'), 'x3');
+      console.log('--- servery\n' + await t.innerText('#servers'));
+      if (fs.readFileSync(path.join(path.dirname(home), 'u2', 'c', 'nastaveni.json'), 'utf8').includes('heslo-7x')) errs.push('heslo je v nastavení čitelně');
+      await t.click('#folders >> text=Upravit'); await t.click('.pickrow >> nth=0'); await over(t, 'změna serveru'); await t.click('text=Odpojit server'); await t.waitForFunction(n => document.querySelectorAll('.server').length === n, kinds.length - 1);
+    } finally { for (const x of run) x.kill(); }
+  }
+  if (Object.values(wide).some(x => x > 0)) errs.push('obsah přetéká šířku');
+  // Rozložení: tlačítko Přidat je v řádku svého nadpisu vpravo a s ničím se nedotýká.
+  const box = q => t.$eval(q, e => { const r = e.getBoundingClientRect(); return { t: r.top, b: r.bottom, l: r.left, r: r.right }; });
+  const [hp, ba, pe, hf, bf, fo] = await Promise.all(['#hPeers', '#bAdd', '#peers', '#hFolders', '#bFolder', '#folders'].map(box));
+  console.log('rozložení', JSON.stringify({ hp, ba, pe, hf, bf, fo }));
+  if (ba.l < hp.r || bf.l < hf.r || pe.t - ba.b < 6 || bf.t - pe.b < 6 || fo.t - bf.b < 6 || Math.abs(ba.r - bf.r) > 1) errs.push('tlačítka jsou špatně rozložená');
+  await t.click('#bDiag'); await t.click('text=Zkouška 10 MB'); await t.waitForTimeout(1500);
+  console.log('--- Diagnostika\n' + (await t.innerText('#diag')).slice(0, 900));
+  await t.click('#back'); await t.click('text=Poslat log'); await t.waitForTimeout(1500);
+  console.log('--- hlavní\n' + await t.innerText('main'));
+  await t.click('.sw >> nth=0'); await t.waitForSelector('.sw >> nth=0 >> text=vypnuto'); await t.click('.sw >> nth=1'); await t.waitForSelector('text=Čekám na zařízení'); console.log('po vypnutí LAN i Tailscale:', (await t.innerText('#peers')).replace(/\n/g, ' | '));
+  await t.click('.sw >> nth=1'); await t.waitForSelector('text=Spojeno přes ');
+  await t.click('#pre >> text=Cesty'); await t.waitForSelector('.sw >> nth=2 >> text=jen místně'); await t.waitForSelector('.sw >> nth=1 >> text=vypnuto');
+  await t.click('#pre >> text=Doma'); await t.waitForSelector('.sw >> nth=2 >> text=smí ven'); await t.waitForSelector('.sw >> nth=0 >> text=i hotspot');
+  await t.click('#bSet'); console.log('--- nastavení\n' + await t.innerText('#set'), await t.$$eval('#set input', x => x.map(i => i.value)));
+  await t.waitForSelector('#set >> text=ve všech sítích'); await t.click('#set >> text=Jen v téhle síti >> nth=0'); await t.waitForSelector('#set >> text=teď tady');
+  await t.click('#set >> text=Odebrat'); await t.waitForSelector('#set >> text=ve všech sítích');
+  console.log('přetečení šířky:', await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'písmo', await t.evaluate(() => getComputedStyle(document.body).fontSize));
+  console.log('chyby stránky:', errs); await b.close();
+  if (errs.length) process.exit(1);
+})().catch(e => { console.log('CHYBA', e.message); process.exit(1); });

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pozadi">#F5F6F8</color>
+    <!-- Název i tlačítka má stránka, horní lišta systému by je jen zdvojila. -->
+    <style name="Aplikace" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/pozadi</item>
+    </style>
+</resources>

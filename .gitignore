@@ -1,0 +1,15 @@
+dist/
+build/
+*.apk
+*.exe
+*.jks
+*.keystore
+key.properties
+.env
+
+android/app/libs/
+android/.gradle/
+local.properties
+__pycache__/
+/sync-otutom
+*.syso

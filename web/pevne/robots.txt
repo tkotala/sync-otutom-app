@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sync.otutom.com/sitemap.xml

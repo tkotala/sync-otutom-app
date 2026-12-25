@@ -1,0 +1,131 @@
+package node
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/tkotala/sync-otutom-app/internal/folder"
+	"github.com/tkotala/sync-otutom-app/internal/identity"
+	"github.com/tkotala/sync-otutom-app/internal/netpath"
+)
+
+const DefaultPort = 28480
+
+type Addr struct {
+	Host      string    `json:"host"` // IP nebo název (MagicDNS)
+	Port      int       `json:"port"`
+	Source    string    `json:"source"`
+	Preferred bool      `json:"preferred,omitempty"`
+	Manual    bool      `json:"manual,omitempty"`
+	Verified  time.Time `json:"verified,omitzero"` // naposledy tu klíč souhlasil
+	Seen      time.Time `json:"seen,omitzero"`
+}
+
+type PeerConfig struct {
+	ID    identity.ID `json:"id"`
+	Name  string      `json:"name"`
+	Addrs []Addr      `json:"addrs"`
+}
+
+type Config struct {
+	Name        string            `json:"name"`
+	Port        int               `json:"port"`
+	Switches    netpath.Switches  `json:"switches"`
+	Received    string            `json:"received"`
+	LogDir      string            `json:"logDir"`
+	Peers       []PeerConfig      `json:"peers"`
+	Folders     []folder.Config   `json:"folders,omitempty"`
+	Servers     []ServerConfig    `json:"servers,omitempty"`
+	BTMax       int               `json:"btMax,omitempty"` // největší soubor přes Bluetooth v MB, 0 = výchozí
+	Limits      Limits            `json:"limits"`
+	Keep        int               `json:"keep,omitempty"`     // výchozí počet dní v archivu složek
+	CheckWeb    bool              `json:"checkWeb,omitempty"` // ptát se jednou denně na webu po nové verzi
+	Checked     time.Time         `json:"checked,omitzero"`
+	SkipVersion string            `json:"skipVersion,omitempty"` // na tuhle verzi už neupozorňovat
+	Bans        map[string]Ban    `json:"bans,omitempty"`        // zákazy internetu od hotspotů: místní síť -> zákaz
+	Finished    map[string]string `json:"finished,omitempty"`    // dokončené příjmy: klíč přenosu -> soubor
+}
+
+func loadConfig(dir string, def Config) (Config, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "nastaveni.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return def, nil
+	}
+	if err != nil {
+		return def, err
+	}
+	c := def
+	err = json.Unmarshal(data, &c)
+	if c.Keep <= 0 { // starší verze ukládala 30 ke každé složce, i když si ho nikdo nevybral
+		c.Keep = folder.DefaultKeep
+		for i := range c.Folders {
+			if c.Folders[i].Keep == folder.DefaultKeep {
+				c.Folders[i].Keep = 0
+			}
+		}
+	}
+	return c, err
+}
+
+func saveConfig(dir string, c Config) error {
+	data, err := json.MarshalIndent(c, "", " ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, "nastaveni.json")
+	f, err := os.OpenFile(path+".tmp", os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(data)
+	if e := f.Sync(); err == nil {
+		err = e
+	}
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err != nil {
+		return err
+	}
+	return os.Rename(path+".tmp", path)
+}
+
+const maxAddrs = 12
+
+// addAddr doplní nebo osvěží adresu. Při přeplnění vypadne nejstarší tip,
+// ruční, preferované a ověřené adresy zůstávají déle.
+func addAddr(list []Addr, a Addr) ([]Addr, bool) {
+	for i := range list {
+		if list[i].Host == a.Host && list[i].Port == a.Port {
+			list[i].Seen = a.Seen
+			if !a.Verified.IsZero() {
+				list[i].Verified = a.Verified
+			}
+			list[i].Manual = list[i].Manual || a.Manual
+			return list, false
+		}
+	}
+	list = append(list, a)
+	if len(list) > maxAddrs {
+		worst, wi := 1<<62, -1
+		for i, x := range list {
+			if x.Manual || x.Preferred {
+				continue
+			}
+			score := int(x.Seen.Unix())
+			if !x.Verified.IsZero() {
+				score += 30 * 24 * 3600
+			}
+			if score < worst {
+				worst, wi = score, i
+			}
+		}
+		if wi >= 0 {
+			list = append(list[:wi], list[wi+1:]...)
+		}
+	}
+	return list, true
+}
