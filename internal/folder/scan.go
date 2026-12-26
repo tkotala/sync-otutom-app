@@ -249,7 +249,7 @@ func (s *scanner) dir(p string) {
 			s.problem(strings.ToValidUTF8(q, "�"), "název souboru nejde přenést")
 			continue
 		}
-		if p != "" && e.Name() == ctlDir && e.IsDir() { // vnořená složka se dřív synchronizovala zvlášť, teď už nemůže
+		if p != "" && e.Name() == ctlDir && e.IsDir() && !s.f.nested(p) { // vnořená složka se dřív synchronizovala zvlášť, teď už ne
 			if n, size := dropParts(s.r, p); n > 0 {
 				s.f.o.Log("složka %s: %s: smazáno %d rozdělaných stahování po dřívější synchronizaci, %d B", s.f.cfg().Name, p, n, size)
 			}
@@ -367,11 +367,15 @@ func (s *scanner) flush() error {
 	if err := f.step("zápis změn"); err != nil {
 		return err
 	}
+	twins := make([][]*record, len(batch))
+	for i, c := range batch {
+		twins[i] = f.twins(c.path)
+	}
 	n := 0
-	var sent, same []string
+	var sent, same, taken []string // taken už do složky přinesla jiná, která se s ní překrývá
 	err := f.st.db.Update(func(tx *bolt.Tx) error {
-		n, sent, same = 0, nil, nil
-		for _, c := range batch {
+		n, sent, same, taken = 0, nil, nil, nil
+		for i, c := range batch {
 			old := get(tx, c.path)
 			if old != nil && old.Seq != c.seq || old == nil && c.seq != 0 {
 				s.again = append(s.again, c.path)
@@ -385,17 +389,30 @@ func (s *scanner) flush() error {
 					rec.DMod = 0 // totéž v rozlišení systémového času
 				}
 			}
+			var was Version
 			if old != nil {
-				if old.key() == rec.key() { // jen jiný čas na disku
-					old.DMod, old.DChg = rec.DMod, rec.DChg
-					if err := f.st.raw(tx, old); err != nil {
-						return err
-					}
-					same = append(same, c.path)
-					continue
-				}
-				rec.V = old.V
+				was = old.V
 			}
+			v, twin := was.after(twins[i], rec.key())
+			if grown := v.cmp(was) == newer; old != nil && old.key() == rec.key() && (twin == nil || !grown) { // jen jiný čas na disku
+				old.DMod, old.DChg = rec.DMod, rec.DChg
+				if err := f.st.raw(tx, old); err != nil {
+					return err
+				}
+				same = append(same, c.path)
+				continue
+			} else if twin != nil && grown {
+				if rec.V, rec.By, rec.Mod = v, twin.By, twin.Mod; old != nil && old.key() == rec.key() {
+					rec.Local = old.Local
+				}
+				if err := f.st.put(tx, rec, false); err != nil {
+					return err
+				}
+				n++
+				taken = append(taken, c.path)
+				continue
+			}
+			rec.V = v
 			if err := f.st.put(tx, rec, true); err != nil {
 				return err
 			}
@@ -409,7 +426,7 @@ func (s *scanner) flush() error {
 	s.n += n
 	if err == nil {
 		f.mu.Lock()
-		s.missed += n - len(sent)
+		s.missed += n - len(sent) - len(taken)
 		for _, p := range sent {
 			if f.hot[p] == nil { // o živém souboru se ví, i když se poslal až teď
 				s.missed++
@@ -417,7 +434,7 @@ func (s *scanner) flush() error {
 			f.published(p)
 			f.settled(p)
 		}
-		for _, p := range same {
+		for _, p := range append(same, taken...) {
 			f.settled(p)
 		}
 		f.mu.Unlock()
@@ -474,11 +491,17 @@ func (s *scanner) reallyGone(p string) bool {
 func (s *scanner) remove(gone []*record) error {
 	f := s.f
 	files, total := 0, int64(0)
+	there := map[string]bool{} // smazané na jiném zařízení, tam pojistka už rozhodla
+	for _, r := range gone {
+		if f.abroad(r.Path) {
+			there[r.Path] = true
+		}
+	}
 	f.st.db.View(func(tx *bolt.Tx) error {
 		total = getNum(tx, "files")
 		for _, r := range gone {
 			// Přesun a přejmenování mazání není: stejný obsah leží jinde ve složce.
-			if now := get(tx, r.Path); r.file() && now != nil && !slices.ContainsFunc(f.same(tx, now.key(), r.Path), func(q string) bool { return !s.reallyGone(q) }) {
+			if now := get(tx, r.Path); r.file() && now != nil && !there[r.Path] && !slices.ContainsFunc(f.same(tx, now.key(), r.Path), func(q string) bool { return !s.reallyGone(q) }) {
 				files++
 			}
 		}
@@ -530,14 +553,22 @@ func (s *scanner) removeSome(part []*record) error {
 	if err := f.present(s.r); err != nil {
 		return err
 	}
+	twins := make([][]*record, len(part))
+	for i, r := range part {
+		twins[i] = f.twins(r.Path)
+	}
 	return f.st.db.Update(func(tx *bolt.Tx) error {
-		for _, r := range part {
+		for i, r := range part {
 			now := get(tx, r.Path)
 			if now == nil || now.Seq != r.Seq {
 				continue
 			}
-			d := &record{Entry: Entry{Path: r.Path, Del: true, Mod: time.Now().UnixNano(), By: f.o.Name(), V: now.V}, Local: f.cfg().Mode == Recv}
-			if err := f.st.put(tx, d, true); err != nil {
+			d := &record{Entry: Entry{Path: r.Path, Del: true, Mod: time.Now().UnixNano(), By: f.o.Name()}, Local: f.cfg().Mode == Recv}
+			var same *record
+			if d.V, same = now.V.after(twins[i], "x"); same != nil {
+				d.By, d.Mod = same.By, same.Mod
+			}
+			if err := f.st.put(tx, d, same == nil || d.V.cmp(now.V) != newer); err != nil {
 				return err
 			}
 		}

@@ -68,6 +68,39 @@ func (n *Node) secretKey(create bool) ([]byte, error) {
 	return k, nil
 }
 
+// Rewrap přebalí klíč k heslům jiným úložištěm (nil = výchozí pro přihlášeného uživatele). Bez uloženého klíče nedělá nic.
+func Rewrap(dir string, to Vault) error {
+	if to == nil {
+		to = systemVault()
+	}
+	file := filepath.Join(dir, "hesla.klic")
+	b, err := os.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) || err == nil && len(b) == 33 && b[0] == 0 || to == nil {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if len(b) < 2 || b[0] != 1 {
+		return errSecret
+	}
+	k, err := to.Open(b[1:])
+	if err != nil || len(k) != 32 {
+		return errSecret
+	}
+	x, err := to.Seal(k)
+	if err != nil {
+		return err
+	}
+	if y, err := to.Open(x); err != nil || string(y) != string(k) {
+		return errSecret
+	}
+	if err := os.WriteFile(file+".tmp", append([]byte{1}, x...), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(file+".tmp", file)
+}
+
 func aead(key []byte) cipher.AEAD {
 	b, _ := aes.NewCipher(key)
 	g, _ := cipher.NewGCM(b)

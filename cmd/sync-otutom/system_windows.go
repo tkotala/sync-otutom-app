@@ -10,12 +10,11 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unsafe"
 
-	"github.com/tkotala/sync-otutom-app/internal/folder"
-	"github.com/tkotala/sync-otutom-app/internal/node"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
@@ -31,6 +30,9 @@ const (
 
 func alert(text string) {
 	fmt.Fprintln(os.Stderr, "Sync OtuTom:", text)
+	if silent {
+		return
+	}
 	t, _ := windows.UTF16PtrFromString(text)
 	c, _ := windows.UTF16PtrFromString("Sync OtuTom")
 	windows.MessageBox(0, t, c, windows.MB_OK|windows.MB_ICONERROR)
@@ -47,11 +49,12 @@ func removeApp(r running) error {
 		return nil
 	}
 	if r.call("quit", &struct{}{}) == nil {
-		for i := 0; i < 100 && r.call("rescan", &struct{}{}) == nil; i++ {
-			time.Sleep(100 * time.Millisecond)
-		}
+		r.wait(false, 10*time.Second)
 	}
-	setAutostart(false)
+	if err := removeBoot(r); err != nil {
+		return err
+	}
+	setRun("")
 	if d, err := windows.KnownFolderPath(windows.FOLDERID_Programs, 0); err == nil {
 		os.Remove(filepath.Join(d, "Sync OtuTom.lnk"))
 	}
@@ -91,6 +94,10 @@ func target() string {
 func setup(r running, here bool) (bool, error) {
 	self, err := os.Executable()
 	to := target()
+	if !here && err == nil && strings.EqualFold(self, to) && bootOn(r) { // z nabídky Start: jádro má na starosti systém
+		exec.Command(to, "-ikona").Start() // druhá se sama nespustí
+		return true, r.show()
+	}
 	if here || err != nil || to == "" || version == "vývoj" || strings.EqualFold(self, to) {
 		return false, nil
 	}
@@ -100,37 +107,68 @@ func setup(r running, here bool) (bool, error) {
 		return false, nil
 	}
 	if r.call("quit", &struct{}{}) == nil {
-		for i := 0; i < 100 && r.call("rescan", &struct{}{}) == nil; i++ {
-			time.Sleep(100 * time.Millisecond)
-		}
+		r.wait(false, 10*time.Second)
 	} else if r.call("rescan", &struct{}{}) == nil { // verze do 24. 12. 2026 se na dálku ukončit neumí
 		return true, errors.New("Běží starší verze. Zavři její černé okno a spusť tenhle program znovu.")
 	}
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
 		return true, err
 	}
-	if err := copyFile(self, to+".nova"); err != nil {
+	if err := replace(self, to, 10*time.Second); err != nil {
 		return true, err
 	}
-	for i := 0; ; i++ { // běžící program jde vyměnit, až skončí
-		if err = os.Rename(to+".nova", to); err == nil {
-			break
-		}
-		if i == 100 {
-			return true, errors.New("nová verze nejde uložit, ukonči běžící Sync OtuTom ikonou u hodin a zkus to znovu")
-		}
-		time.Sleep(100 * time.Millisecond)
-	}
 	if fresh {
-		setAutostart(true) // jde vypnout v Nastavení i u hodin
+		setRun(runCore) // jde vypnout v Nastavení i u hodin
 		shortcut(to)
 	}
 	register(to)
+	if bootOn(r) || autostart() && offerBoot(r) {
+		if err := startTask(); err == nil && r.wait(true, 40*time.Second) {
+			exec.Command(to, "-ikona").Start()
+			return true, r.show()
+		}
+	}
 	return true, exec.Command(to, "-zde").Start()
 }
 
+// replace vymění program i za běhu: běžící soubor smazat nejde, přejmenovat ano. Odložené kopie uklidí příští výměna.
+func replace(from, to string, wait time.Duration) error {
+	if err := copyFile(from, to+".nova"); err != nil {
+		return err
+	}
+	old, _ := filepath.Glob(to + ".stara*")
+	for _, f := range old {
+		os.Remove(f)
+	}
+	for end := time.Now().Add(wait); ; time.Sleep(100 * time.Millisecond) {
+		err := os.Rename(to+".nova", to)
+		if err == nil {
+			return nil
+		}
+		away := fmt.Sprintf("%s.stara%d", to, time.Now().UnixNano())
+		if os.Rename(to, away) == nil {
+			if err = os.Rename(to+".nova", to); err == nil {
+				return nil
+			}
+			os.Rename(away, to)
+		}
+		if time.Now().After(end) {
+			return errors.New("nová verze nejde uložit, ukonči běžící Sync OtuTom ikonou u hodin a zkus to znovu")
+		}
+	}
+}
+
 // installNew spustí staženou verzi; ta se stejně jako po ručním otevření sama nainstaluje a tuhle ukončí.
-func installNew(path string) error {
+// Jádro spuštěné systémem vymění program samo a hlídač pustí novou verzi, i když nikdo není přihlášený.
+func (p *program) installNew(path string) error {
+	if p.core {
+		if err := replace(path, target(), time.Second); err != nil {
+			return err
+		}
+		register(target())
+		go p.restart()
+		return nil
+	}
 	if self, err := os.Executable(); err != nil || !strings.EqualFold(self, target()) {
 		return errors.New("tahle kopie není nainstalovaná, novou verzi stáhni z webu")
 	}
@@ -170,19 +208,38 @@ func autostart() bool {
 	return err == nil
 }
 
-func setAutostart(on bool) error {
+// Co se spustí po přihlášení: celá aplikace, nebo jen ikona k jádru, které už běží od zapnutí počítače.
+const (
+	runCore = "-bez-okna"
+	runIcon = "-ikona"
+)
+
+// setRun zapíše spuštění po přihlášení, prázdné ho zruší.
+func setRun(arg string) error {
 	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
 	if err != nil {
 		return err
 	}
 	defer k.Close()
-	if !on {
+	if arg == "" {
 		if err = k.DeleteValue(runName); errors.Is(err, registry.ErrNotExist) {
 			return nil
 		}
 		return err
 	}
-	return k.SetStringValue(runName, `"`+target()+`" -bez-okna`)
+	return k.SetStringValue(runName, `"`+target()+`" `+arg)
+}
+
+func setAutostart(r running, on bool) error {
+	if on {
+		return setRun(runCore)
+	}
+	if bootOn(r) {
+		if err := os.WriteFile(bootFile(r), []byte(bootOff), 0o600); err != nil {
+			return err
+		}
+	}
+	return setRun("")
 }
 
 // ---- ikona u hodin ----
@@ -253,46 +310,18 @@ type notifyIcon struct {
 	Balloon         uintptr
 }
 
-func summary(n *node.Node) string {
-	s := n.State()
-	if s.Limits.Paused {
-		return "pozastaveno"
-	}
-	left := int64(0)
-	for _, f := range s.Folders {
-		switch f.State {
-		case folder.Asking:
-			return f.Name + ": potřebuji rozhodnutí"
-		case folder.Failed:
-			return f.Name + ": složka není dostupná"
-		}
-		left += f.LeftBytes
-	}
-	if left > 0 {
-		return fmt.Sprintf("zbývá %.1f MB", float64(left)/1e6)
-	}
-	up := 0
-	for _, p := range s.Peers {
-		if p.State == "spojeno" {
-			up++
-		}
-	}
-	if up == 0 {
-		return "čekám na zařízení"
-	}
-	return fmt.Sprintf("spojeno %d z %d", up, len(s.Peers))
-}
-
-// tray drží ikonu u hodin, dokud aplikace neskončí. Bez plochy (služba) jen čeká.
-func tray(n *node.Node, url string, p *program) {
+// tray drží ikonu u hodin, dokud se nezavře quit.
+func tray(i *icon) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	d := notifyIcon{ID: 1, Flags: 1 | 2 | 4, Msg: wmTray}
 	d.Size = uint32(unsafe.Sizeof(d))
 	d.Icon, _, _ = pCreateIcon.Call(uintptr(unsafe.Pointer(&iconPNG[0])), uintptr(len(iconPNG)), 1, 0x00030000, 32, 32, 0)
+	var text atomic.Value
+	text.Store("spouští se")
 	tip := func() {
 		clear(d.Tip[:])
-		t, _ := windows.UTF16FromString("Sync OtuTom · " + summary(n))
+		t, _ := windows.UTF16FromString("Sync OtuTom · " + text.Load().(string))
 		copy(d.Tip[:len(d.Tip)-1], t)
 	}
 	name, _ := windows.UTF16PtrFromString("SyncOtuTomIkona")
@@ -302,9 +331,9 @@ func tray(n *node.Node, url string, p *program) {
 	proc := windows.NewCallback(func(w, msg, wp, lp uintptr) uintptr {
 		switch {
 		case msg == wmTray && lp == wmLButtonUp:
-			open(url)
+			go i.open()
 		case msg == wmTray && lp == wmRButtonUp:
-			menu(n, url, p, w)
+			menu(i, w)
 		case msg == wmTip:
 			tip()
 			pNotifyIcon.Call(1, uintptr(unsafe.Pointer(&d)))
@@ -323,7 +352,7 @@ func tray(n *node.Node, url string, p *program) {
 	pRegisterClass.Call(uintptr(unsafe.Pointer(&c)))
 	w, _, _ := pCreateWindow.Call(0, uintptr(unsafe.Pointer(name)), uintptr(unsafe.Pointer(name)), 0, 0, 0, 0, 0, 0, 0, 0, 0)
 	if w == 0 {
-		<-p.quit
+		<-i.quit
 		return
 	}
 	d.Wnd = w
@@ -331,17 +360,20 @@ func tray(n *node.Node, url string, p *program) {
 	pNotifyIcon.Call(0, uintptr(unsafe.Pointer(&d)))
 	defer pNotifyIcon.Call(2, uintptr(unsafe.Pointer(&d)))
 	go func() {
-		last := ""
 		for {
+			l := i.r.look()
+			if i.stale(l) && exec.Command(target(), "-ikona").Start() == nil {
+				i.close()
+			}
+			if l.text != text.Load() {
+				text.Store(l.text)
+				pPostMessage.Call(w, wmTip, 0, 0)
+			}
 			select {
-			case <-p.quit:
+			case <-i.quit:
 				pPostMessage.Call(w, wmQuit, 0, 0)
 				return
 			case <-time.After(3 * time.Second):
-				if s := summary(n); s != last {
-					last = s
-					pPostMessage.Call(w, wmTip, 0, 0)
-				}
 			}
 		}
 	}()
@@ -354,24 +386,33 @@ func tray(n *node.Node, url string, p *program) {
 	}
 }
 
-func menu(n *node.Node, url string, p *program, w uintptr) {
+func (i *icon) open() {
+	if err := i.r.show(); err != nil {
+		alert(err.Error())
+	}
+}
+
+func menu(i *icon, w uintptr) {
 	m, _, _ := pCreateMenu.Call()
 	defer pDestroyMenu.Call(m)
 	add := func(id, flags uintptr, text string) {
 		t, _ := windows.UTF16PtrFromString(text)
 		pAppendMenu.Call(m, flags, id, uintptr(unsafe.Pointer(t)))
 	}
-	l := n.State().Limits
-	pause, check := "Pozastavit složky", uintptr(0)
-	if l.Paused {
+	l := i.r.look()
+	pause, check, live := "Pozastavit složky", uintptr(0), uintptr(1) // 1 = šedá
+	if l.ok {
+		live = 0
+	}
+	if l.paused {
 		pause = "Pokračovat"
 	}
 	if autostart() {
 		check = 8
 	}
 	add(1, 0, "Otevřít")
-	add(2, 0, pause)
-	add(3, check, "Spouštět po přihlášení")
+	add(2, live, pause)
+	add(3, check, "Spouštět automaticky")
 	add(0, 0x800, "")
 	add(4, 0, "Ukončit")
 	var pt point
@@ -381,15 +422,16 @@ func menu(n *node.Node, url string, p *program, w uintptr) {
 	pPostMessage.Call(w, wmNull, 0, 0)
 	switch id {
 	case 1:
-		open(url)
+		go i.open()
 	case 2:
-		l.Paused = !l.Paused
-		n.SetLimits(l)
+		if err := i.r.pause(!l.paused); err != nil {
+			alert(err.Error())
+		}
 	case 3:
-		if err := setAutostart(check == 0); err != nil {
+		if err := setAutostart(i.r, check == 0); err != nil {
 			alert(err.Error())
 		}
 	case 4:
-		p.Quit()
+		go i.end()
 	}
 }

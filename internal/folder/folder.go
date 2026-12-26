@@ -98,6 +98,10 @@ type Options struct {
 	// Big pustí v celém zařízení jen jeden velký soubor naráz; bez něj platí v rámci složky.
 	Big chan struct{}
 
+	// Near vrátí otevřené složky zařízení; ty, které se překrývají, o sobě musí vědět a mít společné Locks.
+	Near  func() []*Folder
+	Locks *Locks
+
 	workers  int
 	big      int64         // od téhle velikosti je soubor velký
 	partAge  time.Duration // jak staré nepotřebné stahování se smí smazat
@@ -119,7 +123,8 @@ type Folder struct {
 	dead  atomic.Bool
 	whole atomic.Bool // celá složka je porovnaná; dřív se neví, co tu už leží, a nic se nestahuje
 	fold  bool        // systém nerozlišuje velikost písmen
-	lock  keyLock
+	lock  pathLock
+	real  string // skutečné místo na disku
 	win   *window
 	rate  rate.Meter // přijaté bloky
 	sent  rate.Meter
@@ -200,6 +205,9 @@ func Open(c Config, o Options) (*Folder, error) {
 	if o.workers == 0 {
 		o.workers = 12
 	}
+	if o.Locks == nil {
+		o.Locks = &Locks{}
+	}
 	if o.racy == 0 {
 		o.racy = 2 * time.Second
 	}
@@ -227,6 +235,8 @@ func Open(c Config, o Options) (*Folder, error) {
 	}
 	f := &Folder{o: o, win: newWindow(12 << 20), in: make(chan inMsg, 64), wakeScan: make(chan struct{}, 1), wakePull: make(chan struct{}, 1), idle: make(chan struct{}, 1),
 		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, lateLogs: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
+	f.real = realPath(c.Path)
+	f.lock = pathLock{o.Locks, fold(filepath.ToSlash(f.real)) + "/"}
 	f.c.Store(&c)
 	f.ctx, f.stop = context.WithCancel(context.Background())
 	if err := f.load(o.Reset); err != nil && !errors.Is(err, errGone) {

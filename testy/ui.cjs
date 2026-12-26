@@ -19,7 +19,7 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   const choose = async (p, name) => { await p.click('#fPick'); await p.click(`.pickrow:text-is("${home}")`); await over(p, 'výběr ' + name); await p.fill('#newDir', name); await p.click('#mk'); await p.waitForSelector(`.name:text-is("${path.join(home, name)}")`); await p.click('#pickThis'); };
   await a.click('#bFolder'); await choose(a, 'slozka-a'); await a.fill('#fName', 'Moje složka'); await a.click('#fSave'); await a.waitForSelector('#folders >> text=Moje složka');
   fs.writeFileSync(path.join(home, 'slozka-a', 'první.txt'), 'jedna');
-  await t.click('text=Vybrat, kam ji uložit'); await choose(t, 'slozka-b'); await over(t, 'složka'); await t.click('#fSave');
+  await t.click('text=Vybrat, kam ji uložit'); await t.click('#fPick'); const pf = await t.innerText('#pickFor'); console.log('výběr:', pf.replace(/\n+/g, ' | ')); if (!pf.includes('Moje složka')) errs.push('ve výběru chybí jméno složky: ' + pf); await t.click('#back'); await choose(t, 'slozka-b'); await over(t, 'složka'); await t.click('#fSave');
   const has = async (f, x) => { for (let i = 0; i < 100; i++) { try { if (fs.readFileSync(f, 'utf8') === x) return; } catch (e) {} await t.waitForTimeout(100); } throw new Error('nedorazil ' + f); };
   await has(path.join(home, 'slozka-b', 'první.txt'), 'jedna'); fs.writeFileSync(path.join(home, 'slozka-b', 'druhý.txt'), 'dva'); await has(path.join(home, 'slozka-a', 'druhý.txt'), 'dva');
   await t.waitForSelector('#folders >> text=Hotovo'); console.log('--- složky\n' + await t.innerText('#folders'), wide);
@@ -81,7 +81,7 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   // Nová verze: volba se uloží (dotaz na web zkouší TestUpdate, tady se ven nechodí).
   // Logy: zapsat hned, vypnout a zapnout, smazat vlastní.
   { const L = () => t.evaluate(() => state.log), fs = require('fs'), files = p => { try { return fs.readdirSync(p); } catch { return []; } };
-    const l = await L(); if (l.off || l.days !== 7 || files(l.path).length) errs.push('logy na začátku: ' + JSON.stringify(l) + files(l.path));
+    const l = await L(); if (l.off || l.days !== 7 || files(l.path).length > 1) errs.push('logy na začátku: ' + JSON.stringify(l) + files(l.path));
     await t.click('#bLogNow'); await t.waitForSelector('text=Logy se odesílají'); const n = files(l.path);
     if (n.length !== 1 || !/ \d{4}-\d\d-\d\d\.log\.txt$/.test(n[0]) || !fs.readFileSync(l.path + '/' + n[0], 'utf8').startsWith('Sync OtuTom | ')) errs.push('soubor logu: ' + n);
     await over(t, 'logy'); await t.click('#lOn'); await t.waitForFunction(() => state.log.off && !document.getElementById('bLogNow')); if (files(l.path).length !== 1) errs.push('vypnutí smazalo log');

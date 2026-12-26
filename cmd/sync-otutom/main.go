@@ -2,6 +2,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -14,6 +16,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -22,10 +25,21 @@ import (
 	"github.com/tkotala/sync-otutom-app/internal/node"
 )
 
-var version = "vývoj"
+var (
+	version = "vývoj"
+	silent  bool // nikdo se nedívá, žádná okna
+)
+
+// again: skončit a nechat se pustit znovu, třeba po výměně programu.
+const again = 75
+
+var errAgain = errors.New("spustit znovu")
 
 func main() {
-	if err := run(); err != nil {
+	switch err := run(); {
+	case errors.Is(err, errAgain):
+		os.Exit(again)
+	case err != nil:
 		alert(err.Error())
 		os.Exit(1)
 	}
@@ -53,9 +67,19 @@ func run() error {
 	remove := flag.Bool("odinstalovat", false, "odebrat aplikaci, nastavení a soubory zůstanou")
 	showURL := flag.Bool("rozhrani", false, "vypsat adresu rozhraní běžící aplikace")
 	code := flag.Bool("kod", false, "vypsat párovací kód běžící aplikace")
+	access := flag.Bool("pristup", false, "povolit rozhraní z místní sítě a Tailscale; heslo se čte ze vstupu")
+	showIcon := flag.Bool("ikona", false, "Windows: jen ikona u hodin k běžící aplikaci")
+	core := flag.Bool("jadro", false, "Windows: jádro bez ikony a oken (spouští ho systém)")
+	boot := flag.String("sluzba", "", "Windows: běh bez přihlášení (hlidat | zapnout | zapsat | zrusit)")
+	user := flag.String("uzivatel", "", "k -sluzba zapsat a zrusit")
 	flag.Parse()
+	silent = *core
 	r := running{filepath.Join(*dir, "rozhrani.url")}
 	switch {
+	case *boot != "":
+		return service(r, *boot, *user)
+	case *showIcon || *quiet && !*here && bootOn(r):
+		return iconAlone(r)
 	case *showVer:
 		fmt.Println(version)
 		return nil
@@ -67,6 +91,8 @@ func run() error {
 		return err
 	case *code:
 		return r.code()
+	case *access:
+		return r.access()
 	case *install:
 		return installApp()
 	case *remove:
@@ -85,7 +111,7 @@ func run() error {
 		}
 	})
 	n, err := node.Start(node.Options{Dir: *dir, Name: *name, Port: *port, Version: version, Platform: netpath.System{},
-		Received: filepath.Join(*base, "Přijaté"), LogDir: logs})
+		Received: filepath.Join(*base, "Přijaté"), LogDir: logs, Vault: keyVault(r, *core)})
 	if err != nil {
 		if u, e := r.url(); e == nil && strings.Contains(err.Error(), "obsazený") && !*quiet {
 			return open(u)
@@ -94,7 +120,7 @@ func run() error {
 	}
 	defer n.Close()
 	n.Logf("verze %s, %s/%s", version, runtime.GOOS, runtime.GOARCH)
-	h := &program{quit: make(chan struct{})}
+	h := &program{r: r, core: *core, quit: make(chan struct{})}
 	s, err := api.Start(n, *ui, h)
 	if err != nil {
 		return err
@@ -113,20 +139,36 @@ func run() error {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 	go func() { <-sig; h.Quit() }()
-	tray(n, s.URL(), h)
+	started(h)
+	<-h.quit
+	if h.again.Load() {
+		return errAgain
+	}
 	return nil
 }
 
 // program je běžící aplikace na počítači.
 type program struct {
-	once sync.Once
-	quit chan struct{}
+	r     running
+	core  bool // spustil ho systém, možná ještě před přihlášením
+	once  sync.Once
+	quit  chan struct{}
+	again atomic.Bool
 }
 
 func (p *program) Quit()                      { p.once.Do(func() { close(p.quit) }) }
 func (p *program) Autostart() bool            { return autostart() }
-func (p *program) Install(path string) error  { return installNew(path) }
-func (p *program) SetAutostart(on bool) error { return setAutostart(on) }
+func (p *program) Install(path string) error  { return p.installNew(path) }
+func (p *program) SetAutostart(on bool) error { return setAutostart(p.r, on) }
+func (p *program) Boot() *bool                { return p.boot() }
+func (p *program) SetBoot(on bool) error      { return p.setBoot(on) }
+
+// restart ukončí program tak, že ho hlídač nebo služba hned pustí znovu.
+func (p *program) restart() {
+	time.Sleep(time.Second) // až stránka dostane odpověď
+	p.again.Store(true)
+	p.Quit()
+}
 
 // running mluví s už běžící aplikací přes její místní rozhraní.
 type running struct{ file string }
@@ -140,12 +182,23 @@ func (r running) url() (string, error) {
 }
 
 func (r running) call(path string, out any) error {
+	return r.ask(http.MethodPost, path, struct{}{}, out)
+}
+
+func (r running) ask(method, path string, in, out any) error {
 	u, err := r.url()
 	if err != nil {
 		return err
 	}
 	base, token, _ := strings.Cut(u, "#")
-	q, err := http.NewRequest(http.MethodPost, base+"api/"+path, strings.NewReader("{}"))
+	if !strings.HasPrefix(base, "http://127.0.0.1:") {
+		return errors.New("aplikace neběží")
+	}
+	b, err := json.Marshal(in)
+	if err != nil {
+		return err
+	}
+	q, err := http.NewRequest(method, base+"api/"+path, bytes.NewReader(b))
 	if err != nil {
 		return err
 	}
@@ -157,6 +210,10 @@ func (r running) call(path string, out any) error {
 	}
 	defer a.Body.Close()
 	if a.StatusCode != http.StatusOK {
+		var e struct{ Error string }
+		if json.NewDecoder(a.Body).Decode(&e) == nil && e.Error != "" {
+			return errors.New(e.Error)
+		}
 		return fmt.Errorf("aplikace odmítla: %s", a.Status)
 	}
 	return json.NewDecoder(a.Body).Decode(out)
@@ -168,6 +225,29 @@ func (r running) code() error {
 		return err
 	}
 	fmt.Printf("Párovací kód: %s-%s (platí 5 minut)\n", c.Code[:3], c.Code[3:])
+	return nil
+}
+
+// access zapne rozhraní pro jiná zařízení. Heslo jde vstupem, na příkazové řádce by ho viděli ostatní uživatelé.
+func (r running) access() error {
+	fmt.Fprintln(os.Stderr, "Zadej heslo pro přístup z jiných zařízení (aspoň 10 znaků):")
+	line, err := bufio.NewReader(os.Stdin).ReadString('\n')
+	if err != nil && line == "" {
+		return errors.New("chybí heslo")
+	}
+	var a struct{ Error string }
+	in := map[string]any{"password": strings.TrimRight(line, "\r\n"), "lan": true}
+	if in["password"] == "" {
+		return errors.New("chybí heslo")
+	}
+	if err := r.ask(http.MethodPost, "access", in, &a); err != nil {
+		return err
+	}
+	var st struct{ Access struct{ URLs []string } }
+	if err := r.ask(http.MethodGet, "state", nil, &st); err != nil {
+		return err
+	}
+	fmt.Println("Rozhraní z jiných zařízení:", strings.Join(st.Access.URLs, " "))
 	return nil
 }
 

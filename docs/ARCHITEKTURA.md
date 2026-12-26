@@ -183,6 +183,12 @@ Sloučení bez zvýšení je dovolené jen u stejného obsahu, díky tomu stejn�
    kopie, nový přejmenovat na místo, `fsync` složky, zapsat index.
 3. Pád kdekoli uprostřed je bezpečný bez žurnálu: chybějící soubor je pro další porovnání smazání **souběžné** s novou verzí, a ta nad smazáním vyhrává.
 
+### Překrývající se složky
+Synchronizovat jde i podsložku složky, která se už synchronizuje, třeba s jiným zařízením (`internal/folder/near.go`). Každá má vlastní index a archiv, protokol
+se nemění. Zámky cest mají společné podle skutečného místa na disku a verze patří souboru, ne složce: kdo najde na disku podobu, kterou zná druhá složka, převezme
+i její verzi a neohlásí ji jako vlastní změnu. Bez toho by u zařízení, která mají obě, vznikaly konfliktní kopie a vracely se smazané soubory. Pojistka proti
+hromadnému mazání se na smazání z jiného zařízení neptá podruhé. Zakázané zůstává jen úplně stejné místo dvakrát.
+
 Všechny cesty jdou přes `os.Root`, takže ani odkaz uvnitř složky nevede ven. Symbolické odkazy se nesynchronizují.
 
 ### Co se synchronizuje
@@ -224,7 +230,17 @@ Nová verze souboru se skládá z bloků té předchozí, ze sítě jde jen to, 
   Stálá cesta znamená, že se brána firewall ptá jen jednou. Spouštění po přihlášení je v `HKCU\…\Run`, ikona u hodin přes `Shell_NotifyIcon`.
   Verze do 24. 12. 2026 `/api/quit` neznají, uživatel je musí zavřít sám; program ho o to požádá.
   Odebrání (`-odinstalovat`) je v seznamu aplikací Windows (`HKCU\…\Uninstall`): smaže program, zástupce a spouštění; nastavení, složky a přijaté soubory zůstanou.
-- **Linux:** služba `systemd --user`, rozhraní na pevném místním portu 28481.
+- **Ovládání z jiných zařízení** (`internal/api/access.go`): vypnuto, dokud uživatel nezadá heslo (aspoň 10 znaků) v Nastavení nebo přes `-pristup`. Pak se na portu 28482 otevře stejná stránka
+  pro Tailscale a na přání i pro místní síť; ostatní adresy dostanou 403. Heslo je na disku jen jako otisk Argon2id. Prohlížeč po přihlášení drží vlastní náhodný klíč v cookie
+  (HttpOnly, SameSite=Strict, 400 dní, používáním se prodlužuje), na disku je jen jeho otisk. Od pátého špatného pokusu z jedné adresy se čeká 30 s až hodinu. Nové heslo odhlásí všechny.
+  Ukončit aplikaci nebo vypnout přístup zvenčí nejde. Spojení je HTTP: přes Tailscale ho šifruje Tailscale, v místní síti šifrované není.
+- **Windows bez přihlášení** (`boot_windows.go`): úloha Plánovače se spouští se systémem pod účtem uživatele (S4U, bez uloženého hesla) a běží dál i po odhlášení. V ní je hlídač
+  (`-sluzba hlidat`), který drží jádro (`-jadro`), po pádu ho pustí znovu a po výměně programu hned. Ikona u hodin (`-ikona`) je samostatný proces po přihlášení, s jádrem mluví přes místní rozhraní.
+  Správce je potřeba jednou, k zápisu úlohy a pravidla brány firewall (jen soukromé rozsahy a Tailscale). Když se jádro v úloze nespustí, úloha se zase smaže a vše zůstane po staru.
+  Zda běžet bez přihlášení, říká soubor `pri-startu` v nastavení; vypnutí ho jen přepíše, správce nechce. Potíže hlídač píše do `spousteni.log` tamtéž.
+  Uživatelův klíč DPAPI bez přihlášení není, klíč k heslům se proto přebalí klíčem počítače a před ostatními ho chrání práva složky s nastavením. Síťové disky připojené písmenem úloha nevidí.
+- **Linux:** služba `systemd --user`, rozhraní v prohlížeči na pevném místním portu 28481. Instalace i první spuštění po aktualizaci zapnou běh bez přihlášení (`loginctl enable-linger`);
+  ten platí pro všechny služby uživatele, proto ho aplikace vypne, jen když ho sama zapnula.
 
 ## 13. Servery bez aplikace (etapa 5, 25. 12. 2026)
 Server je propojení **jedné složky na jednom zařízení** s adresářem na serveru: SFTP, WebDAV, SMB, FTPS, FTP. Změny z něj zapíše jako běžnou místní změnu,

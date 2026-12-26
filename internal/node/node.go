@@ -103,6 +103,7 @@ type Node struct {
 	in       map[string]*incoming
 
 	folders   map[string]*folder.Folder
+	locks     folder.Locks      // zámky souborů společné složkám, které se překrývají
 	big       chan struct{}     // jeden velký soubor naráz přes všechny složky
 	folderErr map[string]string // proč se složka neotevřela
 	offers    map[identity.ID][]offered
@@ -1118,3 +1119,6 @@ func (n *Node) sendLogs() {
 
 // CleanLogs smaže logy, které vydalo tohle zařízení.
 func (n *Node) CleanLogs() (int, error) { return n.log.clean() }
+
+// Dir je složka s nastavením.
+func (n *Node) Dir() string { return n.dir }

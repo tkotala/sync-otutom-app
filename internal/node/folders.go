@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -242,7 +243,7 @@ func (n *Node) folderDB(id string) string { return filepath.Join(n.dir, "slozky"
 
 func (n *Node) openFolder(c folder.Config, reset bool) error {
 	f, err := folder.Open(c, folder.Options{DB: n.folderDB(c.ID), Name: n.Name, Net: folderNet{n, c.ID}, Log: n.log.Log, Fail: n.log.Fail, Reset: reset, Hold: n.hold, Keep: n.keep,
-		Changed: func() { n.pokeServers(c.ID) }, Big: n.big})
+		Changed: func() { n.pokeServers(c.ID) }, Big: n.big, Near: n.openFolders, Locks: &n.locks})
 	if err != nil {
 		return err
 	}
@@ -280,12 +281,12 @@ func (n *Node) closeFolders() {
 // ErrOther: složku už synchronizuje jiný program; přidat ji jde jen s výslovným potvrzením.
 var ErrOther = errors.New("tuhle složku už synchronizuje jiný program (Resilio nebo Syncthing). Dva programy nad stejnou složkou si mohou překážet")
 
-func inside(p, dir string) bool {
-	if runtime.GOOS == "windows" {
-		p, dir = strings.ToLower(p), strings.ToLower(dir)
-	}
-	r, err := filepath.Rel(dir, p)
-	return err == nil && r != ".." && !strings.HasPrefix(r, ".."+string(filepath.Separator))
+func inside(p, dir string) bool { return folder.Inside(p, dir) }
+
+func (n *Node) openFolders() []*folder.Folder {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return slices.Collect(maps.Values(n.folders))
 }
 
 func real(p string) string {
@@ -321,8 +322,8 @@ func (n *Node) checkPath(p string, force bool) (string, error) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	for _, f := range n.cfg.Folders {
-		if o := real(f.Path); inside(q, o) || inside(o, q) {
-			return "", fmt.Errorf("překrývá se se složkou %s, která se už synchronizuje", f.Name)
+		if o := real(f.Path); inside(q, o) && inside(o, q) { // jedna v druhé být smí, viz folder/near.go
+			return "", fmt.Errorf("tohle místo už synchronizuje složka %s, přidej zařízení k ní", f.Name)
 		}
 	}
 	if !force {

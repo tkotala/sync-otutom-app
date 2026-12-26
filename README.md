@@ -8,10 +8,11 @@ Bez cloudu, bez torrentů, bez vlastních serverů a bez licencí.
 - Stav: síť, synchronizace složek, omezení, běh na pozadí a servery bez aplikace (SFTP, WebDAV, SMB, FTPS, FTP).
 
 ## Instalace
-- **Windows:** spustit stažený `.exe`. Sám se uloží do `%LOCALAPPDATA%\Programs\Sync OtuTom`, přidá se do nabídky Start a spouští se po přihlášení
-  (jde vypnout v Nastavení i u ikony u hodin). Novější `.exe` běžící verzi vymění. `-zde` spustí program bez instalace.
+- **Windows:** spustit stažený `.exe`. Sám se uloží do `%LOCALAPPDATA%\Programs\Sync OtuTom`, přidá se do nabídky Start a spouští se po přihlášení,
+  po jednom povolení správce i bez něj, hned po zapnutí počítače (jde vypnout v Nastavení i u ikony u hodin). Novější `.exe` běžící verzi vymění. `-zde` spustí program bez instalace.
   Odebrat jde v Nastavení Windows → Aplikace; nastavení a soubory zůstanou.
-- **Linux:** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`, nebo stažený program s `-instalovat` (služba přihlášeného uživatele, bez správce), `-rozhrani` vypíše adresu, `-kod` párovací kód, `-odinstalovat`.
+- **Linux:** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`, nebo stažený program s `-instalovat` (služba uživatele, běží od zapnutí počítače i bez přihlášení, bez správce; ovládá se v prohlížeči,
+  z jiných zařízení po zadání hesla: `sync-otutom -pristup`), `-rozhrani` vypíše adresu, `-kod` párovací kód, `-odinstalovat`.
 - **Android:** `.apk`, povolit přístup ke všem souborům.
 - **Nová verze:** aplikace ji stáhne předem, ověří podpis a předá i spárovaným zařízením. Nainstaluje se až po klepnutí na Nainstalovat. Vypíná se v Nastavení.
 

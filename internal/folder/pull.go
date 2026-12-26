@@ -483,6 +483,15 @@ func (f *Folder) fetchAndApply(j *job) error {
 		if ok, err := f.matches(root, j.path, d.rec); err != nil {
 			return err
 		} else if !ok {
+			unlock := f.lock.lock(fold(j.path))
+			new, err := f.learn(root, j.path)
+			if unlock(); err != nil {
+				return err
+			}
+			if new { // už to přinesla jiná složka, rozhodnout znovu
+				poke(f.wakePull)
+				return errRetry
+			}
 			f.queueScan(j.path)
 			return errChanged
 		}
@@ -521,6 +530,11 @@ func (f *Folder) rename(root *os.Root, d *decision) (bool, error) {
 		return false, nil
 	}
 	defer f.lock.lock(fold(from), fold(d.e.Path))()
+	for _, p := range []string{from, d.e.Path} {
+		if new, err := f.learn(root, p); new || err != nil {
+			return false, err // běžná cesta rozhodne znovu
+		}
+	}
 	var x, y decision
 	f.st.db.View(func(tx *bolt.Tx) error { x, y = f.decide(tx, from), f.decide(tx, d.e.Path); return nil })
 	if x.do != doApply || !x.e.Del || x.conflict || y.do != doApply || y.conflict || y.e.key() != x.rec.key() || y.rec != nil && !y.rec.Del {
@@ -723,6 +737,10 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 					if lost.IsZero() {
 						lost = time.Now()
 					}
+					if !f.offered(e) { // soubor se mezitím změnil, starou podobu už nikdo nemá
+						fail(errRetry)
+						return
+					}
 					if f.o.manual || time.Since(lost) > 20*time.Second { // krátký výpadek přečkat bez nového ověřování
 						fail(errNoPeer)
 						return
@@ -770,6 +788,13 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 		return first
 	}
 	return f.ctx.Err()
+}
+
+// offered: tenhle obsah má složka pořád stáhnout.
+func (f *Folder) offered(e *Entry) bool {
+	var d decision
+	f.st.db.View(func(tx *bolt.Tx) error { d = f.decide(tx, e.Path); return nil })
+	return d.do == doApply && d.e.key() == e.key()
 }
 
 var errStale = errors.New("obsah už zařízení nemá")

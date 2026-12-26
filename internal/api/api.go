@@ -30,13 +30,17 @@ var page []byte
 type Host interface {
 	Autostart() bool
 	SetAutostart(on bool) error
+	Boot() *bool // běží i bez přihlášení uživatele; nil = tady to nejde
+	SetBoot(on bool) error
 	Quit()
 	Install(path string) error // spustí staženou novou verzi
 }
 
 type state struct {
 	node.State
-	Autostart *bool `json:"autostart,omitempty"`
+	Autostart *bool        `json:"autostart,omitempty"`
+	Boot      *bool        `json:"boot,omitempty"`
+	Access    *accessState `json:"access,omitempty"`
 }
 
 // Place je úložiště, od kterého jde vybírat složky.
@@ -54,6 +58,7 @@ type Server struct {
 	token string
 	host  string
 	http  *http.Server
+	acc   *access // jen na počítači
 }
 
 // Start naslouchá jen na 127.0.0.1; port 0 = libovolný volný.
@@ -69,26 +74,38 @@ func Start(n *node.Node, port int, h Host) (*Server, error) {
 	s := &Server{Host: h, n: n, token: hex.EncodeToString(b), host: ln.Addr().String()}
 	s.http = &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	go s.http.Serve(ln)
+	if h != nil {
+		s.acc = startAccess(s, n.Dir(), AccessPort)
+	}
 	return s, nil
 }
 
 // URL obsahuje token za #, takže se neposílá v požadavku ani v Refereru.
 func (s *Server) URL() string { return "http://" + s.host + "/#" + s.token }
-func (s *Server) Close()      { s.http.Close() }
+func (s *Server) Close() {
+	s.http.Close()
+	if s.acc != nil {
+		s.acc.close()
+	}
+}
 
-func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func headers(w http.ResponseWriter) {
 	h := w.Header()
 	h.Set("Cache-Control", "no-store")
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("X-Frame-Options", "DENY")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; frame-ancestors 'none'")
+}
+
+func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	headers(w)
 	if o := r.Header.Get("Origin"); r.Host != s.host || o != "" && o != "http://"+s.host {
 		http.Error(w, "zakázáno", http.StatusForbidden)
 		return
 	}
 	if r.URL.Path == "/" && r.Method == http.MethodGet {
-		h.Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Write(page)
 		return
 	}
@@ -96,8 +113,21 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "chybí token", http.StatusUnauthorized)
 		return
 	}
+	s.serve(w, r, false)
+}
+
+// serve vyřídí ověřený požadavek; remote = přišel z jiného zařízení.
+func (s *Server) serve(w http.ResponseWriter, r *http.Request, remote bool) {
 	out, err := s.call(r)
-	h.Set("Content-Type", "application/json; charset=utf-8")
+	if st, ok := out.(state); ok && s.acc != nil {
+		st.Access = s.acc.state(remote)
+		out = st
+	}
+	reply(w, out, err)
+}
+
+func reply(w http.ResponseWriter, out any, err error) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		out = map[string]string{"error": err.Error()}
@@ -129,6 +159,8 @@ type body struct {
 	Act       string            `json:"act"`
 	Pin       string            `json:"pin"`
 	On        bool              `json:"on"`
+	Password  string            `json:"password"`
+	LAN       bool              `json:"lan"`
 	Keep      int               `json:"keep"`
 }
 
@@ -139,7 +171,7 @@ func (s *Server) call(r *http.Request) (any, error) {
 			st := state{State: s.n.State()}
 			if s.Host != nil {
 				on := s.Host.Autostart()
-				st.Autostart = &on
+				st.Autostart, st.Boot = &on, s.Host.Boot()
 			}
 			return st, nil
 		case "/api/diag":
@@ -267,11 +299,27 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.Host.Install(path)
 	case "/api/update/skip":
 		return nil, s.n.SkipUpdate(b.ID)
+	case "/api/access", "/api/access/off", "/api/access/logout":
+		if s.acc == nil {
+			return nil, errors.New("tady to nastavit nejde")
+		}
+		switch r.URL.Path {
+		case "/api/access/off":
+			return nil, s.acc.off()
+		case "/api/access/logout":
+			return nil, s.acc.logout()
+		}
+		return nil, s.acc.set(b.Password, b.LAN)
 	case "/api/autostart":
 		if s.Host == nil {
 			return nil, errors.New("tady to nastavit nejde")
 		}
 		return nil, s.Host.SetAutostart(b.On)
+	case "/api/boot":
+		if s.Host == nil {
+			return nil, errors.New("tady to nastavit nejde")
+		}
+		return nil, s.Host.SetBoot(b.On)
 	case "/api/quit":
 		if s.Host == nil {
 			return nil, errors.New("tady to nejde")

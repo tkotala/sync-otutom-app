@@ -46,9 +46,21 @@ func TestSlozka(t *testing.T) {
 	os.WriteFile(filepath.Join(da, "c.txt"), []byte("c"), 0o644)
 	until(t, "c.txt u B", 30*time.Second, same(db, "c.txt", "c"))
 
-	if err := a.AddFolder(folder.Config{Path: filepath.Join(da, "uvnitř")}, false); err == nil {
-		t.Fatal("překrývající se složka prošla")
+	if err := a.AddFolder(folder.Config{Path: da}, false); err == nil {
+		t.Fatal("stejné místo prošlo podruhé")
 	}
+	// Podsložka zvlášť: u B leží jinde a obě cesty běží vedle sebe.
+	dc := filepath.Join(t.TempDir(), "jen uvnitř")
+	if err := a.AddFolder(folder.Config{Path: filepath.Join(da, "uvnitř"), Peers: []string{string(b.ID())}}, false); err != nil {
+		t.Fatal(err)
+	}
+	until(t, "nabídka podsložky", 10*time.Second, func() bool { return len(b.State().Offers) == 1 })
+	o = b.State().Offers[0]
+	if err := b.AddFolder(folder.Config{ID: o.ID, Name: o.Name, Path: dc, Peers: []string{string(a.ID())}}, false); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(da, "uvnitř", "d.txt"), []byte("d"), 0o644)
+	until(t, "d.txt oběma cestami", 30*time.Second, func() bool { return same(filepath.Join(db, "uvnitř"), "d.txt", "d")() && same(dc, "d.txt", "d")() })
 	other := t.TempDir()
 	os.Mkdir(filepath.Join(other, ".stfolder"), 0o755)
 	if err := a.AddFolder(folder.Config{Path: other}, false); err != ErrOther {

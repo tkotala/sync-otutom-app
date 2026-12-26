@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"strings"
 	"time"
@@ -20,16 +21,34 @@ func alert(text string) { fmt.Fprintln(os.Stderr, "Sync OtuTom:", text) }
 
 func setup(running, bool) (bool, error) { return false, nil }
 
-func tray(_ *node.Node, _ string, p *program) { <-p.quit }
+// Na Linuxu běží služba bez ikony, ovládá se v prohlížeči.
+
+func iconAlone(running) error { return errors.New("ikona u hodin je jen ve Windows") }
+
+func bootOn(running) bool { return false }
+
+func service(running, string, string) error {
+	return errors.New("jen pro Windows, na Linuxu je -instalovat")
+}
+
+func keyVault(running, bool) node.Vault { return nil }
 
 func systemctl(args ...string) (string, error) {
 	b, err := exec.Command("systemctl", append([]string{"--user"}, args...)...).CombinedOutput()
 	return strings.TrimSpace(string(b)), err
 }
 
-func autostart() bool { s, _ := systemctl("is-enabled", unit); return s == "enabled" }
+// autostart se ptá souborů, ne systemctl: stránka si stav čte každou vteřinu.
+func autostart() bool {
+	_, service, err := paths()
+	if err != nil {
+		return false
+	}
+	_, err = os.Lstat(filepath.Join(filepath.Dir(service), "default.target.wants", unit))
+	return err == nil
+}
 
-func setAutostart(on bool) error {
+func setAutostart(_ running, on bool) error {
 	cmd := "disable"
 	if on {
 		cmd = "enable"
@@ -97,14 +116,16 @@ WantedBy=default.target
 		}
 	}
 	fmt.Println("Sync OtuTom běží na pozadí. Adresu rozhraní vypíše", bin, "-rozhrani, párovací kód -kod.")
-	if out, _ := exec.Command("loginctl", "show-user", fmt.Sprint(os.Getuid()), "-p", "Linger", "--value").Output(); strings.TrimSpace(string(out)) != "yes" {
-		fmt.Println("Aby běžel i bez přihlášení, spusť: loginctl enable-linger")
+	if err := setLinger(true); err != nil {
+		fmt.Println("Aby běžel i bez přihlášení, spusť jako správce: loginctl enable-linger", userName(), "("+err.Error()+")")
+	} else {
+		fmt.Println("Spustí se hned po zapnutí počítače, i bez přihlášení.")
 	}
 	return nil
 }
 
 // installNew vymění nainstalovaný program a nechá službu spustit znovu.
-func installNew(path string) error {
+func (p *program) installNew(path string) error {
 	bin, _, err := paths()
 	if err != nil {
 		return err
@@ -143,4 +164,72 @@ func removeApp(running) error {
 	systemctl("daemon-reload")
 	fmt.Println("Odinstalováno. Nastavení, složky a přijaté soubory zůstaly.")
 	return nil
+}
+
+// ---- běh bez přihlášení ----
+
+func userName() string {
+	if u, err := user.Current(); err == nil {
+		return u.Username
+	}
+	return ""
+}
+
+func lingerOn() bool { _, err := os.Stat("/var/lib/systemd/linger/" + userName()); return err == nil }
+
+func setLinger(on bool) error {
+	if on == lingerOn() {
+		return nil
+	}
+	cmd := "disable-linger"
+	if on {
+		cmd = "enable-linger"
+	}
+	if out, err := exec.Command("loginctl", "--no-ask-password", cmd).CombinedOutput(); err != nil {
+		return errors.New(strings.TrimSpace(string(out)))
+	}
+	return nil
+}
+
+func installed() bool {
+	bin, _, err := paths()
+	self, e := os.Executable()
+	return err == nil && e == nil && self == bin && autostart()
+}
+
+// bootFile: běh bez přihlášení jsme zapnuli my. Platí pro všechny služby uživatele, cizí nastavení se proto nevypíná.
+func bootFile(r running) string { return filepath.Join(filepath.Dir(r.file), "pri-startu") }
+
+// started: starší verze při aktualizaci jen vymění program, běh bez přihlášení se proto jednou zapne tady.
+// Soubor zůstává i po vypnutí, takže se sám už nevrátí.
+func started(p *program) {
+	if _, err := os.Stat(bootFile(p.r)); err != nil && installed() && !lingerOn() {
+		p.setBoot(true)
+	}
+}
+
+func (p *program) boot() *bool {
+	if !installed() {
+		return nil
+	}
+	on := lingerOn()
+	return &on
+}
+
+func (p *program) setBoot(on bool) error {
+	mine, _ := os.ReadFile(bootFile(p.r))
+	if on == lingerOn() {
+		return nil
+	}
+	if !on && string(mine) != "zapnuto" {
+		return fmt.Errorf("běh bez přihlášení používají i jiné služby tohoto uživatele, vypnout ho jde příkazem: loginctl disable-linger %s", userName())
+	}
+	if err := setLinger(on); err != nil {
+		return fmt.Errorf("systém to nepovolil, spusť jako správce: loginctl enable-linger %s (%w)", userName(), err)
+	}
+	state := "vypnuto"
+	if on {
+		state = "zapnuto"
+	}
+	return os.WriteFile(bootFile(p.r), []byte(state), 0o600)
 }

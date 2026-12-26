@@ -44,6 +44,12 @@ func (f *Folder) merge(root *os.Root, paths []string) error {
 			k[i] = fold(p)
 		}
 		unlock := f.lock.lock(k...)
+		for _, p := range part { // na disku už může být něco, co tahle složka ještě nezná; smazat to jen v indexu nestačí
+			if _, err := f.learn(root, p); err != nil {
+				unlock()
+				return err
+			}
+		}
 		err := f.st.db.Update(func(tx *bolt.Tx) error {
 			for _, p := range part {
 				d := f.decide(tx, p)
@@ -153,6 +159,11 @@ func badName(p string) string {
 // apply převezme cizí stav jedné cesty. Vše se pod zámkem ověří znovu.
 func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 	defer f.lock.lock(fold(p))()
+	if new, err := f.learn(root, p); err != nil {
+		return err
+	} else if new {
+		poke(f.wakePull)
+	}
 	var d decision
 	f.st.db.View(func(tx *bolt.Tx) error { d = f.decide(tx, p); return nil })
 	if d.do != doApply || d.e.file() != (ready != nil) || ready != nil && ready.key != d.e.key() {
