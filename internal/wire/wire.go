@@ -25,7 +25,8 @@ type Msg struct {
 	Port  int      `json:"port,omitempty"`
 	Addrs []string `json:"addrs,omitempty"` // tipy na vlastní adresy
 	Pair  bool     `json:"pair,omitempty"`
-	Ver   string   `json:"ver,omitempty"` // verze aplikace
+	Ver   string   `json:"ver,omitempty"`  // verze aplikace
+	Plat  string   `json:"plat,omitempty"` // druh instalačky, kterou zařízení potřebuje
 
 	// párování
 	Data []byte `json:"data,omitempty"`

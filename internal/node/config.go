@@ -28,6 +28,8 @@ type PeerConfig struct {
 	ID    identity.ID `json:"id"`
 	Name  string      `json:"name"`
 	Addrs []Addr      `json:"addrs"`
+	Ver   string      `json:"ver,omitempty"`  // verze aplikace z posledního pozdravu
+	Plat  string      `json:"plat,omitempty"` // druh instalačky, viz relExt
 }
 
 type Config struct {
@@ -41,8 +43,8 @@ type Config struct {
 	Servers     []ServerConfig    `json:"servers,omitempty"`
 	BTMax       int               `json:"btMax,omitempty"` // největší soubor přes Bluetooth v MB, 0 = výchozí
 	Limits      Limits            `json:"limits"`
-	Keep        int               `json:"keep,omitempty"`     // výchozí počet dní v archivu složek
-	CheckWeb    bool              `json:"checkWeb,omitempty"` // ptát se jednou denně na webu po nové verzi
+	Keep        int               `json:"keep,omitempty"`  // výchozí počet dní v archivu složek
+	NoWeb       bool              `json:"noWeb,omitempty"` // nehlídat na webu nové verze
 	Checked     time.Time         `json:"checked,omitzero"`
 	SkipVersion string            `json:"skipVersion,omitempty"` // na tuhle verzi už neupozorňovat
 	Bans        map[string]Ban    `json:"bans,omitempty"`        // zákazy internetu od hotspotů: místní síť -> zákaz

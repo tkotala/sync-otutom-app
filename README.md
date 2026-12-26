@@ -13,6 +13,7 @@ Bez cloudu, bez torrentů, bez vlastních serverů a bez licencí.
   Odebrat jde v Nastavení Windows → Aplikace; nastavení a soubory zůstanou.
 - **Linux:** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`, nebo stažený program s `-instalovat` (služba přihlášeného uživatele, bez správce), `-rozhrani` vypíše adresu, `-kod` párovací kód, `-odinstalovat`.
 - **Android:** `.apk`, povolit přístup ke všem souborům.
+- **Nová verze:** aplikace ji stáhne předem, ověří podpis a předá i spárovaným zařízením. Nainstaluje se až po klepnutí na Nainstalovat. Vypíná se v Nastavení.
 
 Instalačky a jejich kontrolní součty: https://sync.otutom.com
 

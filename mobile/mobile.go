@@ -85,6 +85,9 @@ func Start(dir, base, name, version, zone string, p Platform) (*App, error) {
 	return &App{n, s}, nil
 }
 
+// Installer vrátí cestu k ověřené instalačce nové verze, jinak chybu.
+func (a *App) Installer() (string, error) { return a.n.Installer() }
+
 // Address je adresa místní stránky i s tokenem.
 func (a *App) Address() string { return a.s.URL() }
 func (a *App) NetworkChanged() { a.n.NetworkChanged() }
@@ -189,6 +192,9 @@ func (a *App) Status() string {
 		return "Zatím žádné spárované zařízení"
 	case up == 0:
 		return "Čekám na zařízení"
+	}
+	if s.Update.Ready {
+		return fmt.Sprintf("Spojeno: %d z %d · nová verze je připravená", up, len(s.Peers))
 	}
 	if s.Internet.By != "" {
 		return fmt.Sprintf("Spojeno: %d z %d · internet zakázal %s", up, len(s.Peers), s.Internet.By)

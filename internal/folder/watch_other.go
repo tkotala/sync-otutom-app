@@ -77,6 +77,7 @@ func (w *watcher) add(n *fsnotify.Watcher, root, from string) {
 		return nil
 	})
 	if failed > 0 {
+		w.fail()
 		w.f.o.Log("složka %s: %d podsložek systém nehlídá, změny v nich najde pravidelné procházení", w.f.cfg().Name, failed)
 	}
 }

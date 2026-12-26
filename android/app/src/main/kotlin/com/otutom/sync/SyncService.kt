@@ -135,6 +135,9 @@ class SyncService : Service() {
         @Volatile var chyba: String? = null
         @Volatile private var log: mobile.App? = null
 
+        /** Cesta k ověřené instalačce nové verze, jinak výjimka s důvodem. */
+        fun instalacka(): String = (log ?: throw IllegalStateException("aplikace teprve startuje")).installer()
+
         fun zapis(text: String) { runCatching { log?.log(text) } }
 
         fun spust(c: Context) {

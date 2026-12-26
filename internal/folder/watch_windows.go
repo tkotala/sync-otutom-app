@@ -46,6 +46,7 @@ func (w *watcher) start(root string) error {
 			o := &windows.Overlapped{HEvent: ready}
 			windows.ResetEvent(ready)
 			if err := windows.ReadDirectoryChanges(h, (*byte)(unsafe.Pointer(&buf[0])), size, true, what, nil, o, 0); err != nil {
+				w.fail()
 				w.f.o.Log("složka %s: hlášení změn skončilo: %v", w.f.cfg().Name, err)
 				return
 			}
@@ -62,6 +63,7 @@ func (w *watcher) start(root string) error {
 				continue
 			}
 			if err != nil {
+				w.fail()
 				w.f.o.Log("složka %s: hlášení změn skončilo: %v", w.f.cfg().Name, err)
 				return
 			}

@@ -237,9 +237,17 @@ func syncDir(r *os.Root, dir string) error {
 	return err
 }
 
+// extOf je přípona; samotné „.nomedia“ je celý název, ne přípona.
+func extOf(p string) string {
+	if b := path.Base(p); strings.LastIndexByte(b, '.') > 0 {
+		return path.Ext(b)
+	}
+	return ""
+}
+
 // free najde nepoužitý název; při shodě přidá číslo.
 func free(r *os.Root, p string) (string, error) {
-	ext := path.Ext(p)
+	ext := extOf(p)
 	base := strings.TrimSuffix(p, ext)
 	for i := 1; i < 10000; i++ {
 		q := p
@@ -329,7 +337,7 @@ func readNames(r *os.Root, dir string) ([]string, error) {
 
 // conflictName je stejný na všech zařízeních, takže stejná kopie nevznikne dvakrát.
 func conflictName(e *Entry) string {
-	ext := path.Ext(e.Path)
+	ext := extOf(e.Path)
 	if len(ext) > 20 || strings.ContainsAny(ext, " )") { // tečka uvnitř názvu, ne přípona
 		ext = ""
 	}

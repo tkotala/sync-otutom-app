@@ -16,6 +16,7 @@ type watcher struct {
 	wg   sync.WaitGroup
 
 	mu    sync.Mutex
+	bad   bool // systém některé změny nehlásí
 	paths map[string]bool
 	first time.Time
 	timer *time.Timer
@@ -30,9 +31,17 @@ const (
 func newWatcher(f *Folder) *watcher {
 	w := &watcher{f: f, paths: map[string]bool{}, stop: func() {}}
 	if err := w.start(f.cfg().Path); err != nil {
+		w.fail()
 		f.o.Log("složka %s: systém nehlásí změny, budu ji pravidelně procházet: %v", f.cfg().Name, err)
 	}
 	return w
+}
+
+func (w *watcher) fail() { w.mu.Lock(); w.bad = true; w.mu.Unlock() }
+func (w *watcher) good() bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return !w.bad
 }
 
 // changed přijme cestu od kořene složky; "" = nevíme co, projít vše.
@@ -74,7 +83,7 @@ func (w *watcher) flush() {
 	dead := w.dead
 	w.mu.Unlock()
 	if !dead && len(list) > 0 {
-		w.f.queueScan(list...)
+		w.f.noticed(list...)
 	}
 }
 

@@ -30,6 +30,7 @@ import android.widget.TextView
 import com.google.zxing.client.android.Intents
 import com.google.zxing.integration.android.IntentIntegrator
 import org.json.JSONObject
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
@@ -170,6 +171,18 @@ class MainActivity : Activity() {
             val vse = getSystemService(NotificationManager::class.java).areNotificationsEnabled()
             startActivity(Intent(if (vse) Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS else Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, SyncService.KANAL))
+        }
+
+        /** Nainstaluje staženou novou verzi; false = uživatel to téhle aplikaci musí napřed povolit. */
+        @JavascriptInterface
+        fun instaluj(): Boolean {
+            if (!packageManager.canRequestPackageInstalls()) {
+                runOnUiThread { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                return false
+            }
+            val hlas = { t: String -> runOnUiThread { web?.evaluateJavascript("msg(${JSONObject.quote(t)})", null) } }
+            thread { runCatching { Instalace.spust(applicationContext, SyncService.instalacka(), hlas) }.onFailure { hlas(it.message ?: "$it") } }
+            return true
         }
 
         @JavascriptInterface

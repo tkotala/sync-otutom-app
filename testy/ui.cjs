@@ -15,7 +15,7 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.waitForSelector('#xfer >> text=hotovo'); 
   // Složka: na první kopii přidat, na druhé přijmout, soubor musí projít oběma směry.
   const fs = require('fs'), os = require('os'), path = require('path'), home = os.homedir(), wide = {};
-  const over = async (p, k) => { wide[k] = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); };
+  const over = async (p, k) => { wide[k] = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide[k] > 0) errs.push('přetéká ' + k + ': ' + await p.evaluate(() => [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > innerWidth + .5).map(e => e.tagName + '#' + e.id + '.' + e.className + ' ' + e.innerText.slice(0, 60)))); };
   const choose = async (p, name) => { await p.click('#fPick'); await p.click(`.pickrow:text-is("${home}")`); await over(p, 'výběr ' + name); await p.fill('#newDir', name); await p.click('#mk'); await p.waitForSelector(`.name:text-is("${path.join(home, name)}")`); await p.click('#pickThis'); };
   await a.click('#bFolder'); await choose(a, 'slozka-a'); await a.fill('#fName', 'Moje složka'); await a.click('#fSave'); await a.waitForSelector('#folders >> text=Moje složka');
   fs.writeFileSync(path.join(home, 'slozka-a', 'první.txt'), 'jedna');
@@ -79,13 +79,13 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.click('#set >> text=Odebrat'); await t.waitForSelector('#set >> text=ve všech sítích');
   console.log('přetečení šířky:', await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'písmo', await t.evaluate(() => getComputedStyle(document.body).fontSize));
   // Nová verze: volba se uloží (dotaz na web zkouší TestUpdate, tady se ven nechodí).
-  await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked);
+  await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked);
   // Co má jen telefon: Bluetooth a oznámení o běhu. Stránce se podstrčí, co by hlásil Android.
-  const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 };
+  const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 }, nova = {}, zar = {};
   const p = await m.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
   await p.exposeFunction('volano', x => { bt = { max: bt.max }; });
-  await p.addInitScript(() => { window.SyncNative = { beh: () => JSON.stringify(window.B), bluetooth: () => window.volano('bluetooth'), oznameni() {}, baterie() {}, scan() {} }; window.B = { skryte: false, baterie: true, zavady: { system: 2 } }; });
-  await p.route('**/api/state', async r => { const x = await r.fetch(), j = await x.json(); j.bluetooth = { ...bt }; await r.fulfill({ response: x, json: j }); });
+  await p.addInitScript(() => { window.SyncNative = { beh: () => JSON.stringify(window.B), bluetooth: () => window.volano('bluetooth'), oznameni() {}, baterie() {}, scan() {}, instaluj() { window.I = 1; return true; } }; window.B = { skryte: false, baterie: true, zavady: { system: 2 } }; });
+  await p.route('**/api/state', async r => { const x = await r.fetch(), j = await x.json(); j.bluetooth = { ...bt }; Object.assign(j.update, nova); Object.assign(j.peers[0], zar); await r.fulfill({ response: x, json: j }); });
   await p.goto(u2); await p.click('#folders >> text=Upravit'); await p.check('#fBT'); await over(p, 'Bluetooth u složky'); await p.click('#fSave'); await p.waitForSelector('#home:not([hidden])');
   await p.click('#folders >> text=Upravit'); if (!await p.isChecked('#fBT')) errs.push('Bluetooth u složky se neuložil'); await p.click('#back');
   await p.click('#bSet'); await p.waitForSelector('#set >> text=Zapnuté u složek'); await p.waitForSelector('#set >> text=Největší soubor přes Bluetooth'); await p.waitForSelector('text=Skrýt oznámení'); await over(p, 'Bluetooth v nastavení');
@@ -103,10 +103,15 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   console.log('málo místa:', malo); if (malo[0] !== 'bad' || !malo[1].includes('málo místa')) errs.push('málo místa se nehlásí');
   // Opožděná odpověď na dotaz odeslaný před uložením nesmí vrátit staré údaje.
   await p.click('#back'); await p.click('#folders >> text=Upravit'); await p.fill('#fName', 'Nový název'); let brzdit = true;
-  await p.route('**/api/state', async r => { const x = await r.fetch(); if (brzdit) { brzdit = false; await new Promise(z => setTimeout(z, 1500)); } await r.fulfill({ response: x }); });
+  await p.route('**/api/state', async r => { if (!brzdit) return r.fallback(); brzdit = false; const x = await r.fetch(); await new Promise(z => setTimeout(z, 1500)); await r.fulfill({ response: x }); });
   await p.evaluate(() => { refresh(); }); await p.waitForTimeout(300); await p.click('#fSave'); await p.waitForSelector('#folders >> text=Nový název'); await p.waitForTimeout(200);
   let vratil = false; for (let i = 0; i < 20; i++) { vratil ||= !(await p.innerText('#folders')).includes('Nový název'); await p.waitForTimeout(100); } if (vratil) errs.push('opožděná odpověď vrátila staré údaje');
   await p.click('#bSet');
+  // Nová verze: stahuje se, pak je připravená tady i na druhém zařízení.
+  nova = { new: '2026-12-26 09.00 0123abc', loading: true, percent: 40 }; zar = { ver: '2026-12-25 13.30 a271411', upd: 'predava' };
+  await p.click('#back'); await p.waitForSelector('#upd >> text=Stahuji 40 %'); await p.waitForSelector('#peers >> text=nová se mu předává'); await over(p, 'stahování verze');
+  nova = { new: nova.new, ready: true }; zar.upd = 'pripravena'; await p.waitForSelector('#peers >> text=stačí ji tam nainstalovat'); await over(p, 'připravená verze');
+  console.log('--- nová verze\n' + await p.innerText('#upd') + '\n' + await p.innerText('#peers')); await p.click('#bInst'); await p.waitForFunction(() => window.I === 1); await p.click('#bSet');
   console.log('--- telefon\n' + await p.innerText('#set'), wide); if (Object.values(wide).some(x => x > 0)) errs.push('přetečení šířky');
   console.log('chyby stránky:', errs); await p.unrouteAll({ behavior: 'ignoreErrors' }); await b.close();
   if (errs.length) process.exit(1);

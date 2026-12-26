@@ -129,6 +129,14 @@ func setup(r running, here bool) (bool, error) {
 	return true, exec.Command(to, "-zde").Start()
 }
 
+// installNew spustí staženou verzi; ta se stejně jako po ručním otevření sama nainstaluje a tuhle ukončí.
+func installNew(path string) error {
+	if self, err := os.Executable(); err != nil || !strings.EqualFold(self, target()) {
+		return errors.New("tahle kopie není nainstalovaná, novou verzi stáhni z webu")
+	}
+	return exec.Command(path).Start()
+}
+
 func copyFile(from, to string) error {
 	a, err := os.Open(from)
 	if err != nil {

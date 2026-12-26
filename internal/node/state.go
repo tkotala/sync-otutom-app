@@ -27,6 +27,8 @@ type PeerState struct {
 	Why   string      `json:"why,omitempty"`
 	Conns []ConnState `json:"conns"`
 	Addrs []Addr      `json:"addrs"`
+	Ver   string      `json:"ver,omitempty"`
+	Upd   string      `json:"upd,omitempty"` // nejnovejsi | pripravena | predava | stara
 }
 
 type TransferState struct {
@@ -101,7 +103,7 @@ func (n *Node) State() State {
 	s.Name, s.Switches, s.Received, s.LogDir = n.cfg.Name, n.cfg.Switches, n.cfg.Received, n.cfg.LogDir
 	for _, pc := range n.cfg.Peers {
 		p := n.peers[pc.ID]
-		ps := PeerState{ID: pc.ID, Short: pc.ID.Short(), Name: pc.Name, State: "čekám", Conns: []ConnState{}, Addrs: slices.Clone(pc.Addrs)}
+		ps := PeerState{ID: pc.ID, Short: pc.ID.Short(), Name: pc.Name, State: "čekám", Conns: []ConnState{}, Addrs: slices.Clone(pc.Addrs), Ver: pc.Ver, Upd: n.peerUpdate(&pc, s.Update.Newest)}
 		if p != nil {
 			best := p.best()
 			for _, c := range p.conns {

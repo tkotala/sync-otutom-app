@@ -31,6 +31,7 @@ type Host interface {
 	Autostart() bool
 	SetAutostart(on bool) error
 	Quit()
+	Install(path string) error // spustí staženou novou verzi
 }
 
 type state struct {
@@ -255,6 +256,15 @@ func (s *Server) call(r *http.Request) (any, error) {
 	case "/api/update/auto":
 		s.n.SetCheckWeb(b.On)
 		return nil, nil
+	case "/api/update/install":
+		if s.Host == nil {
+			return nil, errors.New("tady to nejde")
+		}
+		path, err := s.n.Installer()
+		if err != nil {
+			return nil, err
+		}
+		return nil, s.Host.Install(path)
 	case "/api/update/skip":
 		return nil, s.n.SkipUpdate(b.ID)
 	case "/api/autostart":

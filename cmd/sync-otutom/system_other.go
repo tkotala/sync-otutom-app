@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/tkotala/sync-otutom-app/internal/node"
 )
@@ -99,6 +100,32 @@ WantedBy=default.target
 	if out, _ := exec.Command("loginctl", "show-user", fmt.Sprint(os.Getuid()), "-p", "Linger", "--value").Output(); strings.TrimSpace(string(out)) != "yes" {
 		fmt.Println("Aby běžel i bez přihlášení, spusť: loginctl enable-linger")
 	}
+	return nil
+}
+
+// installNew vymění nainstalovaný program a nechá službu spustit znovu.
+func installNew(path string) error {
+	bin, _, err := paths()
+	if err != nil {
+		return err
+	}
+	if self, err := os.Executable(); err != nil || self != bin || !autostart() {
+		return errors.New("tahle kopie není nainstalovaná jako služba, novou verzi stáhni z webu")
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(bin+".nova", b, 0o755); err != nil {
+		return err
+	}
+	if err := os.Rename(bin+".nova", bin); err != nil { // jde i přes běžící program
+		return err
+	}
+	go func() { // až stránka dostane odpověď
+		time.Sleep(time.Second)
+		exec.Command("systemctl", "--user", "--no-block", "restart", unit).Run()
+	}()
 	return nil
 }
 

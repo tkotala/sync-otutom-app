@@ -215,7 +215,7 @@ func (f *Folder) pull() time.Duration {
 	n.files, n.bytes = p.files64, p.bytes
 	if p.files64 == 0 && len(f.inflight) == 0 {
 		if n.doneFiles > 0 {
-			f.o.Log("složka %s: hotovo, %d změn, %d B", f.cfg().Name, n.doneFiles, n.doneBytes)
+			f.o.Log("složka %s: hotovo, %d změn, %d B, ze sítě %d B", f.cfg().Name, n.doneFiles, n.doneBytes, f.recv.Swap(0))
 			f.lastDone = time.Now()
 		}
 		n.doneFiles, n.doneBytes = 0, 0
@@ -466,6 +466,9 @@ func (f *Folder) fetchAndApply(j *job) error {
 	if d.do != doApply || !d.e.file() || d.e.key() != j.key {
 		return errRetry
 	}
+	if why := badName(j.path); why != "" { // dřív, než se kvůli tomu cokoli stáhne
+		return errors.New(why)
+	}
 	if ok, err := f.rename(root, &d); ok || err != nil {
 		return err
 	}
@@ -638,10 +641,10 @@ func (f *Folder) fetch(root *os.Root, j *job, d *decision, tmp string) error {
 	return file.Sync()
 }
 
-// copyLocal použije stejný obsah, který už ve složce je.
+// copyLocal použije stejný obsah, který už ve složce je, a z předchozí verze souboru bloky, které se nezměnily.
 func (f *Folder) copyLocal(root *os.Root, j *job, e *Entry, file *os.File, todo []int, buf []byte) ([]int, error) {
 	var from []string
-	f.st.db.View(func(tx *bolt.Tx) error { from = f.same(tx, e.key(), e.Path); return nil })
+	f.st.db.View(func(tx *bolt.Tx) error { from = append(f.same(tx, e.key(), e.Path), e.Path); return nil })
 	for _, q := range from {
 		src, err := root.Open(filepath.FromSlash(q))
 		if err != nil {
@@ -736,6 +739,7 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 						}
 						j.have.Add(size)
 						f.rate.Add(len(b))
+						f.recv.Add(int64(len(b)))
 						return
 					}
 					err = errStale

@@ -9,12 +9,15 @@ import (
 	"net"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
+
+	"github.com/tkotala/sync-otutom-app/internal/identity"
 )
 
-// Upozornění na novou verzi. Od spárovaných zařízení přichází samo v pozdravu, na internet se aplikace ptá
-// jen na tlačítko nebo jednou denně, když si to uživatel zapne. Nic se samo nestahuje ani neinstaluje.
+// Zjištění nové verze. Od spárovaných zařízení přichází samo v pozdravu, na internet se aplikace ptá několikrát
+// denně, když je povolený a uživatel to nevypnul. Stažení a předání instalaček je v release.go.
 
 // updateSites: napřed vlastní web, když neodpoví, GitHub. Proměnná jen kvůli zkouškám.
 var updateSites = []struct{ name, url string }{
@@ -23,7 +26,7 @@ var updateSites = []struct{ name, url string }{
 }
 
 const (
-	updateEvery = 24 * time.Hour
+	updateEvery = 6 * time.Hour
 	updateRetry = 2 * time.Hour
 )
 
@@ -35,6 +38,10 @@ type UpdateState struct {
 	New     string    `json:"new,omitempty"`  // novější verze, na kterou upozornit
 	From    string    `json:"from,omitempty"` // zařízení nebo web, odkud o ní víme
 	Peer    bool      `json:"peer,omitempty"`
+	Newest  string    `json:"newest,omitempty"` // nejnovější verze, o které víme, i když je to tahle
+	Ready   bool      `json:"ready,omitempty"`  // instalačka je stažená a ověřená
+	Loading bool      `json:"loading,omitempty"`
+	Percent int       `json:"percent,omitempty"`
 	Auto    bool      `json:"auto"`
 	Checked time.Time `json:"checked,omitzero"`
 	Err     string    `json:"err,omitempty"`
@@ -42,55 +49,91 @@ type UpdateState struct {
 
 // updateInfo je pod Node.mu.
 type updateInfo struct {
-	peers map[string]string // název zařízení -> verze
 	web   string
 	site  string
 	tried time.Time
 	busy  bool
 	err   string
+
+	rel    *release // nejnovější vydání s platným podpisem
+	relAt  time.Time
+	have   map[string]bool // které jeho instalačky tu jsou celé
+	told   map[identity.ID]peerRel
+	load   *relLoad
+	webTry time.Time
+	asked  bool // uživatel klepl na Zjistit teď, stáhnout i s vypnutým hlídáním
 }
 
 func (n *Node) updateState() UpdateState { // volat s n.mu
-	u := UpdateState{Mine: n.version, Auto: n.cfg.CheckWeb, Checked: n.cfg.Checked, Err: n.upd.err}
+	u := UpdateState{Mine: n.version, Auto: !n.cfg.NoWeb, Checked: n.cfg.Checked, Err: n.upd.err}
 	if !versionForm.MatchString(n.version) { // vývojová kopie
 		return u
 	}
+	u.Newest = n.version
 	take := func(v, from string, peer bool) {
+		u.Newest = max(u.Newest, v)
 		if v > n.version && v > u.New && v > n.cfg.SkipVersion {
 			u.New, u.From, u.Peer = v, from, peer
 		}
 	}
 	take(n.upd.web, n.upd.site, false)
 	for _, p := range n.cfg.Peers {
-		take(n.upd.peers[string(p.ID)], p.Name, true)
+		take(p.Ver, p.Name, true)
+	}
+	if r := n.upd.rel; r != nil {
+		take(r.V, "", false)
+		if u.New == r.V {
+			u.Ready = n.upd.have[platform()]
+			if l := n.upd.load; l != nil && l.r == r && l.plat == platform() {
+				f, _ := r.file(l.plat)
+				u.Loading, u.Percent = true, int(100*l.done/max(1, f.Size))
+			}
+		}
 	}
 	return u
 }
 
-// peerVersion si zapamatuje verzi z pozdravu. Druhé straně se věří jen tvar, ne odkaz.
-func (n *Node) peerVersion(id, v string) { // volat s n.mu
-	if n.upd.peers == nil {
-		n.upd.peers = map[string]string{}
+// peerUpdate řekne, jak je na tom zařízení s verzí: prázdné = nevíme.
+func (n *Node) peerUpdate(pc *PeerConfig, newest string) string { // volat s n.mu
+	r, p, x := n.upd.rel, n.peers[pc.ID], n.upd.told[pc.ID]
+	switch {
+	case pc.Ver == "" || newest == "":
+		return ""
+	case pc.Ver >= newest:
+		return "nejnovejsi"
+	case r != nil && r.V == newest && x.v == r.V && slices.Contains(x.have, pc.Plat):
+		return "pripravena"
+	case r != nil && r.V == newest && pc.Plat != "" && n.upd.have[pc.Plat] && p != nil && p.fast() != nil:
+		return "predava"
 	}
+	return "stara"
+}
+
+// peerVersion si zapamatuje verzi a systém z pozdravu. Druhé straně se věří jen tvar, ne odkaz.
+func (n *Node) peerVersion(pc *PeerConfig, v, plat string) { // volat s n.mu
 	if !versionForm.MatchString(v) || v[:10] > time.Now().Add(48*time.Hour).Format("2006-01-02") {
 		v = ""
 	}
-	n.upd.peers[id] = v
+	if relExt[plat] == "" {
+		plat = ""
+	}
+	pc.Ver, pc.Plat = v, plat
 }
 
-// updateTick se jednou denně zeptá na webu, je-li to zapnuté a internet povolený.
+// updateTick se zeptá na webu, je-li to zapnuté a internet povolený.
 func (n *Node) updateTick() {
 	n.mu.Lock()
-	due := n.cfg.CheckWeb && !n.upd.busy && time.Since(n.cfg.Checked) > updateEvery && time.Since(n.upd.tried) > updateRetry
+	due := !n.cfg.NoWeb && !n.upd.busy && time.Since(n.cfg.Checked) > updateEvery && time.Since(n.upd.tried) > updateRetry
 	n.mu.Unlock()
 	if due && versionForm.MatchString(n.version) && n.internetOK() && !n.net.Load().checking {
-		go n.CheckUpdate()
+		go n.checkWeb()
 	}
+	n.relStep()
 }
 
 func (n *Node) SetCheckWeb(on bool) {
 	n.mu.Lock()
-	n.cfg.CheckWeb, n.upd.tried = on, time.Time{}
+	n.cfg.NoWeb, n.upd.tried = !on, time.Time{}
 	n.mu.Unlock()
 	n.save()
 }
@@ -110,6 +153,13 @@ func (n *Node) SkipUpdate(v string) error {
 // CheckUpdate se zeptá hned. Neposílá nic o zařízení, jen obyčejný dotaz na stránku.
 func (n *Node) CheckUpdate() error {
 	n.mu.Lock()
+	n.upd.asked, n.upd.webTry = true, time.Time{}
+	n.mu.Unlock()
+	return n.checkWeb()
+}
+
+func (n *Node) checkWeb() error {
+	n.mu.Lock()
 	if n.upd.busy {
 		n.mu.Unlock()
 		return nil
@@ -117,6 +167,7 @@ func (n *Node) CheckUpdate() error {
 	n.upd.busy, n.upd.tried = true, time.Now()
 	n.mu.Unlock()
 	var v, site string
+	var rel *release
 	var err error
 	if !n.internetOK() {
 		err = errors.New("internet je vypnutý")
@@ -124,7 +175,7 @@ func (n *Node) CheckUpdate() error {
 		var errs []string
 		for _, s := range updateSites {
 			var e error
-			if v, e = n.askVersion(s.url); e == nil {
+			if v, rel, e = n.askVersion(s.url); e == nil {
 				site = s.name
 				break
 			}
@@ -148,33 +199,53 @@ func (n *Node) CheckUpdate() error {
 	}
 	n.log.Log("nová verze: na %s je %s, tady %s", site, v, n.version)
 	n.save()
+	n.adopt(rel)
+	n.relStep()
 	return nil
 }
 
-func (n *Node) askVersion(url string) (string, error) {
-	ctx, cancel := context.WithTimeout(n.ctx, 20*time.Second)
-	defer cancel()
+// webGet stáhne stránku stejnými cestami, jakými aplikace smí na servery; from > 0 naváže uprostřed souboru.
+func (n *Node) webGet(ctx context.Context, url string, from int64) (*http.Response, error) {
 	dial := n.dialServer(false)
 	c := &http.Client{Transport: &http.Transport{DisableKeepAlives: true, TLSHandshakeTimeout: 10 * time.Second,
 		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) { return dial(ctx, addr) }}}
 	q, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	q.Header.Set("User-Agent", "sync-otutom")
+	if from > 0 {
+		q.Header.Set("Range", fmt.Sprintf("bytes=%d-", from))
+	}
 	r, err := c.Do(q)
 	if err != nil {
-		return "", err
+		return nil, err
+	}
+	if r.StatusCode == http.StatusOK || from > 0 && r.StatusCode == http.StatusPartialContent && strings.HasPrefix(r.Header.Get("Content-Range"), fmt.Sprintf("bytes %d-", from)) {
+		return r, nil
+	}
+	r.Body.Close()
+	return nil, fmt.Errorf("odpověď %d", r.StatusCode)
+}
+
+func (n *Node) askVersion(url string) (string, *release, error) {
+	ctx, cancel := context.WithTimeout(n.ctx, 20*time.Second)
+	defer cancel()
+	r, err := n.webGet(ctx, url, 0)
+	if err != nil {
+		return "", nil, err
 	}
 	defer r.Body.Close()
-	if r.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("odpověď %d", r.StatusCode)
-	}
 	data, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return readVersion(data)
+	v, err := readVersion(data)
+	var rel *release
+	if json.Unmarshal(data, &rel) != nil || !rel.valid() || rel.V != v {
+		rel = nil // bez podpisu se jen upozorní
+	}
+	return v, rel, err
 }
 
 // readVersion rozumí souboru verze.json z webu i seznamu vydání z GitHubu (značka v-2026-12-25-13.30-a271411).

@@ -23,12 +23,12 @@ func TestReadVersion(t *testing.T) {
 func TestUpdate(t *testing.T) {
 	n := &Node{version: v2}
 	n.cfg.Peers = []PeerConfig{{ID: "x", Name: "Tablet"}, {ID: "y", Name: "Mobil"}}
-	n.peerVersion("x", v1)
-	n.peerVersion("y", "9999-99-99 <script>")
+	n.peerVersion(&n.cfg.Peers[0], v1, "and")
+	n.peerVersion(&n.cfg.Peers[1], "9999-99-99 <script>", "../x")
 	if u := n.updateState(); u.New != "" {
 		t.Fatal("starší nebo vadná verze se hlásí", u)
 	}
-	n.peerVersion("y", v3)
+	n.peerVersion(&n.cfg.Peers[1], v3, "win")
 	if u := n.updateState(); u.New != v3 || u.From != "Mobil" || !u.Peer {
 		t.Fatal(u)
 	}

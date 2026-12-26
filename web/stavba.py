@@ -2,7 +2,7 @@
 """Sestaví sync.otutom.com. Použití: stavba.py <složka s instalačkami> <kam>
 Instalačky: jeden .apk a sync-otutom-windows-amd64.exe, -linux-amd64, -linux-arm64. Verze se bere z názvu .apk
 („Sync OtuTom (2026-12-25 13.30 abc1234).apk“) a musí být i uvnitř ostatních programů. Adresu veřejného kódu dává proměnná REPO."""
-import glob, hashlib, html, json, os, re, shutil, sys
+import base64, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile
 D = os.path.dirname(os.path.abspath(__file__))
 ZDROJ, KAM = sys.argv[1:3]
 WEB = 'https://sync.otutom.com'
@@ -27,7 +27,12 @@ for s, z, pripona in (('and', apk, '.apk'), ('win', f'{ZDROJ}/sync-otutom-window
     jmeno = f'Sync-OtuTom-{usek}{pripona}'
     open(f'{KAM}/stahnout/{jmeno}', 'wb').write(data)
     soubory[s] = {'soubor': f'/stahnout/{jmeno}', 'velikost': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
-json.dump({'verze': verze, 'soubory': soubory}, open(f'{KAM}/verze.json', 'w'), indent=1)
+# Podepsaný seznam: aplikace si instalačky předávají i mezi sebou a věří jen tomuhle podpisu. Text musí sedět s release.signed() v internal/node/release.go.
+text = f'sync-otutom\n{verze}\n' + ''.join(f"{s} {soubory[s]['velikost']} {soubory[s]['sha256']}\n" for s in sorted(soubory))
+with tempfile.NamedTemporaryFile() as f:
+    f.write(text.encode()); f.flush()
+    podpis = subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', os.path.expanduser(os.environ.get('KLIC', '~/.android/syncotutom-release/vydani.pem')), '-in', f.name], check=True, capture_output=True).stdout
+json.dump({'verze': verze, 'soubory': soubory, 'podpis': base64.b64encode(podpis).decode()}, open(f'{KAM}/verze.json', 'w'), indent=1)
 
 CSS = """
 :root{--bg:#eef3f9;--card:#fff;--fg:#14202e;--dim:#51606f;--line:#cfdae6;--acc:#0b63ce;--on:#fff;--soft:#d9e7f8;--warn:#fff3d6;--warnl:#e6c873}

@@ -203,6 +203,14 @@ Obousměrně; jen odesílat (cizí změny se neprovádějí); jen přijímat (m�
 Soubor se znovu čte, jen když nesedí velikost, čas změny obsahu nebo (Linux, Android) systémový čas změny. Díky tomu se pozná i prohození dvou stejně
 velkých souborů se stejným časem. Ve Windows Go systémový čas bez otevření souboru nevydá, tam rozhoduje velikost a čas změny obsahu.
 
+**Kdy se porovnává.** Index je snímek složky (názvy, velikosti, časy, otisky) a zůstává na disku i po aktualizaci. Po startu se proto projde jen výpis disku proti indexu a čtou se
+jen soubory, které nesedí; zařízení si pošlou jen záznamy od posledního známého čísla. Za běhu hlásí změny systém. Celý výpis se opakuje po 10 minutách, a dokud hlídání nic nepropáslo,
+rozestup roste až na hodinu.
+
+**Živé soubory** (`hot.go`). Log, do kterého se pořád píše, se dřív posílal po každém řádku celý a každá verze skončila v koši (26. 12. 2026: 192 MB za 10 minut). První tři změny jdou hned,
+další po minutě klidu, nejpozději po 30 s, 1, 2, 5 a pak 10 minutách. Když na změnu čeká stahování nebo druhé zařízení, porovná se hned (`Folder.must`).
+Nová verze souboru se skládá z bloků té předchozí, ze sítě jde jen to, co se změnilo; log „hotovo“ uvádí obojí.
+
 ## 12. Omezení, instalace a běh na pozadí (etapa 3)
 - Složky jdou pozastavit všechny najednou, pustit jen při nabíjení nebo jen ve vybraných sítích (podle adres, název Wi-Fi by chtěl na Androidu oprávnění k poloze).
   Omezení platí jen pro složky, ručně poslané soubory jdou vždy.
@@ -287,8 +295,12 @@ na vytíženém stroji, časy mezi běhy kolísají o desítky procent (5 000 so
 
 ## 16. Nová verze
 - Verze začíná časem sestavení, novější je tedy ta, která je v abecedě dál. Zařízení si ji říkají v pozdravu; kdo potká novější, ukáže upozornění.
-- Na `sync.otutom.com/verze.json` (záloha: poslední vydání na GitHubu) se aplikace ptá jen po stisku tlačítka, nebo jednou denně, když to uživatel zapne a internet je povolený.
-  Nic se nestahuje ani neinstaluje samo, odkaz vede na web.
+- Na `sync.otutom.com/verze.json` (záloha: poslední vydání na GitHubu, jen upozornění) se aplikace ptá každých 6 hodin, když je internet povolený. Vypíná se v Nastavení.
+- **Podpis.** `verze.json` nese podpis Ed25519 přes verzi, velikosti a otisky (`release.signed`, skládá ho `web/stavba.py`). Veřejný klíč je v aplikaci, soukromý jen u vydavatele.
+  Druhému zařízení se nevěří nic: seznam platí jen s podpisem, soubor jen s otiskem. Starší verze než běžící se nepřijme.
+- **Předání.** Zařízení s internetem stáhne instalačku pro sebe a po 10 minutách i pro připojená zařízení se starší verzí jiného systému. Zprávy `rel` (seznam a co mám), `relget` a `reldat`
+  (kusy po 512 kB, naváže se). Bluetooth se nepoužívá. Soubory leží v `instalacky/` v nastavení aplikace, jiné verze se odtud mažou. Zprávu `rel` dostane jen ten, kdo v pozdravu poslal `plat`.
+- **Instalace** jen po klepnutí: Windows spustí stažené exe, Android okno systému (`Instalace.kt`), Linux vymění program a restartuje službu. Přehled u každého zařízení ukazuje verzi a zda je nová připravená.
 
 ## 17. Bluetooth
 Nouzová cesta pro malé soubory mezi telefony a tablety (Android 12 a novější). Zapíná se u složky na obou stranách, strop velikosti souboru je v Nastavení (výchozí 20 MB).

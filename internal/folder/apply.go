@@ -158,6 +158,10 @@ func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 	if d.do != doApply || d.e.file() != (ready != nil) || ready != nil && ready.key != d.e.key() {
 		return errRetry
 	}
+	// Dřív než se na soubor sáhne: na „nul“ se ve Windows nejde ani zeptat.
+	if why := badName(p); why != "" && (!d.e.Del || !filepath.IsLocal(filepath.FromSlash(p))) {
+		return errors.New(why)
+	}
 	if !d.e.Del {
 		if other := f.clash(p, ""); other != "" {
 			return f.sameName(root, p, other, &d)
@@ -176,12 +180,6 @@ func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 		f.queueScan(p)
 		return errChanged
 	}
-	if !d.e.Del {
-		if why := badName(p); why != "" {
-			return errors.New(why)
-		}
-	}
-
 	old := d.rec
 	live := old != nil && !old.Del
 	switch {

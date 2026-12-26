@@ -116,6 +116,7 @@ type program struct {
 
 func (p *program) Quit()                      { p.once.Do(func() { close(p.quit) }) }
 func (p *program) Autostart() bool            { return autostart() }
+func (p *program) Install(path string) error  { return installNew(path) }
 func (p *program) SetAutostart(on bool) error { return setAutostart(on) }
 
 // running mluví s už běžící aplikací přes její místní rozhraní.

@@ -174,6 +174,7 @@ func Start(o Options) (*Node, error) {
 			os.Remove(f)
 		}
 	}
+	n.loadRelease()
 	n.loadInterfaces()
 	n.checkLimits()
 	n.listenIfaces()
@@ -838,7 +839,7 @@ func (n *Node) addConn(c *conn, hello wire.Msg) bool {
 	c.seq = n.seq.Add(1)
 	c.p.conns = append(c.p.conns, c)
 	c.p.last = ""
-	n.peerVersion(string(c.p.id), hello.Ver)
+	n.peerVersion(pc, hello.Ver, hello.Plat)
 	now := time.Now()
 	port := int(c.raddr.Port())
 	src := ""
@@ -866,6 +867,7 @@ func (n *Node) addConn(c *conn, hello wire.Msg) bool {
 	if best {
 		n.resume(c)
 	}
+	n.relTell(c)
 	go n.rewire(c.p)
 	if c.kind != netpath.LAN {
 		c.p.wake() // zkusit ještě LAN

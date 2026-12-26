@@ -101,6 +101,9 @@ type Options struct {
 	partAge time.Duration // jak staré nepotřebné stahování se smí smazat
 	space   func(dir string) (avail, total int64, err error)
 	racy    time.Duration
+	hotWait []time.Duration // odstupy mezi verzemi souboru, do kterého se pořád píše
+	hotCalm time.Duration
+	eager   bool // zkoušky: každou změnu hned
 	manual  bool // zkoušky: žádná vlastní vlákna
 	fail    func(step string) bool
 }
@@ -117,6 +120,7 @@ type Folder struct {
 	win   *window
 	rate  rate.Meter // přijaté bloky
 	sent  rate.Meter
+	recv  atomic.Int64 // bajty ze sítě od posledního „hotovo“
 	ctx   context.Context
 	stop  context.CancelFunc
 	wg    sync.WaitGroup // vlákna složky
@@ -127,12 +131,16 @@ type Folder struct {
 	wakePull chan struct{}
 	idle     chan struct{} // doběhl poslední rozdělaný soubor
 	watch    *watcher
-	cleaned  time.Time // kdy se naposledy uklidil koš
-	swept    time.Time // a rozdělaná stahování
-	queued   bool      // velký soubor čeká, až skončí jiný; jen vlákno stahování
+	every    time.Duration // rozestup celých porovnání
+	missed   int           // kolik změn našlo poslední porovnání; obojí jen vlákno porovnávání
+	cleaned  time.Time     // kdy se naposledy uklidil koš
+	swept    time.Time     // a rozdělaná stahování
+	queued   bool          // velký soubor čeká, až skončí jiný; jen vlákno stahování
 
 	mu       sync.Mutex
 	toScan   map[string]bool
+	must     map[string]bool // porovnat bez odkladu, čeká na to stahování nebo druhé zařízení
+	hot      map[string]*hot
 	scanning bool
 	hashed   int64  // kolik souborů už tohle porovnání přečetlo
 	err      string // proč složka stojí
@@ -194,6 +202,10 @@ func Open(c Config, o Options) (*Folder, error) {
 	if o.partAge == 0 && !o.manual {
 		o.partAge = 10 * time.Minute
 	}
+	if o.hotWait == nil {
+		o.hotWait, o.hotCalm = hotWait, hotCalm
+	}
+	o.eager = o.eager || o.manual
 	if o.space == nil {
 		o.space = diskSpace
 	}
@@ -201,7 +213,7 @@ func Open(c Config, o Options) (*Folder, error) {
 		o.Big = make(chan struct{}, 1)
 	}
 	f := &Folder{o: o, win: newWindow(12 << 20), in: make(chan inMsg, 64), wakeScan: make(chan struct{}, 1), wakePull: make(chan struct{}, 1), idle: make(chan struct{}, 1),
-		toScan: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
+		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
 	f.c.Store(&c)
 	f.ctx, f.stop = context.WithCancel(context.Background())
 	if err := f.load(o.Reset); err != nil && !errors.Is(err, errGone) {
@@ -348,6 +360,7 @@ func poke(ch chan struct{}) {
 func (f *Folder) Rescan() {
 	f.mu.Lock()
 	clear(f.back)
+	clear(f.hot)
 	f.mu.Unlock()
 	f.whole.Store(false)
 	f.queueScan("")
@@ -357,7 +370,20 @@ func (f *Folder) Rescan() {
 	}
 }
 
+// queueScan porovná cesty hned, i kdyby se soubor pořád měnil.
 func (f *Folder) queueScan(paths ...string) {
+	f.mu.Lock()
+	for _, p := range paths {
+		if p != "" {
+			f.must[p] = true
+		}
+	}
+	f.mu.Unlock()
+	f.noticed(paths...)
+}
+
+// noticed: na cestách se něco stalo; často měněné soubory smějí počkat.
+func (f *Folder) noticed(paths ...string) {
 	f.mu.Lock()
 	for _, p := range paths {
 		f.toScan[p] = true
@@ -416,19 +442,27 @@ func (f *Folder) setErr(err error) {
 	}
 }
 
+// Celá složka se prochází kvůli změnám, které systém neohlásil.
+const (
+	fullMin = 10 * time.Minute
+	fullMax = time.Hour
+)
+
 func (f *Folder) scanLoop() {
 	defer f.wg.Done()
-	full := time.NewTicker(10 * time.Minute)
+	full := time.NewTimer(fullMin)
 	defer full.Stop()
 	retry := time.NewTicker(15 * time.Second)
 	defer retry.Stop()
 	for {
+		routine := false
 		select {
 		case <-f.ctx.Done():
 			return
 		case <-f.wakeScan:
 		case <-full.C:
-			f.queueScan("")
+			f.noticed("")
+			routine = true
 		case <-retry.C:
 			f.mu.Lock()
 			bad := f.err != ""
@@ -437,6 +471,9 @@ func (f *Folder) scanLoop() {
 				continue
 			}
 			f.queueScan("")
+		}
+		if routine { // co když se dál nedostane, zkusí se to zase za chvíli
+			full.Reset(fullMin)
 		}
 		if f.paused() {
 			continue
@@ -461,6 +498,14 @@ func (f *Folder) scanLoop() {
 		}
 		if list := f.takeScan(); len(list) > 0 {
 			err := f.scan(list)
+			if list[0] == "" { // hlídání nic nepropáslo: celá složka se smí procházet řidčeji
+				every := fullMin
+				if routine && err == nil && f.missed == 0 && f.watch.good() {
+					every = min(2*max(f.every, fullMin), fullMax)
+				}
+				f.every = every
+				full.Reset(every)
+			}
 			if err != nil { // vrácená složka může být jiný disk, hlídat ji znovu od začátku
 				f.watch.close()
 				f.watch = nil

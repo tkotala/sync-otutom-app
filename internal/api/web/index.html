@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:12px 16px 40px;padding-top:max(12px,env(safe-area-inset-top))}
-header{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:12px}header button{padding:8px}
 h1{font-size:20px;margin:0;flex:1}
 h2{font-size:18px;margin:20px 0 8px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px}.head h2{margin:0;flex:1}
@@ -120,6 +120,17 @@ function put(node, kids) { // nepřekreslovat beze změny, ať neskáče výběr
   const now = t.querySelectorAll('*'); node.querySelectorAll('*').forEach((x, i) => { x.onclick = now[i].onclick; x.onchange = now[i].onchange; });
 }
 
+const UPD = { nejnovejsi: T(' · nejnovější', ' · latest'), pripravena: T(' · nová je v něm připravená, stačí ji tam nainstalovat', ' · a new one is ready there, just install it'),
+  predava: T(' · nová se mu předává', ' · a new one is being handed over'), stara: T(' · existuje novější', ' · a newer one exists') };
+async function install() {
+  if (window.SyncNative) {
+    if (window.SyncNative.instaluj()) msg(T('Připravuji instalaci', 'Preparing the installation'));
+    else msg(T('Povol instalaci z téhle aplikace a klepni na Nainstalovat znovu', 'Allow installs from this app, then tap Install again'));
+    return;
+  }
+  await api('update/install', {});
+  msg(T('Instaluji novou verzi, aplikace se sama spustí znovu', 'Installing, the app will restart by itself'));
+}
 function drawHome() {
   const s = state.switches, set = x => act(() => api('switches', { switches: { ...state.switches, ...x } }));
   const net = state.internet, behind = net.behind ? T(' · i ', ' · also ') + net.behind + T(' za tebou', ' behind you') : '';
@@ -134,10 +145,13 @@ function drawHome() {
     pre(T('Cesty', 'Travel'), T('jen místní síť a hotspot', 'local network and hotspot only'), { lan: true, tailscale: false, internet: false })]);
   const u = state.update;
   put($('upd'), u.new ? [el('div', { className: 'card', style: 'margin-top:12px' },
-    el('div', { className: 'name' }, T('Je tu nová verze', 'A new version is available')),
+    el('div', { className: 'name' }, u.ready ? T('Nová verze je připravená', 'A new version is ready') : T('Je tu nová verze', 'A new version is available')),
     el('div', {}, verWord(u.new) + (u.peer ? T(' · už ji má ', ' · already on ') + u.from : '')),
+    u.loading ? el('div', { className: 'bar' }, el('i', { style: 'width:' + u.percent + '%' })) : null,
+    u.loading ? el('div', { className: 'dim' }, T('Stahuji ', 'Downloading ') + u.percent + ' %') : null,
     el('div', { className: 'row', style: 'margin-top:10px' },
-      el('a', { className: 'btn', href: 'https://sync.otutom.com/', target: '_blank', rel: 'noopener noreferrer' }, T('Stáhnout z webu', 'Download from the web')),
+      u.ready ? el('button', { className: 'main', id: 'bInst', on: act(install) }, T('Nainstalovat', 'Install'))
+              : el('a', { className: 'btn', href: 'https://sync.otutom.com/', target: '_blank', rel: 'noopener noreferrer' }, T('Stáhnout z webu', 'Download from the web')),
       el('button', { on: act(() => api('update/skip', { id: u.new })) }, T('Přeskočit ji', 'Skip it'))))] : []);
   put($('peers'), state.peers.map(p => {
     const best = p.conns.find(c => c.best);
@@ -145,6 +159,7 @@ function drawHome() {
       el('div', { className: 'name' }, p.name),
       best ? el('div', { className: 'ok' }, T('Spojeno přes ', 'Connected via ') + best.kind)
            : el('div', { className: 'warn' }, p.state === 'zkouším' ? T('Zkouším se připojit', 'Connecting') : T('Čekám na zařízení', 'Waiting for device')),
+      p.ver ? el('div', { className: p.upd === 'nejnovejsi' ? 'dim' : 'warn' }, T('Verze ', 'Version ') + verWord(p.ver) + (UPD[p.upd] || '')) : null,
       !best && p.why ? el('div', { className: 'dim' }, p.why) : null,
       !best && /^(bez odpovědi|na adrese aplikace neběží)/.test(p.why || '') ? el('div', { className: 'dim' }, T('Je zapnuté a běží na něm Sync OtuTom?', 'Is it on and running Sync OtuTom?')) : null,
       el('div', { className: 'row', style: 'margin-top:10px' },
@@ -274,8 +289,8 @@ function updateCard() {
     el('div', { className: 'dim' }, T('Tady běží ', 'Running here: ') + verWord(u.mine)),
     u.new ? el('div', { className: 'ok' }, T('K dispozici je ', 'Available: ') + verWord(u.new)) : ok ? el('div', { className: 'ok' }, T('Novější verze není', 'No newer version')) : null,
     u.err ? el('div', { className: 'bad' }, u.err) : null,
-    el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'sUpd', checked: u.auto, onchange: act(async () => { await api('update/auto', { on: !u.auto }); await refresh(); drawSet(); }) }), T('Jednou denně zjistit na internetu', 'Check the internet once a day')),
-    el('small', {}, T('Od spárovaných zařízení se o nové verzi dozvíš i bez toho. Nic se nestahuje samo.', 'Paired devices tell you about a new version even without this. Nothing is downloaded by itself.')),
+    el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'sUpd', checked: u.auto, onchange: act(async () => { await api('update/auto', { on: !u.auto }); await refresh(); drawSet(); }) }), T('Novou verzi zjistit a stáhnout z internetu předem', 'Find and download new versions from the internet in advance')),
+    el('small', {}, T('Stáhne i instalačku pro spárovaná zařízení a předá jim ji. Nainstaluje se, až klepneš na Nainstalovat.', 'Also downloads the installer for paired devices and hands it over. Nothing is installed until you tap Install.')),
     el('div', { className: 'row', style: 'margin-top:10px' }, el('button', { id: 'bUpd', on: act(async () => { msg(T('Zjišťuji', 'Checking')); try { await api('update/check', {}); $('msg').hidden = true; } finally { await refresh(); if (view === 'set') drawSet(); } }) }, T('Zjistit teď', 'Check now'))));
 }
 
@@ -321,6 +336,7 @@ function drawFolders(names) {
       f.state === 'prenasim' ? el('div', { className: 'bar' }, el('i', { style: 'width:' + pct.toFixed(1) + '%' })) : null,
       el('div', { className: cls }, text),
       f.state === 'prenasim' && f.current.length ? el('small', { style: 'overflow-wrap:anywhere' }, f.current[0].path) : null,
+      f.busy ? el('div', { className: 'dim' }, filesWord(f.busy) + T(' se pořád mění, pošle se najednou nejpozději za 10 minut', ' still changing, will be sent together within 10 minutes')) : null,
       f.guard ? el('div', { style: 'margin-top:8px' }, T('Z téhle složky naráz zmizelo ', 'Suddenly missing from this folder: ') + filesWord(f.guard) + T('. Dokud nerozhodneš, nikde jinde se nic nesmaže.', '. Nothing is deleted elsewhere until you decide.'),
         el('div', { className: 'row', style: 'margin-top:10px' },
           el('button', { className: 'main', on: act(() => api('folder/decide', { id: f.id, remove: false })) }, T('Obnovit je sem', 'Restore them here')),

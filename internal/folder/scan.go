@@ -23,6 +23,7 @@ const (
 )
 
 type scanner struct {
+	missed  int // změny, o kterých se do té doby nevědělo
 	f       *Folder
 	r       *os.Root
 	since   uint64 // záznamy mladší než začátek procházení se neposuzují
@@ -50,6 +51,7 @@ func sum(p string) uint64 { h := fnv.New64a(); h.Write([]byte(p)); return h.Sum6
 
 // scan porovná zadané cesty s indexem a zapíše místní změny.
 func (f *Folder) scan(paths []string) error {
+	begin := time.Now()
 	r, err := f.open()
 	if err != nil {
 		return err
@@ -105,9 +107,16 @@ func (f *Folder) scan(paths []string) error {
 	}
 	if len(s.again) > 0 {
 		again := s.again
-		time.AfterFunc(f.o.racy, func() { f.queueScan(again...) })
+		time.AfterFunc(f.o.racy, func() { f.noticed(again...) })
 	}
+	f.missed = s.missed + len(gone)
 	first := paths[0] == "" && !f.whole.Swap(true)
+	if first {
+		f.mu.Lock()
+		hashed := f.hashed
+		f.mu.Unlock()
+		f.o.Log("složka %s: porovnáno %d souborů a složek za %.1f s, znovu čteno %d, změn %d", f.cfg().Name, len(s.seen), time.Since(begin).Seconds(), hashed, s.n+len(gone))
+	}
 	if first && f.o.Changed != nil {
 		f.o.Changed()
 	}
@@ -116,6 +125,12 @@ func (f *Folder) scan(paths []string) error {
 	}
 	f.tell()
 	return nil
+}
+
+func (s *scanner) settled(p string) {
+	s.f.mu.Lock()
+	s.f.settled(p)
+	s.f.mu.Unlock()
 }
 
 func (s *scanner) skip(p string) { s.unknown[p] = true }
@@ -148,15 +163,22 @@ func (s *scanner) tidy() {
 		}
 	}
 	f.scanned = s.probs
+	f.coolDown()
 }
 
 // path projde jednu cestu; nejdřív ověří, že k ní nevede odkaz.
 func (s *scanner) path(p string) {
+	if !filepath.IsLocal(filepath.FromSlash(p)) { // „nul“ ve Windows: tady ležet nemůže
+		s.settled(p)
+		s.skip(p)
+		return
+	}
 	parts := strings.Split(p, "/")
 	for i := range parts {
 		q := strings.Join(parts[:i+1], "/")
 		st, err := s.r.Lstat(filepath.FromSlash(q))
 		if missing(err) {
+			s.settled(p)
 			return
 		}
 		if err != nil {
@@ -269,14 +291,21 @@ func (s *scanner) entry(p string, st fs.FileInfo) {
 		c.seq = rec.Seq
 	}
 	if st.IsDir() {
+		s.settled(p)
 		if rec == nil || !rec.Dir {
 			s.add(c)
 		}
 		s.dir(p)
 		return
 	}
-	if rec != nil && rec.file() && rec.fresh(st) {
-		return
+	if rec != nil && rec.file() {
+		if rec.fresh(st) {
+			s.settled(p)
+			return
+		}
+		if s.f.postpone(p, st) {
+			return
+		}
 	}
 	h, now, err := s.f.hash(s.r, p)
 	switch {
@@ -336,8 +365,9 @@ func (s *scanner) flush() error {
 		return err
 	}
 	n := 0
+	var sent, same []string
 	err := f.st.db.Update(func(tx *bolt.Tx) error {
-		n = 0
+		n, sent, same = 0, nil, nil
 		for _, c := range batch {
 			old := get(tx, c.path)
 			if old != nil && old.Seq != c.seq || old == nil && c.seq != 0 {
@@ -358,6 +388,7 @@ func (s *scanner) flush() error {
 					if err := f.st.raw(tx, old); err != nil {
 						return err
 					}
+					same = append(same, c.path)
 					continue
 				}
 				rec.V = old.V
@@ -366,10 +397,28 @@ func (s *scanner) flush() error {
 				return err
 			}
 			n++
+			if !c.dir {
+				sent = append(sent, c.path)
+			}
 		}
 		return nil
 	})
 	s.n += n
+	if err == nil {
+		f.mu.Lock()
+		s.missed += n - len(sent)
+		for _, p := range sent {
+			if f.hot[p] == nil { // o živém souboru se ví, i když se poslal až teď
+				s.missed++
+			}
+			f.published(p)
+			f.settled(p)
+		}
+		for _, p := range same {
+			f.settled(p)
+		}
+		f.mu.Unlock()
+	}
 	return err
 }
 
