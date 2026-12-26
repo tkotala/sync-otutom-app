@@ -37,7 +37,8 @@ type Config struct {
 	Port        int               `json:"port"`
 	Switches    netpath.Switches  `json:"switches"`
 	Received    string            `json:"received"`
-	LogDir      string            `json:"logDir"`
+	Log         LogConfig         `json:"log"`
+	LogDir      *string           `json:"logDir,omitempty"` // do 26. 12. 2026, prázdné = neukládat
 	Peers       []PeerConfig      `json:"peers"`
 	Folders     []folder.Config   `json:"folders,omitempty"`
 	Servers     []ServerConfig    `json:"servers,omitempty"`
@@ -69,6 +70,15 @@ func loadConfig(dir string, def Config) (Config, error) {
 			}
 		}
 	}
+	if c.LogDir != nil { // dřívější nastavení; vlastní složku nechat, výchozí se přesunula, staré soubory zůstávají
+		if old := *c.LogDir; old == "" {
+			c.Log.Off = true
+		} else if filepath.Dir(old) != filepath.Dir(c.Received) {
+			c.Log.Dir = old
+		}
+		c.LogDir = nil
+	}
+	c.Log.Days = max(c.Log.Days, 1)
 	return c, err
 }
 

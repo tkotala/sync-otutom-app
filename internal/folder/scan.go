@@ -303,9 +303,12 @@ func (s *scanner) entry(p string, st fs.FileInfo) {
 			s.settled(p)
 			return
 		}
-		if s.f.postpone(p, st) {
+		if !s.f.isLog(p) && s.f.postpone(p, st) {
 			return
 		}
+	}
+	if s.f.isLog(p) && s.f.holdLog(p) {
+		return
 	}
 	h, now, err := s.f.hash(s.r, p)
 	switch {

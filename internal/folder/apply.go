@@ -220,7 +220,13 @@ func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 			return err
 		}
 	}
-	return f.commit(rec, d.conflict)
+	if err := f.commit(rec, d.conflict); err != nil {
+		return err
+	}
+	if d.old != "" && d.e.file() && f.isLog(p) { // až když je nová podoba na místě i v indexu
+		root.Remove(filepath.FromSlash(d.old))
+	}
+	return nil
 }
 
 func (f *Folder) commit(rec *record, bump bool) error {
@@ -322,6 +328,7 @@ func (f *Folder) leaveFile(root *os.Root, d *decision) error {
 		if err := f.settle(root, a, f.move); err != nil {
 			return err
 		}
+		d.old = a.To
 	}
 	return syncDir(root, path.Dir(old.Path))
 }

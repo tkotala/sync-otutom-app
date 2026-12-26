@@ -48,6 +48,7 @@ type Status struct {
 	Sent      int64             `json:"sent"`
 	Current   []Current         `json:"current"`
 	Busy      int               `json:"busy,omitempty"` // souborů, do kterých se pořád píše a pošlou se později
+	Logs      int               `json:"logs,omitempty"` // logů, které počkají na společné odeslání
 	Problems  []Problem         `json:"problems"`
 	Count     int               `json:"problemCount"`
 	Remote    map[string]Remote `json:"remote"` // kolik zbývá ostatním
@@ -77,6 +78,7 @@ func (f *Folder) Status() Status {
 			s.Busy++
 		}
 	}
+	s.Logs = len(f.lateLogs)
 	s.AllBytes = f.need.bytes + f.need.doneBytes
 	if s.Left > 0 {
 		s.Short = f.shortLocked()

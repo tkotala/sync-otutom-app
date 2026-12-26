@@ -117,8 +117,14 @@ Diagnostika: rozhraní a jejich druh, brána, co se kde zkusilo, čas a výslede
 | EPERM bez VPN | Chybí oprávnění k místní síti |
 | odmítnuté spojení | Na adrese aplikace neběží |
 
-**Logy:** jeden soubor na zařízení a den ve zvolené složce, výchozí `Sync OtuTom/Logy`. Zapisuje je samostatné vlákno, takže nedostupná
-síťová složka nezdrží přenos; vynechané řádky se ohlásí v Nastavení. Tlačítko „Poslat log“ ho předá druhému zařízení.
+**Logy** (`internal/node/log.go`): průběžný log je v soukromé složce aplikace. Do `<Kam>/Sync OtuTom/<Zařízení> RRRR-MM-DD.log.txt`, výchozí Kam je
+`Quick Share/Logy` ve stažených souborech, se jen připisuje, nejvýš jednou za 30 minut a jen když něco přibylo. Po chybě do 5 minut, po pádu při dalším startu.
+Kolik už tam je, si aplikace pamatuje v `odeslano.json`. Nechává se posledních 7 dnů, kdy aplikace na zařízení běžela, nejvýš 2 MB na den.
+Zapisuje samostatné vlákno, takže nedostupná síťová složka nic nezdrží. „Poslat log“ předá log druhému zařízení.
+
+**Složky `Log`, `Logy`, `Logs`** (`internal/folder/logs.go`): soubory v nich se posílají až po ostatních, společně jednou za 30 minut, ne přes Bluetooth.
+Přepsaná podoba nejde do koše, smazaný log v něm zůstane 3 dny (na serveru po dobu nastavenou složce). Skrytých složek, třeba `.git/logs`, se to netýká.
+Hotové přenosy samotných logů se nezapisují do logu, jinak by si je zařízení posílala dokola.
 
 Hláška je nejpravděpodobnější příčina, proto se vždy ukáže i původní chyba.
 

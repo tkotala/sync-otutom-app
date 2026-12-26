@@ -999,7 +999,13 @@ func (r *serverRound) replace(it *item, from string) error {
 		}
 		return err
 	}
-	return r.f.step("na serveru na místě")
+	if err := r.f.step("na serveru na místě"); err != nil {
+		return err
+	}
+	if it.info != nil && r.f.isLog(it.p) { // přepsaná podoba logu do koše nepatří
+		r.fs.Remove(r.ctx, r.archive+"/"+it.p)
+	}
+	return nil
 }
 
 // moveThere: soubor se tady jen přesunul, na serveru stačí totéž.

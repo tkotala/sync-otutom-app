@@ -378,6 +378,10 @@ func (f *Folder) cleanup(r *os.Root) {
 		if t, err := time.ParseInLocation("2006-01-02", d.Name(), time.Local); err == nil && time.Since(t) > time.Duration(days+1)*24*time.Hour {
 			r.RemoveAll(filepath.Join(ctlDir, "archiv", d.Name()))
 			f.o.Log("archiv: smazán den %s, je starší než %d dní", d.Name(), days)
+		} else if err == nil && time.Since(t) > (logTrash+1)*24*time.Hour {
+			if n := f.oldLogs(r, d.Name()); n > 0 {
+				f.o.Log("archiv: ze dne %s smazáno logů: %d", d.Name(), n)
+			}
 		}
 	}
 	for _, d := range entries(r, tmpDir) {

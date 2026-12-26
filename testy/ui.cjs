@@ -79,6 +79,14 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.click('#set >> text=Odebrat'); await t.waitForSelector('#set >> text=ve všech sítích');
   console.log('přetečení šířky:', await t.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'písmo', await t.evaluate(() => getComputedStyle(document.body).fontSize));
   // Nová verze: volba se uloží (dotaz na web zkouší TestUpdate, tady se ven nechodí).
+  // Logy: zapsat hned, vypnout a zapnout, smazat vlastní.
+  { const L = () => t.evaluate(() => state.log), fs = require('fs'), files = p => { try { return fs.readdirSync(p); } catch { return []; } };
+    const l = await L(); if (l.off || l.days !== 7 || files(l.path).length) errs.push('logy na začátku: ' + JSON.stringify(l) + files(l.path));
+    await t.click('#bLogNow'); await t.waitForSelector('text=Logy se odesílají'); const n = files(l.path);
+    if (n.length !== 1 || !/ \d{4}-\d\d-\d\d\.log\.txt$/.test(n[0]) || !fs.readFileSync(l.path + '/' + n[0], 'utf8').startsWith('Sync OtuTom | ')) errs.push('soubor logu: ' + n);
+    await over(t, 'logy'); await t.click('#lOn'); await t.waitForFunction(() => state.log.off && !document.getElementById('bLogNow')); if (files(l.path).length !== 1) errs.push('vypnutí smazalo log');
+    await t.fill('#lDays', '5'); await t.click('#lOn'); await t.waitForFunction(() => !state.log.off && state.log.days === 5 && document.getElementById('bLogNow'));
+    await t.click('#bLogDel'); await t.waitForSelector('text=Smazáno: 1'); if (files(l.path).length) errs.push('logy nesmazány'); }
   await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked);
   // Co má jen telefon: Bluetooth a oznámení o běhu. Stránce se podstrčí, co by hlásil Android.
   const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 }, nova = {}, zar = {};

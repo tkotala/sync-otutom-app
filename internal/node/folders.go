@@ -241,7 +241,7 @@ func (n *Node) tellAllFolders() {
 func (n *Node) folderDB(id string) string { return filepath.Join(n.dir, "slozky", id+".db") }
 
 func (n *Node) openFolder(c folder.Config, reset bool) error {
-	f, err := folder.Open(c, folder.Options{DB: n.folderDB(c.ID), Name: n.Name, Net: folderNet{n, c.ID}, Log: n.log.Log, Reset: reset, Hold: n.hold, Keep: n.keep,
+	f, err := folder.Open(c, folder.Options{DB: n.folderDB(c.ID), Name: n.Name, Net: folderNet{n, c.ID}, Log: n.log.Log, Fail: n.log.Fail, Reset: reset, Hold: n.hold, Keep: n.keep,
 		Changed: func() { n.pokeServers(c.ID) }, Big: n.big})
 	if err != nil {
 		return err
@@ -259,7 +259,7 @@ func (n *Node) startFolders() {
 	n.mu.Unlock()
 	for _, c := range list {
 		if err := n.openFolder(c, false); err != nil {
-			n.log.Log("složka %s nejde otevřít: %v", c.Name, err)
+			n.log.Fail("složka %s nejde otevřít: %v", c.Name, err)
 			n.mu.Lock()
 			n.folderErr[c.ID] = err.Error()
 			n.mu.Unlock()
@@ -324,9 +324,6 @@ func (n *Node) checkPath(p string, force bool) (string, error) {
 		if o := real(f.Path); inside(q, o) || inside(o, q) {
 			return "", fmt.Errorf("překrývá se se složkou %s, která se už synchronizuje", f.Name)
 		}
-	}
-	if o := real(n.cfg.LogDir); inside(o, q) {
-		return "", errors.New("jsou v ní logy aplikace, vyber jinou složku")
 	}
 	if !force {
 		for _, s := range []string{".sync", ".stfolder"} {

@@ -5,7 +5,7 @@
     <string name="spoustim">Starting</string>
     <string name="uvod">Before we start, please allow:</string>
     <string name="soubory">1. File access</string>
-    <string name="soubory_proc">The app syncs only the folders you add. Received files and logs are saved to the “Sync OtuTom” folder on this phone.</string>
+    <string name="soubory_proc">The app syncs only the folders you add. Received files are saved to the “Sync OtuTom” folder and logs to Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notifications</string>
     <string name="oznameni_proc">Shows that the app is running and what it is doing.</string>
     <string name="baterie">3. Running with the screen off</string>

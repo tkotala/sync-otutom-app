@@ -390,7 +390,7 @@ func (x *server) round() (more bool, err error) {
 		x.err, x.ask, x.pin = text, ask, pin
 		x.mu.Unlock()
 		if text != old && text != "" {
-			n.log.Log("server %s: %s", c.title(), text)
+			n.log.Fail("server %s: %s", c.title(), text)
 		} else if text != old {
 			n.log.Log("server %s: zase v pořádku", c.title())
 		}

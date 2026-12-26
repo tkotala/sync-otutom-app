@@ -42,7 +42,7 @@ func run() error {
 	}
 	host, _ := os.Hostname()
 	dir := flag.String("dir", filepath.Join(conf, "SyncOtuTom"), "složka s klíčem a nastavením")
-	base := flag.String("data", filepath.Join(home, "Sync OtuTom"), "výchozí složka pro Přijaté a Logy")
+	base := flag.String("data", filepath.Join(home, "Sync OtuTom"), "výchozí složka pro Přijaté; když se zadá, i pro Logy")
 	name := flag.String("name", host, "název zařízení při prvním spuštění")
 	port := flag.Int("port", 0, "port při prvním spuštění (výchozí 28480)")
 	ui := flag.Int("ui", 0, "port místního rozhraní (0 = volný)")
@@ -75,8 +75,17 @@ func run() error {
 	if done, err := setup(r, *here || *quiet || flag.NFlag() > 0); done || err != nil {
 		return err
 	}
+	logs := filepath.Join(home, "Downloads", "Quick Share", "Logy")
+	if _, err := os.Stat(filepath.Join(home, "Stažené")); err == nil {
+		logs = filepath.Join(home, "Stažené", "Quick Share", "Logy")
+	}
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "data" {
+			logs = filepath.Join(*base, "Logy")
+		}
+	})
 	n, err := node.Start(node.Options{Dir: *dir, Name: *name, Port: *port, Version: version, Platform: netpath.System{},
-		Received: filepath.Join(*base, "Přijaté"), LogDir: filepath.Join(*base, "Logy")})
+		Received: filepath.Join(*base, "Přijaté"), LogDir: logs})
 	if err != nil {
 		if u, e := r.url(); e == nil && strings.Contains(err.Error(), "obsazený") && !*quiet {
 			return open(u)

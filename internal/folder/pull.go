@@ -34,6 +34,7 @@ type decision struct {
 	keep     bool // místní soubor prohrál souběžnou změnu a zůstane jako konfliktní kopie
 	peers    []string
 	rec      *record
+	old      string // kde v koši leží přepsaná podoba
 }
 
 var (
@@ -214,11 +215,13 @@ func (f *Folder) pull() time.Duration {
 	n := &f.need
 	n.files, n.bytes = p.files64, p.bytes
 	if p.files64 == 0 && len(f.inflight) == 0 {
-		if n.doneFiles > 0 {
+		if n.doneFiles > n.doneLogs { // o samotných lozích nepsat, jinak by si je zařízení posílala pořád dokola
 			f.o.Log("složka %s: hotovo, %d změn, %d B, ze sítě %d B", f.cfg().Name, n.doneFiles, n.doneBytes, f.recv.Swap(0))
+		}
+		if n.doneFiles > 0 {
 			f.lastDone = time.Now()
 		}
-		n.doneFiles, n.doneBytes = 0, 0
+		n.doneFiles, n.doneBytes, n.doneLogs = 0, 0, 0
 	}
 	n.waiting = 0
 	f.mu.Unlock()
@@ -250,6 +253,7 @@ func (f *Folder) pull() time.Duration {
 	}
 	f.queued = false
 	f.resumeFirst(root, p.files)
+	p.files = f.logsLast(p.files)
 	small := func(list []task) {
 		for _, t := range list {
 			if f.held(t.path) || f.stopped() {
@@ -358,6 +362,9 @@ func (f *Folder) after(t task, err error) bool {
 		f.need.files = max(0, f.need.files-1)
 		f.need.bytes = max(0, f.need.bytes-t.size)
 		f.need.doneFiles++
+		if f.isLog(t.path) {
+			f.need.doneLogs++
+		}
 		f.need.doneBytes += t.size
 		f.mu.Unlock()
 		return true
@@ -480,7 +487,7 @@ func (f *Folder) fetchAndApply(j *job) error {
 			return errChanged
 		}
 	}
-	if !slices.ContainsFunc(d.peers, func(p string) bool { return f.reach(p, d.e.Size) }) {
+	if !slices.ContainsFunc(d.peers, func(p string) bool { return f.reach(p, f.weight(&d.e)) }) {
 		var local []string
 		f.st.db.View(func(tx *bolt.Tx) error { local = f.same(tx, d.e.key(), d.e.Path); return nil })
 		if len(local) == 0 && d.e.Size > 0 {
@@ -706,7 +713,7 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 				peer := ""
 				mu.Lock()
 				for _, p := range peers {
-					if bad[p] < 3 && f.reach(p, e.Size) {
+					if bad[p] < 3 && f.reach(p, f.weight(e)) {
 						peer = p
 						break
 					}

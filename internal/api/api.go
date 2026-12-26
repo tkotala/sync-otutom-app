@@ -119,7 +119,7 @@ type body struct {
 	Switches  *netpath.Switches `json:"switches"`
 	Name      string            `json:"name"`
 	Received  string            `json:"received"`
-	LogDir    string            `json:"logDir"`
+	Log       *node.LogConfig   `json:"log"`
 	ID        string            `json:"id"`
 	Folder    *folder.Config    `json:"folder"`
 	Force     bool              `json:"force"`
@@ -279,7 +279,17 @@ func (s *Server) call(r *http.Request) (any, error) {
 		s.Host.Quit()
 		return nil, nil
 	case "/api/prefs":
-		return nil, s.n.SetPrefs(b.Name, b.Received, b.LogDir)
+		return nil, s.n.SetPrefs(b.Name, b.Received)
+	case "/api/log/set":
+		if b.Log == nil {
+			return nil, errors.New("chybí nastavení")
+		}
+		return nil, s.n.SetLog(*b.Log)
+	case "/api/log/save":
+		return nil, s.n.SaveLog()
+	case "/api/log/clean":
+		n, err := s.n.CleanLogs()
+		return map[string]int{"count": n}, err
 	}
 	return nil, errors.New("neznámý příkaz")
 }

@@ -56,7 +56,10 @@ func (f *Folder) postpone(p string, st fs.FileInfo) bool {
 }
 
 // settled: cesta je porovnaná s indexem, vynucené porovnání splněno. Volat s f.mu.
-func (f *Folder) settled(p string) { delete(f.must, p) }
+func (f *Folder) settled(p string) {
+	delete(f.must, p)
+	delete(f.lateLogs, p)
+}
 
 // coolDown zapomene, co se už dlouho nemění. Volat s f.mu.
 func (f *Folder) coolDown() {

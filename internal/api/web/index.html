@@ -264,11 +264,9 @@ function drawSet() {
     ...f('sRecv', T('Složka pro přijaté soubory', 'Folder for received files'), state.received),
     ...f('sKeep', T('Koš: kolik dní v něm nechat smazané a přepsané soubory', 'Trash: days to keep deleted and replaced files'), state.keep, { type: 'number', min: 1, max: 3650 }),
     el('small', {}, T('Platí pro všechny složky, které nemají vlastní dobu. Když ji zkrátíš, starší soubory v koši se smažou.', 'Used by every folder without its own value. If you shorten it, older files in the trash are deleted.')),
-    ...f('sLog', T('Složka pro logy (prázdné = neukládat)', 'Log folder (empty = do not save)'), state.logDir),
-    state.logErr ? el('div', { className: 'bad' }, state.logErr) : null,
     el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', on: act(async () => {
-      await api('prefs', { name: $('sName').value, received: $('sRecv').value.trim(), logDir: $('sLog').value.trim() }); await api('keep', { keep: +$('sKeep').value || 0 }); msg(T('Uloženo', 'Saved')); }) }, T('Uložit', 'Save')))),
-    limitCard(), btCard() || '', behCard(b), shizukuCard(b), updateCard(),
+      await api('prefs', { name: $('sName').value, received: $('sRecv').value.trim() }); await api('keep', { keep: +$('sKeep').value || 0 }); msg(T('Uloženo', 'Saved')); }) }, T('Uložit', 'Save')))),
+    limitCard(), btCard() || '', behCard(b), shizukuCard(b), updateCard(), logCard(),
     ...state.peers.map(p => {
       const a = el('input', { type: 'text', id: 'a' + p.id, placeholder: '100.x.y.z', autocomplete: 'off' });
       return el('div', { className: 'card' }, el('div', { className: 'name' }, p.name),
@@ -279,6 +277,24 @@ function drawSet() {
           el('button', { on: act(async () => { await api('addr', { peer: p.id, addr: a.value, preferred: true }); await refresh(); drawSet(); }) }, T('Přidat adresu', 'Add address')),
           el('button', { className: 'bad', on: act(async () => { if (!confirm(T('Zrušit spárování s ', 'Unpair ') + p.name + '?')) return; await api('forget', { peer: p.id }); await refresh(); drawSet(); }) }, T('Zrušit spárování', 'Unpair'))));
     }));
+}
+
+// Logy mají ve všech aplikacích stejná pravidla i nastavení.
+function logCard() {
+  const l = state.log, again = async () => { await refresh(); drawSet(); };
+  const save = on => act(async () => { try { await api('log/set', { log: { off: !(on ?? !l.off), dir: $('lDir').value.trim(), days: +$('lDays').value || 0 } }); msg(T('Uloženo', 'Saved')); } finally { await again(); } });
+  return el('div', { className: 'card' }, el('div', { className: 'name' }, T('Logy', 'Logs')),
+    el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'lOn', checked: !l.off, onchange: e => save(e.target.checked)() }), T('Ukládat logy', 'Save logs')),
+    el('label', { htmlFor: 'lDir' }, T('Kam', 'Where')), el('input', { type: 'text', id: 'lDir', value: l.dir, autocomplete: 'off' }),
+    el('small', {}, T('Podsložku Sync OtuTom si aplikace přidá sama.', 'The app adds its own Sync OtuTom subfolder.')),
+    el('label', { htmlFor: 'lDays' }, T('Kolik dnů provozu nechat', 'Days of use to keep')), el('input', { type: 'number', id: 'lDays', min: 1, max: 365, value: l.days }),
+    el('small', {}, T('Dny, kdy aplikace neběžela, se nepočítají.', 'Days when the app was not running do not count.')),
+    l.err ? el('div', { className: 'bad' }, l.err) : null,
+    el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', id: 'bLog', on: save() }, T('Uložit', 'Save')),
+      l.off ? null : el('button', { id: 'bLogNow', on: act(async () => { await api('log/save', {}); msg(T('Logy se odesílají', 'Sending logs')); await again(); }) }, T('Poslat logy hned', 'Send logs now'))),
+    el('div', { className: 'row', style: 'margin-top:8px' }, el('button', { className: 'bad', id: 'bLogDel', on: act(async () => {
+      if (!confirm(T('Smazat všechny logy, které vydalo tohle zařízení?', 'Delete all logs written by this device?'))) return;
+      const r = await api('log/clean', {}); msg(T('Smazáno: ', 'Deleted: ') + r.count); await again(); }) }, T('Smazat logy tohoto zařízení', 'Delete logs of this device'))));
 }
 
 // Verze začíná časem sestavení: „2026-12-25 13.30 a271411“.
@@ -337,6 +353,7 @@ function drawFolders(names) {
       el('div', { className: cls }, text),
       f.state === 'prenasim' && f.current.length ? el('small', { style: 'overflow-wrap:anywhere' }, f.current[0].path) : null,
       f.busy ? el('div', { className: 'dim' }, filesWord(f.busy) + T(' se pořád mění, pošle se najednou nejpozději za 10 minut', ' still changing, will be sent together within 10 minutes')) : null,
+      f.logs ? el('div', { className: 'dim' }, T('Logy se pošlou společně, nejpozději za půl hodiny', 'Logs will be sent together within half an hour')) : null,
       f.guard ? el('div', { style: 'margin-top:8px' }, T('Z téhle složky naráz zmizelo ', 'Suddenly missing from this folder: ') + filesWord(f.guard) + T('. Dokud nerozhodneš, nikde jinde se nic nesmaže.', '. Nothing is deleted elsewhere until you decide.'),
         el('div', { className: 'row', style: 'margin-top:10px' },
           el('button', { className: 'main', on: act(() => api('folder/decide', { id: f.id, remove: false })) }, T('Obnovit je sem', 'Restore them here')),

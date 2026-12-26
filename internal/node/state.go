@@ -69,8 +69,7 @@ type State struct {
 	Switches  netpath.Switches `json:"switches"`
 	Internet  InternetState    `json:"internet"`
 	Received  string           `json:"received"`
-	LogDir    string           `json:"logDir"`
-	LogErr    string           `json:"logErr,omitempty"`
+	Log       LogState         `json:"log"`
 	Peers     []PeerState      `json:"peers"`
 	Nearby    []NearbyState    `json:"nearby"`
 	Transfers []TransferState  `json:"transfers"`
@@ -87,7 +86,7 @@ type State struct {
 }
 
 func (n *Node) State() State {
-	s := State{ID: n.id.ID, Short: n.id.ID.Short(), Port: n.port, LogErr: n.log.status(),
+	s := State{ID: n.id.ID, Short: n.id.ID.Short(), Port: n.port, Log: n.log.state(),
 		Peers: []PeerState{}, Nearby: []NearbyState{}, Transfers: []TransferState{}}
 	s.Folders, s.Offers = n.folderStates()
 	s.Servers = n.serverStates()
@@ -100,7 +99,7 @@ func (n *Node) State() State {
 	if n.btRadio != nil {
 		s.Bluetooth = &BTState{n.btMax(), *n.btRadio}
 	}
-	s.Name, s.Switches, s.Received, s.LogDir = n.cfg.Name, n.cfg.Switches, n.cfg.Received, n.cfg.LogDir
+	s.Name, s.Switches, s.Received = n.cfg.Name, n.cfg.Switches, n.cfg.Received
 	for _, pc := range n.cfg.Peers {
 		p := n.peers[pc.ID]
 		ps := PeerState{ID: pc.ID, Short: pc.ID.Short(), Name: pc.Name, State: "čekám", Conns: []ConnState{}, Addrs: slices.Clone(pc.Addrs), Ver: pc.Ver, Upd: n.peerUpdate(&pc, s.Update.Newest)}
@@ -214,8 +213,9 @@ func (n *Node) Diag() Diag {
 	return d
 }
 
-// SendLog pošle dnešní log z paměti spárovanému zařízení.
+// SendLog pošle dnešní log z paměti spárovanému zařízení a zapíše ho i do složky.
 func (n *Node) SendLog(to identity.ID) error {
+	go n.log.publish()
 	f, err := n.OutboxFile()
 	if err != nil {
 		return err
@@ -228,5 +228,5 @@ func (n *Node) SendLog(to identity.ID) error {
 		os.Remove(f.Name())
 		return err
 	}
-	return n.SendTemp(to, f.Name(), n.Name()+" "+time.Now().Format("2006-01-02 15.04.05")+".log")
+	return n.SendTemp(to, f.Name(), n.Name()+" "+time.Now().Format("2006-01-02 15.04.05")+".log.txt")
 }

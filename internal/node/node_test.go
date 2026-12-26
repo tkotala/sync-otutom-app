@@ -133,8 +133,9 @@ func TestPairAndSendBothWays(t *testing.T) {
 	if len(left) != 0 {
 		t.Error("zůstaly dočasné soubory", left)
 	}
+	a.SaveLog()
 	until(t, "log na disku", 3*time.Second, func() bool {
-		m, _ := filepath.Glob(filepath.Join(d1, "log", "A *.log"))
+		m, _ := filepath.Glob(filepath.Join(d1, "log", appName, "A *"+logExt))
 		return len(m) == 1
 	})
 }
@@ -315,20 +316,6 @@ func TestInternetOffNeedsProof(t *testing.T) {
 	if n.allowed(netpath.Tailscale, ts) == "" || n.forbidden(netpath.Tailscale, ts) != "" {
 		t.Error("během zjišťování se nic nového nenavazuje, ale nic se neruší")
 	}
-}
-
-func TestLogFolderChangeKeepsOldLogs(t *testing.T) {
-	d := t.TempDir()
-	n := start(t, d, "A")
-	nova := filepath.Join(d, "nova")
-	if err := n.SetPrefs("Telefon", filepath.Join(d, "in"), nova); err != nil {
-		t.Fatal(err)
-	}
-	until(t, "staré i nové logy v nové složce", 3*time.Second, func() bool {
-		a, _ := filepath.Glob(filepath.Join(nova, "A *.log"))
-		b, _ := filepath.Glob(filepath.Join(nova, "Telefon *.log"))
-		return len(a) == 1 && len(b) == 1
-	})
 }
 
 func TestSafeName(t *testing.T) {

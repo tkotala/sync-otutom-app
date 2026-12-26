@@ -80,7 +80,7 @@ func TestHotspotDecidesInternet(t *testing.T) {
 	// Zákaz přežije ukončení aplikace.
 	var c Config
 	until(t, "uložení zákazu", 5*time.Second, func() bool { c, _ = loadConfig(n.dir, Config{}); return len(c.Bans) == 1 })
-	c.Port, c.Name, c.LogDir = 0, "B", ""
+	c.Port, c.Name, c.Log.Off = 0, "B", true
 	os.MkdirAll(d+"/kopie/cfg", 0o700)
 	if err := saveConfig(d+"/kopie/cfg", c); err != nil {
 		t.Fatal(err)

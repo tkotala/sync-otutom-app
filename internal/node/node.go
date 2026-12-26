@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/netip"
 	"os"
@@ -29,7 +30,7 @@ type Options struct {
 	Dir      string // klíč a nastavení
 	Name     string // výchozí název
 	Received string // výchozí složka přijatých souborů
-	LogDir   string // výchozí složka logů
+	LogDir   string // výchozí hlavní složka logů, podsložku si aplikace přidá
 	Port     int
 	Switches *netpath.Switches // výchozí přepínače
 	Platform netpath.Platform
@@ -140,7 +141,7 @@ func Start(o Options) (*Node, error) {
 	} else if port < 0 { // zkoušky: libovolný volný
 		port = 0
 	}
-	cfg, err := loadConfig(o.Dir, Config{Name: o.Name, Port: port, Switches: sw, Received: o.Received, LogDir: o.LogDir, Keep: folder.DefaultKeep})
+	cfg, err := loadConfig(o.Dir, Config{Name: o.Name, Port: port, Switches: sw, Received: o.Received, Log: LogConfig{Dir: o.LogDir, Days: logDays}, Keep: folder.DefaultKeep})
 	if err != nil {
 		return nil, fmt.Errorf("nastavení nejde přečíst: %w", err)
 	}
@@ -150,7 +151,7 @@ func Start(o Options) (*Node, error) {
 			return err == nil && ip.IsLoopback() && !a.Manual && a.Source != "párování"
 		})
 	}
-	n := &Node{id: id, version: o.Version, dir: o.Dir, plat: o.Platform, cfg: cfg, log: newLogger(cfg.Name, cfg.LogDir),
+	n := &Node{id: id, version: o.Version, dir: o.Dir, plat: o.Platform, cfg: cfg, log: newLogger(cfg.Name, o.Version, filepath.Join(o.Dir, "logy"), cfg.Log, logEvery),
 		wake: make(chan bool, 1), peers: map[identity.ID]*peer{}, near: map[identity.ID]nearby{},
 		servers: map[string]*server{}, vault: o.Vault, folders: map[string]*folder.Folder{}, big: make(chan struct{}, 1), folderErr: map[string]string{}, offers: map[identity.ID][]offered{}, gets: map[string]*fget{},
 		attempts: map[string]Attempt{}, out: map[string]*outgoing{}, in: map[string]*incoming{}}
@@ -200,7 +201,7 @@ func Start(o Options) (*Node, error) {
 }
 
 func (n *Node) Close() {
-	n.log.Log("konec")
+	n.log.Log("aplikace končí")
 	n.cancel()
 	n.ln.Close()
 	for _, c := range n.allConns() {
@@ -1021,26 +1022,25 @@ func splitAddr(s string) (string, int, error) {
 	return host, port, nil
 }
 
-func (n *Node) SetPrefs(name, received, logDir string) error {
+func (n *Node) SetPrefs(name, received string) error {
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 100 {
 		return errors.New("název zařízení musí mít 1–100 znaků")
 	}
-	for _, d := range []string{received, logDir} {
-		if d != "" && !filepath.IsAbs(d) {
-			return errors.New("složku zadej celou cestou: " + d)
-		}
-	}
 	if received == "" {
 		return errors.New("chybí složka pro přijaté soubory")
+	}
+	if !filepath.IsAbs(received) {
+		return errors.New("složku zadej celou cestou: " + received)
 	}
 	if err := os.MkdirAll(received, 0o755); err != nil {
 		return err
 	}
 	n.mu.Lock()
-	n.cfg.Name, n.cfg.Received, n.cfg.LogDir = name, received, logDir
+	n.cfg.Name, n.cfg.Received = name, received
+	c := n.cfg.Log
 	n.mu.Unlock()
-	n.log.set(name, logDir)
+	n.log.set(name, c)
 	n.log.Log("nastavení změněno")
 	n.save()
 	for _, c := range n.allConns() {
@@ -1073,3 +1073,48 @@ func resolve(ctx context.Context, host string) ([]netip.Addr, error) {
 	}
 	return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
 }
+
+// SetLog změní ukládání logů. Vypnutí ani jiná složka nic nemažou.
+func (n *Node) SetLog(c LogConfig) error {
+	if c.Dir = strings.TrimSpace(c.Dir); !filepath.IsAbs(c.Dir) {
+		return errors.New("složku zadej celou cestou: " + c.Dir)
+	}
+	if c.Days < 1 || c.Days > 365 {
+		return errors.New("dnů může být 1 až 365")
+	}
+	if !c.Off {
+		if err := os.MkdirAll(filepath.Join(c.Dir, appName), 0o755); err != nil {
+			return err
+		}
+	}
+	n.mu.Lock()
+	n.cfg.Log = c
+	name := n.cfg.Name
+	n.mu.Unlock()
+	n.log.set(name, c)
+	n.log.Log("nastavení logů změněno")
+	n.save()
+	return nil
+}
+
+// SaveLog zapíše log do zvolené složky hned a pošle logy ve všech synchronizovaných složkách.
+func (n *Node) SaveLog() error {
+	if _, c := n.log.config(); c.Off {
+		return errors.New("ukládání logů je vypnuté")
+	}
+	err := n.log.publish()
+	n.sendLogs()
+	return err
+}
+
+func (n *Node) sendLogs() {
+	n.mu.Lock()
+	list := slices.Collect(maps.Values(n.folders))
+	n.mu.Unlock()
+	for _, f := range list {
+		f.SendLogs()
+	}
+}
+
+// CleanLogs smaže logy, které vydalo tohle zařízení.
+func (n *Node) CleanLogs() (int, error) { return n.log.clean() }

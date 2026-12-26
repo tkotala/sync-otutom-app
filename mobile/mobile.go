@@ -62,13 +62,13 @@ type App struct {
 	s *api.Server
 }
 
-// Start spustí jádro. dir je soukromá složka aplikace, base složka pro Přijaté a Logy.
+// Start spustí jádro. dir je soukromá složka aplikace, base složka pro Přijaté; logy jsou vedle ní v Download/Quick Share/Logy.
 func Start(dir, base, name, version, zone string, p Platform) (*App, error) {
 	if l, err := time.LoadLocation(zone); err == nil {
 		time.Local = l
 	}
 	n, err := node.Start(node.Options{Dir: dir, Name: name, Version: version, Platform: bridge{p}, Vault: vault{p},
-		Received: filepath.Join(base, "Přijaté"), LogDir: filepath.Join(base, "Logy")})
+		Received: filepath.Join(base, "Přijaté"), LogDir: filepath.Join(filepath.Dir(base), "Download", "Quick Share", "Logy")})
 	if err != nil {
 		return nil, err
 	}

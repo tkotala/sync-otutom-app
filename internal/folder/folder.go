@@ -84,6 +84,8 @@ type Options struct {
 	Name func() string
 	Net  Net
 	Log  func(format string, a ...any)
+	// Fail zapíše chybu, kvůli které složka stojí; bez něj jde do Log.
+	Fail func(format string, a ...any)
 	// Reset dovolí založit nový index, i když složka patřila k jinému. Jen první přidání nebo výslovné připojení.
 	Reset bool
 	// Hold vrátí, proč se teď nemá nic přenášet (pauza, baterie, jiná síť); prázdné = smí se.
@@ -96,16 +98,17 @@ type Options struct {
 	// Big pustí v celém zařízení jen jeden velký soubor naráz; bez něj platí v rámci složky.
 	Big chan struct{}
 
-	workers int
-	big     int64         // od téhle velikosti je soubor velký
-	partAge time.Duration // jak staré nepotřebné stahování se smí smazat
-	space   func(dir string) (avail, total int64, err error)
-	racy    time.Duration
-	hotWait []time.Duration // odstupy mezi verzemi souboru, do kterého se pořád píše
-	hotCalm time.Duration
-	eager   bool // zkoušky: každou změnu hned
-	manual  bool // zkoušky: žádná vlastní vlákna
-	fail    func(step string) bool
+	workers  int
+	big      int64         // od téhle velikosti je soubor velký
+	partAge  time.Duration // jak staré nepotřebné stahování se smí smazat
+	space    func(dir string) (avail, total int64, err error)
+	racy     time.Duration
+	hotWait  []time.Duration // odstupy mezi verzemi souboru, do kterého se pořád píše
+	hotCalm  time.Duration
+	logEvery time.Duration // jak často smějí odejít logy
+	eager    bool          // zkoušky: každou změnu hned
+	manual   bool          // zkoušky: žádná vlastní vlákna
+	fail     func(step string) bool
 }
 
 type Folder struct {
@@ -141,6 +144,9 @@ type Folder struct {
 	toScan   map[string]bool
 	must     map[string]bool // porovnat bez odkladu, čeká na to stahování nebo druhé zařízení
 	hot      map[string]*hot
+	lateLogs map[string]bool // logy, které čekají na společné odeslání
+	logOpen  time.Time       // kdy naposledy směly odejít
+	logTimer *time.Timer
 	scanning bool
 	hashed   int64  // kolik souborů už tohle porovnání přečetlo
 	err      string // proč složka stojí
@@ -164,6 +170,7 @@ type Folder struct {
 type need struct {
 	files, bytes         int64 // co ještě zbývá
 	doneFiles, doneBytes int64 // hotovo v této dávce
+	doneLogs             int64 // z toho logy
 	waiting              int   // čeká, až bude zařízení po ruce
 }
 
@@ -205,7 +212,13 @@ func Open(c Config, o Options) (*Folder, error) {
 	if o.hotWait == nil {
 		o.hotWait, o.hotCalm = hotWait, hotCalm
 	}
+	if o.logEvery == 0 {
+		o.logEvery = logEvery
+	}
 	o.eager = o.eager || o.manual
+	if o.Fail == nil {
+		o.Fail = o.Log
+	}
 	if o.space == nil {
 		o.space = diskSpace
 	}
@@ -213,7 +226,7 @@ func Open(c Config, o Options) (*Folder, error) {
 		o.Big = make(chan struct{}, 1)
 	}
 	f := &Folder{o: o, win: newWindow(12 << 20), in: make(chan inMsg, 64), wakeScan: make(chan struct{}, 1), wakePull: make(chan struct{}, 1), idle: make(chan struct{}, 1),
-		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
+		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, lateLogs: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
 	f.c.Store(&c)
 	f.ctx, f.stop = context.WithCancel(context.Background())
 	if err := f.load(o.Reset); err != nil && !errors.Is(err, errGone) {
@@ -435,7 +448,7 @@ func (f *Folder) setErr(err error) {
 	f.err = s
 	f.mu.Unlock()
 	if change && s != "" {
-		f.o.Log("složka %s: %s", f.cfg().Name, s)
+		f.o.Fail("složka %s: %s", f.cfg().Name, s)
 	} else if change {
 		f.o.Log("složka %s: zase v pořádku", f.cfg().Name)
 		poke(f.wakePull)
