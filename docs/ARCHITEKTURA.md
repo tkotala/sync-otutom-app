@@ -238,6 +238,9 @@ Nová verze souboru se skládá z bloků té předchozí, ze sítě jde jen to, 
   pro Tailscale a na přání i pro místní síť; ostatní adresy dostanou 403. Heslo je na disku jen jako otisk Argon2id. Prohlížeč po přihlášení drží vlastní náhodný klíč v cookie
   (HttpOnly, SameSite=Strict, 400 dní, používáním se prodlužuje), na disku je jen jeho otisk. Od pátého špatného pokusu z jedné adresy se čeká 30 s až hodinu. Nové heslo odhlásí všechny.
   Ukončit aplikaci nebo vypnout přístup zvenčí nejde. Spojení je HTTP: přes Tailscale ho šifruje Tailscale, v místní síti šifrované není.
+- **Ovládání jiného zařízení z aplikace** (`internal/node/far.go`, `internal/api/far.go`): aplikace si uloží adresu a heslo, přihlásí se na port 28482 jako prohlížeč a příkazy stránky předává přes
+  `/api/far/<id>/…`. Heslo i přihlašovací klíč jsou na disku zašifrované a svázané s adresou. Jen místní síť a Tailscale, bez přesměrování. Odmítnuté heslo se 15 minut znovu nezkouší, stránka se totiž ptá každou vteřinu.
+  Kdo je sám přihlášený zvenčí, uložená zařízení nevidí a použít je nemůže.
 - **Windows bez přihlášení** (`boot_windows.go`): úloha Plánovače se spouští se systémem pod účtem uživatele (S4U, bez uloženého hesla) a běží dál i po odhlášení. V ní je hlídač
   (`-sluzba hlidat`), který drží jádro (`-jadro`), po pádu ho pustí znovu a po výměně programu hned. Ikona u hodin (`-ikona`) je samostatný proces po přihlášení, s jádrem mluví přes místní rozhraní.
   Správce je potřeba jednou, k zápisu úlohy a pravidla brány firewall (jen soukromé rozsahy a Tailscale). Když se jádro v úloze nespustí, úloha se zase smaže a vše zůstane po staru.
@@ -326,7 +329,9 @@ na vytíženém stroji, časy mezi běhy kolísají o desítky procent (5 000 so
   Druhému zařízení se nevěří nic: seznam platí jen s podpisem, soubor jen s otiskem. Starší verze než běžící se nepřijme.
 - **Předání.** Zařízení s internetem stáhne instalačku pro sebe a po 10 minutách i pro připojená zařízení se starší verzí jiného systému. Zprávy `rel` (seznam a co mám), `relget` a `reldat`
   (kusy po 512 kB, naváže se). Bluetooth se nepoužívá. Soubory leží v `instalacky/` v nastavení aplikace, jiné verze se odtud mažou. Zprávu `rel` dostane jen ten, kdo v pozdravu poslal `plat`.
-- **Instalace** jen po klepnutí: Windows spustí stažené exe, Android okno systému (`Instalace.kt`), Linux vymění program a restartuje službu. Přehled u každého zařízení ukazuje verzi a zda je nová připravená.
+- **Linux se aktualizuje sám** (`internal/api/self.go`, `system_other.go`), pokud to uživatel v Nastavení nevypne: až se nic nepřenáší, nejpozději po 6 hodinách. Stažený program se napřed zkusí spustit
+  s `-verze`, dosavadní zůstane jako `sync-otutom.predchozi`. Dokud nová verze nevydrží 2 minuty, počítají se starty v `zkouska-verze.json`; po pěti neúspěšných se vrátí předchozí a tahle verze se už nezkouší.
+- **Instalace jinde** jen po klepnutí: Windows spustí stažené exe, Android okno systému (`Instalace.kt`), Linux vymění program a restartuje službu. Přehled u každého zařízení ukazuje verzi a zda je nová připravená.
 
 ## 17. Bluetooth
 Nouzová cesta pro malé soubory mezi telefony a tablety (Android 12 a novější). Zapíná se u složky na obou stranách, strop velikosti souboru je v Nastavení (výchozí 20 MB).

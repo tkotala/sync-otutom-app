@@ -1,26 +1,33 @@
 # Sync OtuTom
 
-Synchronizace složek mezi vlastními zařízeními (Windows, Linux, Android) po místní síti, hotspotu a Tailscale,
-mezi telefony volitelně i přes Bluetooth.
-Bez cloudu, bez torrentů, bez vlastních serverů a bez licencí.
+**The same folders on your phone, tablet, computer and server. Straight between them, without a cloud.**
 
-- Architektura: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md)
-- Stav: síť, synchronizace složek, omezení, běh na pozadí a servery bez aplikace (SFTP, WebDAV, SMB, FTPS, FTP).
+Website and downloads: **https://sync.otutom.com** · Author: [OtuTom](https://otutom.com) · [Česky](README.cs.md)
 
-## Instalace
-- **Windows:** spustit stažený `.exe`. Sám se uloží do `%LOCALAPPDATA%\Programs\Sync OtuTom`, přidá se do nabídky Start a spouští se po přihlášení,
-  po jednom povolení správce i bez něj, hned po zapnutí počítače (jde vypnout v Nastavení i u ikony u hodin). Novější `.exe` běžící verzi vymění. `-zde` spustí program bez instalace.
-  Odebrat jde v Nastavení Windows → Aplikace; nastavení a soubory zůstanou.
-- **Linux:** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`, nebo stažený program s `-instalovat` (služba uživatele, běží od zapnutí počítače i bez přihlášení, bez správce; ovládá se v prohlížeči,
-  z jiných zařízení po zadání hesla: `sync-otutom -pristup`), `-rozhrani` vypíše adresu, `-kod` párovací kód, `-odinstalovat`.
-- **Android:** `.apk`, povolit přístup ke všem souborům.
-- **Nová verze:** aplikace ji stáhne předem, ověří podpis a předá i spárovaným zařízením. Nainstaluje se až po klepnutí na Nainstalovat. Vypíná se v Nastavení.
+The app is new and still being tested. Start with a test folder and keep important files backed up elsewhere.
 
-Instalačky a jejich kontrolní součty: https://sync.otutom.com
+## Why
+- **No cloud, no account, no ads.** Files travel encrypted (TLS 1.3) only between devices you have paired.
+- **Works without the internet.** Shared Wi‑Fi, a cable or a phone hotspot is enough. Away from home it can use Tailscale, and between two Android devices Bluetooth.
+- **Nothing is silently overwritten.** When a file changes in two places, both versions stay. Deleted and replaced files wait in the trash.
+- **Folders may overlap.** You can sync a whole folder with one device and only its subfolder with another.
+- **Runs on a server.** On Linux it is a user service, on Windows it can run before anyone signs in. You control it in a browser.
+- **Control one device from another.** Save the address and password of a server in the app on your phone or computer and set up its folders from there.
+- **Also with storage that cannot run the app:** SFTP, SMB, WebDAV, FTPS and FTP.
+- **Updates.** New versions are signed, downloaded in advance and passed on to paired devices. On Linux they can install themselves and go back if the new version does not start.
 
-## Vývoj
-- `internal/` jádro v Go, `cmd/sync-otutom` program pro Windows a Linux, `mobile` + `android/` aplikace pro Android.
-- `web/` stránky sync.otutom.com: `stavba.py <složka s instalačkami> <kam>`, překlady `preloz.py`.
+## Install
+- **Android 11+:** download the `.apk` and allow access to files.
+- **Windows 10 and 11:** run the downloaded `.exe`.
+- **Linux (x86-64, ARM64):** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`. No administrator rights needed. To control it from other devices, set a password with `sync-otutom -pristup`.
+
+Checksums and signatures are on the [website](https://sync.otutom.com/#stahnout).
+
+## Code
+- `internal/` core in Go, `cmd/sync-otutom` the program for Windows and Linux, `mobile` + `android/` the Android app, `web/` the website.
+- Tests: `go test ./...`
+- [Architecture](docs/ARCHITEKTURA.md) (in Czech). Comments in the code are in Czech too.
 
 ## Licence
-MIT, viz [LICENSE](LICENSE). Části třetích stran v `third_party/` mají vlastní licence.
+Open source under the [Apache License 2.0](LICENSE). You may use, change and share it, also commercially. If you distribute it or something based on it,
+keep the [NOTICE](NOTICE) file, which names the author and the website https://sync.otutom.com. Parts in `third_party/` have their own licences.

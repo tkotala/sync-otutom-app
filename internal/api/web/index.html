@@ -47,6 +47,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 <body>
 <main>
 <header><h1 id="title">Sync OtuTom</h1><button id="back" hidden></button><button id="bDiag"></button><button id="bSet"></button></header>
+<div id="farBar" class="pickfor"></div>
 <section id="home">
   <div class="row" id="sw"></div>
   <div class="row" id="pre" style="margin-top:8px"></div>
@@ -57,6 +58,8 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
   <div id="folders"></div>
   <div class="head"><h2 id="hServers"></h2><button class="main" id="bServer"></button></div>
   <div id="servers"></div>
+  <div class="head" id="cHead" hidden><h2 id="hFar"></h2><button class="main" id="bFar"></button></div>
+  <div id="fars"></div>
   <div id="xfer"></div>
 </section>
 <section id="add" hidden></section>
@@ -65,6 +68,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 <section id="fol" hidden></section>
 <section id="pick" hidden></section>
 <section id="srv" hidden></section>
+<section id="ctl" hidden></section>
 <section id="login" hidden></section>
 </main>
 <div id="msg" role="status" hidden></div>
@@ -78,6 +82,7 @@ let token = location.hash.slice(1);
 try { if (token) sessionStorage.setItem('t', token); else token = sessionStorage.getItem('t') || ''; } catch (e) {}
 history.replaceState(null, '', '/');
 let state = null, view = 'home', fileFor = '';
+let far = '', farErr = '', fars = []; // far = id zařízení, které se odsud právě ovládá; prázdné = tohle
 
 // Veškerý text jde přes textContent; názvy zařízení a souborů jsou cizí data.
 function el(tag, props, ...kids) {
@@ -88,7 +93,9 @@ function el(tag, props, ...kids) {
   for (const k of kids.flat()) if (k !== null && k !== undefined && k !== '') e.append(k);
   return e;
 }
+const nat = () => far ? undefined : window.SyncNative; // co umí telefon, platí jen pro něj
 async function api(path, data, raw) {
+  if (far && !path.startsWith('far/')) path = 'far/' + far + '/' + path;
   const o = { headers: { 'X-Token': token } };
   if (raw || data !== undefined) { o.method = 'POST'; o.body = raw || JSON.stringify(data); }
   const r = await fetch('/api/' + path, o);
@@ -139,9 +146,9 @@ function time(s) { return s < 60 ? T('asi ', 'about ') + Math.max(1, Math.round(
 function go(v) {
   if (view === 'add' && v !== 'add') api('code/hide', {}).catch(() => {});
   view = v;
-  for (const s of ['home', 'add', 'diag', 'set', 'fol', 'pick', 'srv']) $(s).hidden = s !== v;
+  for (const s of ['home', 'add', 'diag', 'set', 'fol', 'pick', 'srv', 'ctl']) $(s).hidden = s !== v;
   $('back').hidden = v === 'home'; $('bDiag').hidden = $('bSet').hidden = v !== 'home';
-  $('title').textContent = { home: 'Sync OtuTom', add: T('Přidat zařízení', 'Add device'), diag: T('Diagnostika', 'Diagnostics'), set: T('Nastavení', 'Settings'), fol: T('Složka', 'Folder'), pick: T('Vybrat složku', 'Choose folder'), srv: 'Server' }[v];
+  $('title').textContent = { home: 'Sync OtuTom', add: T('Přidat zařízení', 'Add device'), diag: T('Diagnostika', 'Diagnostics'), set: T('Nastavení', 'Settings'), fol: T('Složka', 'Folder'), pick: T('Vybrat složku', 'Choose folder'), srv: 'Server', ctl: T('Ovládané zařízení', 'Controlled device') }[v];
   if (v === 'add') drawAdd(); if (v === 'diag') drawDiag(); if (v === 'set') drawSet();
 }
 
@@ -155,8 +162,8 @@ function put(node, kids) { // nepřekreslovat beze změny, ať neskáče výběr
 const UPD = { nejnovejsi: T(' · nejnovější', ' · latest'), pripravena: T(' · nová je v něm připravená, stačí ji tam nainstalovat', ' · a new one is ready there, just install it'),
   predava: T(' · nová se mu předává', ' · a new one is being handed over'), stara: T(' · existuje novější', ' · a newer one exists') };
 async function install() {
-  if (window.SyncNative) {
-    if (window.SyncNative.instaluj()) msg(T('Připravuji instalaci', 'Preparing the installation'));
+  if (nat()) {
+    if (nat().instaluj()) msg(T('Připravuji instalaci', 'Preparing the installation'));
     else msg(T('Povol instalaci z téhle aplikace a klepni na Nainstalovat znovu', 'Allow installs from this app, then tap Install again'));
     return;
   }
@@ -172,6 +179,7 @@ function drawHome() {
     b('tailscale', 'Tailscale', T('zapnuto', 'on'), T('vypnuto', 'off')),
     b('internet', 'Internet', net.by ? T('zakázal hotspot ', 'blocked by hotspot ') + net.by : T('smí ven', 'allowed') + behind, T('jen místně', 'local only') + behind, net.allowed)]);
   const pre = (name, note, x) => el('button', { className: 'pre', 'aria-pressed': String(['lan', 'tailscale', 'internet'].every(k => s[k] === x[k])), on: set(x) }, name, el('small', {}, note));
+  drawFar();
   put($('pre'), [
     pre(T('Doma', 'Home'), T('vše zapnuto', 'everything on'), { lan: true, tailscale: true, internet: true }),
     pre(T('Cesty', 'Travel'), T('jen místní síť a hotspot', 'local network and hotspot only'), { lan: true, tailscale: false, internet: false })]);
@@ -226,7 +234,7 @@ function drawAdd() {
       el('div', { className: 'code' }, c.code.slice(0, 3) + '-' + c.code.slice(3)), el('img', { className: 'qr', alt: 'QR', src: 'data:image/png;base64,' + c.qr }));
   }) }, T('Zobrazit kód na tomto zařízení', 'Show code on this device')));
   $('add').replaceChildren(show, el('div', { className: 'card' },
-    window.SyncNative ? el('button', { className: 'main', on: () => window.SyncNative.scan() }, T('Naskenovat QR', 'Scan QR')) : null,
+    nat() ? el('button', { className: 'main', on: () => nat().scan() }, T('Naskenovat QR', 'Scan QR')) : null,
     el('label', { htmlFor: 'code' }, T('Kód z druhého zařízení', 'Code from the other device')), code, near,
     el('label', { htmlFor: 'addr' }, T('Není v seznamu? Zadej adresu', 'Not listed? Enter its address')), addr,
     el('div', { className: 'row', style: 'margin-top:10px' }, el('button', { on: pair(() => ({ addr: addr.value })) }, T('Spárovat podle adresy', 'Pair by address')))));
@@ -256,14 +264,14 @@ async function drawDiag() {
 }
 
 // Závady hlásí telefon sám; upozornění až když se opakují, ne preventivně.
-const beh = () => { try { return JSON.parse(window.SyncNative.beh()); } catch (e) { return null; } };
+const beh = () => { try { return JSON.parse(nat().beh()); } catch (e) { return null; } };
 window.onBack = () => { if (view === 'set' && !$('set').contains(document.activeElement)) drawSet(); };
 function behWarn(b) {
   if (!b) return '';
   const z = b.zavady, n = Object.values(z).reduce((a, x) => a + x, 0); if (n < 3) return '';
   const top = Object.entries(z).sort((a, b) => b[1] - a[1])[0][0], own = top === 'pad' || top === 'nereaguje';
   const why = { pad: T('Příčina je chyba v aplikaci.', 'The cause is a bug in the app.'), nereaguje: T('Aplikace přestala odpovídat.', 'The app stopped responding.'), pamet: T('Telefonu docházela paměť.', 'The phone was running out of memory.'), spotreba: T('Systém ji ukončil kvůli velké spotřebě.', 'The system stopped it for using too much power.'), system: T('Ukončil ji systém telefonu.', 'The phone system stopped it.') }[top];
-  const N = window.SyncNative;
+  const N = nat();
   return el('div', { className: 'card' }, el('div', { className: 'name warn' }, T('Aplikace se tu opakovaně ukončuje', 'The app keeps being stopped here')),
     el('div', {}, T('Za posledních 7 dní ', 'In the last 7 days: ') + n + '×. ' + why),
     el('div', { style: 'margin-top:8px' }, own ? T('Pošli log na počítač, je v něm, co se stalo.', 'Send the log to a computer; it shows what happened.') : !b.baterie ? T('Pomůže povolit jí běh se zhasnutým displejem.', 'Allowing it to run with the screen off helps.') : b.skryte ? T('Zkus zase zapnout stálé oznámení, telefon ji pak ukončuje méně.', 'Try showing the permanent notification again; the phone then stops the app less often.') : top === 'pamet' ? T('Pomůže zavřít náročné aplikace nebo hry.', 'Closing demanding apps or games helps.') : T('Podívej se v nastavení telefonu, jestli aplikaci neuspává.', 'Check the phone settings to see whether they put the app to sleep.')),
@@ -272,13 +280,13 @@ function behWarn(b) {
 function behCard(b) {
   return b ? el('div', { className: 'card' }, el('div', { className: 'name' }, T('Oznámení o běhu', 'Running notification')),
     el('div', {}, b.skryte ? T('Skryté. Synchronizace běží dál.', 'Hidden. Syncing keeps running.') : T('Telefon ho ukazuje, dokud aplikace běží. Když ho skryješ, synchronizace běží dál.', 'The phone shows it while the app runs. If you hide it, syncing keeps running.')),
-    el('button', { id: 'bBeh', style: 'margin-top:10px', on: () => window.SyncNative.oznameni() }, b.skryte ? T('Zase ho ukazovat', 'Show it again') : T('Skrýt oznámení', 'Hide notification')),
+    el('button', { id: 'bBeh', style: 'margin-top:10px', on: () => nat().oznameni() }, b.skryte ? T('Zase ho ukazovat', 'Show it again') : T('Skrýt oznámení', 'Hide notification')),
     b.skryte ? null : el('small', { style: 'display:block;margin-top:6px' }, T('Otevře se nastavení telefonu, tam ho vypni.', 'The phone settings open; turn it off there.'))) : '';
 }
 // Jen když je Shizuku v telefonu. Mění nastavení telefonu, proto se zapíná výslovně a říká, co drží.
 function shizukuCard(b) {
   const s = b?.shizuku; if (!s || s.stav === 'chybi') return '';
-  const N = window.SyncNative, name = { baterie: T('výjimka z úspory baterie', 'battery saving exemption'), pozadi: T('neomezený běh na pozadí', 'unrestricted background use'), opravneni: T('oprávnění zůstanou i při nepoužívání', 'permissions are kept when unused'), start: T('automatické spouštění', 'autostart') };
+  const N = nat(), name = { baterie: T('výjimka z úspory baterie', 'battery saving exemption'), pozadi: T('neomezený běh na pozadí', 'unrestricted background use'), opravneni: T('oprávnění zůstanou i při nepoužívání', 'permissions are kept when unused'), start: T('automatické spouštění', 'autostart') };
   const list = Object.entries(s.polozky);
   return el('div', { className: 'card' }, el('div', { className: 'name' }, T('Hlídat běh přes Shizuku', 'Guard running with Shizuku')),
     el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'cShizuku', checked: s.zapnuto, disabled: !s.zapnuto && s.stav === 'stoji', onchange: e => N.shizuku(e.target.checked) }), T('Aplikace si v telefonu sama udrží povolený běh a po ukončení systémem se znovu spustí', 'The app keeps itself allowed to run and restarts after the system stops it')),
@@ -298,7 +306,7 @@ function drawSet() {
     el('small', {}, T('Platí pro všechny složky, které nemají vlastní dobu. Když ji zkrátíš, starší soubory v koši se smažou.', 'Used by every folder without its own value. If you shorten it, older files in the trash are deleted.')),
     el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', on: act(async () => {
       await api('prefs', { name: $('sName').value, received: $('sRecv').value.trim() }); await api('keep', { keep: +$('sKeep').value || 0 }); msg(T('Uloženo', 'Saved')); }) }, T('Uložit', 'Save')))),
-    limitCard(), accessCard() || '', btCard() || '', behCard(b), shizukuCard(b), updateCard(), logCard(),
+    limitCard(), accessCard() || '', btCard() || '', behCard(b), shizukuCard(b), updateCard(), logCard(), aboutCard(),
     ...state.peers.map(p => {
       const a = el('input', { type: 'text', id: 'a' + p.id, placeholder: '100.x.y.z', autocomplete: 'off' });
       return el('div', { className: 'card' }, el('div', { className: 'name' }, p.name),
@@ -331,6 +339,12 @@ function logCard() {
 
 // Verze začíná časem sestavení: „2026-12-25 13.30 a271411“.
 const verWord = v => { const m = /^(\d+)-(\d+)-(\d+) (\d+)\.(\d+)/.exec(v); return m ? new Date(m[1], m[2] - 1, m[3], m[4], m[5]).toLocaleString(CS ? 'cs' : 'en', { dateStyle: 'medium', timeStyle: 'short' }) : v; };
+function aboutCard() {
+  const a = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+  return el('div', { className: 'card' }, el('div', { className: 'name' }, T('O aplikaci', 'About')),
+    el('div', {}, T('Autor: ', 'Author: '), a('https://otutom.com/', 'OtuTom'), ' · Web: ', a('https://sync.otutom.com/', 'sync.otutom.com')),
+    el('div', { className: 'dim' }, T('Otevřený kód pod licencí Apache 2.0: ', 'Open source, Apache 2.0 licence: '), a('https://github.com/tkotala/sync-otutom-app', 'GitHub')));
+}
 function updateCard() {
   const u = state.update, ok = u.checked && !u.err;
   return el('div', { className: 'card' }, el('div', { className: 'name' }, T('Nová verze', 'Updates')),
@@ -338,7 +352,8 @@ function updateCard() {
     u.new ? el('div', { className: 'ok' }, T('K dispozici je ', 'Available: ') + verWord(u.new)) : ok ? el('div', { className: 'ok' }, T('Novější verze není', 'No newer version')) : null,
     u.err ? el('div', { className: 'bad' }, u.err) : null,
     el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'sUpd', checked: u.auto, onchange: act(async () => { await api('update/auto', { on: !u.auto }); await refresh(); drawSet(); }) }), T('Novou verzi zjistit a stáhnout z internetu předem', 'Find and download new versions from the internet in advance')),
-    el('small', {}, T('Stáhne i instalačku pro spárovaná zařízení a předá jim ji. Nainstaluje se, až klepneš na Nainstalovat.', 'Also downloads the installer for paired devices and hands it over. Nothing is installed until you tap Install.')),
+    el('small', {}, T('Stáhne i instalačku pro spárovaná zařízení a předá jim ji.' + (state.self ? '' : ' Nainstaluje se, až klepneš na Nainstalovat.'), 'Also downloads the installer for paired devices and hands it over.' + (state.self ? '' : ' Nothing is installed until you tap Install.'))),
+    state.self === undefined ? null : el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'sSelf', checked: state.self, onchange: act(async () => { await api('update/self', { on: !state.self }); await refresh(); drawSet(); }) }), T('Tady ji nainstalovat samo, až bude klid', 'Install it here automatically when idle')),
     el('div', { className: 'row', style: 'margin-top:10px' }, el('button', { id: 'bUpd', on: act(async () => { msg(T('Zjišťuji', 'Checking')); try { await api('update/check', {}); $('msg').hidden = true; } finally { await refresh(); if (view === 'set') drawSet(); } }) }, T('Zjistit teď', 'Check now'))));
 }
 
@@ -401,6 +416,36 @@ function drawFolders(names) {
 function drawServers() {
   const h = $('servers').querySelector('details[open]'); if (h && document.activeElement && h.contains(document.activeElement)) return;
   put($('servers'), state.servers.length ? state.servers.map(serverBox) : [el('div', { className: 'card dim' }, T('Složku jde synchronizovat i s NASem, síťovým diskem nebo serverem, kde Sync OtuTom neběží.', 'A folder can also sync with a NAS, network drive or server that does not run Sync OtuTom.'))]);
+}
+// ---- ovládání jiného zařízení ----
+// Stejná stránka, jen příkazy jdou přes tuhle aplikaci na jiné zařízení. Heslo si drží aplikace, stránka ho nikdy nečte.
+function drawFar() {
+  const f = fars.find(f => f.id === far);
+  put($('farBar'), f ? [el('div', { className: 'card' }, el('div', { className: 'row' }, el('div', { style: 'flex:1;min-width:0' }, el('small', {}, T('Teď ovládáš', 'You are controlling')), el('div', { className: 'name' }, f.name)),
+    el('button', { id: 'bFarOut', on: () => control('') }, T('Zpět na tohle zařízení', 'Back to this device'))), farErr ? el('div', { className: 'bad' }, farErr) : null)] : []);
+  $('cHead').hidden = !!far || !state.far;
+  put($('fars'), far || !state.far ? [] : fars.length ? fars.map(f => el('div', { className: 'card' }, el('div', { className: 'name' }, f.name), el('small', {}, f.addr.replace(/:28482$/, '')), f.err ? el('div', { className: 'bad' }, f.err) : null,
+    el('div', { className: 'row', style: 'margin-top:10px' }, el('button', { className: 'main', on: () => control(f.id) }, T('Ovládat', 'Control')), el('button', { on: () => editFar(f) }, T('Upravit', 'Edit')))))
+    : [el('div', { className: 'card dim' }, T('Ulož si adresu a heslo serveru nebo počítače, kde Sync OtuTom běží, a nastavuj jeho složky odsud.', 'Save the address and password of a server or computer running Sync OtuTom and set up its folders from here.'))]);
+}
+async function control(id) {
+  far = id; farErr = ''; state = null; shown = ++asked; msg(id ? T('Připojuji se', 'Connecting') : T('Zpět na tomhle zařízení', 'Back on this device'));
+  try { await refresh(); $('msg').hidden = true; go('home'); scrollTo(0, 0); }
+  catch (e) { far = ''; await refresh().catch(() => {}); if (state) go('home'); msg(e.message); }
+}
+function editFar(f) {
+  go('ctl');
+  const inp = (id, label, val, x) => [el('label', { htmlFor: id }, label), el('input', { type: 'text', id, value: val, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, ...x })];
+  $('ctl').replaceChildren(el('div', { className: 'card' },
+    ...inp('cAddr', T('Adresa', 'Address'), (f.addr || '').replace(/:28482$/, ''), { placeholder: '192.168.1.10', inputMode: 'url' }),
+    ...inp('cPass', T('Heslo toho zařízení', 'Password of that device'), '', { type: 'password', autocomplete: 'new-password', placeholder: f.id ? T('beze změny', 'unchanged') : '' }),
+    ...inp('cName', T('Název (nemusíš vyplnit)', 'Name (optional)'), f.name || ''),
+    el('small', { style: 'display:block;margin-top:10px' }, T('Heslo se na tom zařízení zapíná v Nastavení → Ovládání z jiných zařízení. Tady zůstane zašifrované. Funguje v místní síti a přes Tailscale.', 'Turn the password on in that device under Settings → Control from other devices. Here it is stored encrypted. Works on the local network and over Tailscale.')),
+    el('div', { className: 'row', style: 'margin-top:12px' },
+      el('button', { className: 'main', id: 'cSave', on: act(async () => { const b = $('cSave'); b.disabled = true; msg(T('Připojuji se', 'Connecting'));
+        try { await api('far/set', { id: f.id || '', addr: $('cAddr').value, password: $('cPass').value, name: $('cName').value }); msg(T('Uloženo', 'Saved')); go('home'); } finally { b.disabled = false; } }) }, T('Uložit', 'Save')),
+      f.id ? el('button', { className: 'bad', on: act(async () => { if (!confirm(T('Zapomenout tohle zařízení a jeho heslo? Na něm se nic nezmění.', 'Forget this device and its password? Nothing changes on it.'))) return; await api('far/remove', { id: f.id }); go('home'); }) }, T('Zapomenout', 'Forget')) : null)));
+  scrollTo(0, 0);
 }
 // ---- servery ----
 const KIND = { sftp: 'SFTP', webdav: 'WebDAV', smb: T('Síťová složka (SMB)', 'Network share (SMB)'), ftps: 'FTPS', ftp: T('FTP (nešifrované)', 'FTP (not encrypted)') };
@@ -518,7 +563,7 @@ function drawFol() {
     ...state.peers.map(p => el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'p' + p.id, checked: ed.peers.includes(p.id) }), p.name)),
     el('label', { htmlFor: 'fMode' }, T('Směr', 'Direction')),
     el('select', { id: 'fMode' }, ...Object.entries(MODE).map(([k, v]) => el('option', { value: k, selected: k === (ed.mode || '') }, v))),
-    state.bluetooth || ed.bt ? el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'fBT', checked: !!ed.bt, onchange: e => { if (e.target.checked && state.bluetooth?.err === 'nepovoleno') window.SyncNative?.bluetooth?.(); } }), T('Když není síť, synchronizovat přes Bluetooth', 'Use Bluetooth when there is no network')) : null,
+    state.bluetooth || ed.bt ? el('label', { className: 'chk' }, el('input', { type: 'checkbox', id: 'fBT', checked: !!ed.bt, onchange: e => { if (e.target.checked && state.bluetooth?.err === 'nepovoleno') nat()?.bluetooth?.(); } }), T('Když není síť, synchronizovat přes Bluetooth', 'Use Bluetooth when there is no network')) : null,
     state.bluetooth ? el('small', {}, T('Jen soubory do ', 'Only files up to ') + state.bluetooth.max + T(' MB, větší počkají na síť. Zapni to u téhle složky i na druhém telefonu nebo tabletu.', ' MB; larger ones wait for the network. Turn it on for this folder on the other phone or tablet too.')) : null,
     el('details', {}, el('summary', {}, T('Další možnosti', 'More options')),
       el('label', { htmlFor: 'fKeepOwn' }, T('Jak dlouho nechat smazané a přepsané soubory v koši', 'How long to keep deleted and replaced files in the trash')),
@@ -559,7 +604,7 @@ function btCard() {
   return el('div', { className: 'card' }, el('div', { className: 'name' }, 'Bluetooth'),
     el('div', {}, on.length ? T('Zapnuté u složek: ', 'On for folders: ') + on.map(f => f.name).join(', ') : T('Zapíná se u jednotlivých složek, v jejich úpravě.', 'Turn it on for each folder, when editing it.')),
     on.length && b.err ? el('div', { className: 'bad' }, BTERR[b.err] || b.err) : null,
-    on.length && b.err === 'nepovoleno' && window.SyncNative?.bluetooth ? el('button', { style: 'margin-top:8px', on: () => window.SyncNative.bluetooth() }, T('Povolit Bluetooth', 'Allow Bluetooth')) : null,
+    on.length && b.err === 'nepovoleno' && nat()?.bluetooth ? el('button', { style: 'margin-top:8px', on: () => nat().bluetooth() }, T('Povolit Bluetooth', 'Allow Bluetooth')) : null,
     el('label', { htmlFor: 'sBT' }, T('Největší soubor přes Bluetooth (MB)', 'Largest file over Bluetooth (MB)')),
     el('input', { type: 'number', id: 'sBT', min: 1, max: 500, value: b.max }),
     el('small', {}, T('Bluetooth je mnohem pomalejší než síť a používá se, jen když k zařízení nevede jiná cesta.', 'Bluetooth is much slower than the network and is used only when there is no other way to reach the device.')),
@@ -584,7 +629,9 @@ function limitCard() {
 
 // Odpověď vyžádaná dřív, ale došlá později, nesmí přepsat novější stav: Upravit by hned po uložení ukázalo a uložilo staré údaje.
 let asked = 0, shown = 0;
-async function refresh() { const n = ++asked, s = await api('state'); if (n < shown) return; shown = n; state = s; drawHome(); if (view === 'add') drawNear(); if (view === 'diag') await drawDiag(); }
+// Totéž při přepnutí na jiné zařízení: opožděná odpověď toho předchozího se zahodí.
+async function refresh() { const n = ++asked, of = far; let s; try { s = await api('state'); } catch (e) { if (of && of === far && state) { farErr = e.message; drawFar(); return; } throw e; }
+  if (n < shown || of !== far) return; farErr = ''; if (!far) fars = s.far || []; shown = n; state = s; drawHome(); if (view === 'add') drawNear(); if (view === 'diag') await drawDiag(); }
 $('file').onchange = act(async () => {
   const f = $('file').files[0]; if (!f) return;
   msg(T('Připravuji ', 'Preparing ') + f.name);
@@ -596,12 +643,14 @@ $('bSet').textContent = T('Nastavení', 'Settings'); $('bSet').onclick = () => g
 $('bAll').onclick = act(() => api('limits', { limits: { ...state.limits, paused: !state.limits.paused } }));
 $('hPeers').textContent = T('Zařízení', 'Devices'); $('hFolders').textContent = T('Složky', 'Folders');
 $('bAdd').textContent = T('Přidat', 'Add'); $('bAdd').setAttribute('aria-label', T('Přidat zařízení', 'Add device')); $('bAdd').onclick = () => go('add');
-window.goBack = () => { if (view === 'home') return false; const to = view === 'pick' ? 'fol' : view === 'srv' ? srvBack : 'home'; if (view === 'srv' && to === 'fol') drawFol(); go(to); return true; };
+window.goBack = () => { if (view === 'home') { if (!far) return false; control(''); return true; } const to = view === 'pick' ? 'fol' : view === 'srv' ? srvBack : 'home'; if (view === 'srv' && to === 'fol') drawFol(); go(to); return true; };
 $('hServers').textContent = T('Servery a úložiště', 'Servers and storage');
 $('bServer').textContent = T('Přidat', 'Add'); $('bServer').setAttribute('aria-label', T('Přidat server nebo úložiště', 'Add server or storage')); $('bServer').onclick = addServer;
+$('hFar').textContent = T('Ovládání jiných zařízení', 'Control other devices');
+$('bFar').textContent = T('Přidat', 'Add'); $('bFar').setAttribute('aria-label', T('Přidat ovládané zařízení', 'Add a controlled device')); $('bFar').onclick = () => editFar({});
 $('bFolder').textContent = T('Přidat', 'Add'); $('bFolder').setAttribute('aria-label', T('Přidat složku', 'Add folder')); $('bFolder').onclick = () => editFolder({ name: '', path: '', mode: '', peers: state.peers.map(p => p.id) }, true);
 (async function loop() {
-  try { await refresh(); } catch (e) { if (!state && $('login').hidden) msg(e.message); }
+  try { await refresh(); } catch (e) { if (!state && !far && $('login').hidden) msg(e.message); }
   if ($('login').hidden) setTimeout(loop, document.hidden ? 5000 : 1000);
 })();
 </script>

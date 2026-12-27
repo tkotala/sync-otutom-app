@@ -110,6 +110,9 @@ func run() error {
 			logs = filepath.Join(*base, "Logy")
 		}
 	})
+	if err := trial(r); err != nil {
+		return err
+	}
 	n, err := node.Start(node.Options{Dir: *dir, Name: *name, Port: *port, Version: version, Platform: netpath.System{},
 		Received: filepath.Join(*base, "Přijaté"), LogDir: logs, Vault: keyVault(r, *core)})
 	if err != nil {
@@ -159,6 +162,7 @@ type program struct {
 func (p *program) Quit()                      { p.once.Do(func() { close(p.quit) }) }
 func (p *program) Autostart() bool            { return autostart() }
 func (p *program) Install(path string) error  { return p.installNew(path) }
+func (p *program) SelfUpdate() bool           { return selfUpdate() }
 func (p *program) SetAutostart(on bool) error { return setAutostart(p.r, on) }
 func (p *program) Boot() *bool                { return p.boot() }
 func (p *program) SetBoot(on bool) error      { return p.setBoot(on) }

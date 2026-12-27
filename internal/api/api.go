@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/tkotala/sync-otutom-app/internal/folder"
@@ -34,13 +35,16 @@ type Host interface {
 	SetBoot(on bool) error
 	Quit()
 	Install(path string) error // spustí staženou novou verzi
+	SelfUpdate() bool          // umí se vyměnit bez uživatele
 }
 
 type state struct {
 	node.State
-	Autostart *bool        `json:"autostart,omitempty"`
-	Boot      *bool        `json:"boot,omitempty"`
-	Access    *accessState `json:"access,omitempty"`
+	Autostart *bool            `json:"autostart,omitempty"`
+	Boot      *bool            `json:"boot,omitempty"`
+	Access    *accessState     `json:"access,omitempty"`
+	Self      *bool            `json:"self,omitempty"` // instalovat nové verze sám; chybí = tady to nejde
+	Far       *[]node.FarState `json:"far,omitempty"`  // zařízení ovládaná odsud; jen pro toho, kdo sedí u aplikace
 }
 
 // Place je úložiště, od kterého jde vybírat složky.
@@ -59,6 +63,7 @@ type Server struct {
 	host  string
 	http  *http.Server
 	acc   *access // jen na počítači
+	done  chan struct{}
 }
 
 // Start naslouchá jen na 127.0.0.1; port 0 = libovolný volný.
@@ -71,11 +76,14 @@ func Start(n *node.Node, port int, h Host) (*Server, error) {
 	if _, err := rand.Read(b); err != nil {
 		return nil, err
 	}
-	s := &Server{Host: h, n: n, token: hex.EncodeToString(b), host: ln.Addr().String()}
+	s := &Server{Host: h, n: n, token: hex.EncodeToString(b), host: ln.Addr().String(), done: make(chan struct{})}
 	s.http = &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	go s.http.Serve(ln)
 	if h != nil {
 		s.acc = startAccess(s, n.Dir(), AccessPort)
+		if h.SelfUpdate() {
+			go s.selfLoop()
+		}
 	}
 	return s, nil
 }
@@ -83,6 +91,7 @@ func Start(n *node.Node, port int, h Host) (*Server, error) {
 // URL obsahuje token za #, takže se neposílá v požadavku ani v Refereru.
 func (s *Server) URL() string { return "http://" + s.host + "/#" + s.token }
 func (s *Server) Close() {
+	close(s.done)
 	s.http.Close()
 	if s.acc != nil {
 		s.acc.close()
@@ -118,9 +127,23 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // serve vyřídí ověřený požadavek; remote = přišel z jiného zařízení.
 func (s *Server) serve(w http.ResponseWriter, r *http.Request, remote bool) {
+	if strings.HasPrefix(r.URL.Path, "/api/far/") {
+		if remote { // uložená hesla smí používat jen ten, kdo sedí u aplikace
+			reply(w, nil, errors.New("další zařízení jde ovládat jen přímo z aplikace"))
+			return
+		}
+		s.farCall(w, r)
+		return
+	}
 	out, err := s.call(r)
-	if st, ok := out.(state); ok && s.acc != nil {
-		st.Access = s.acc.state(remote)
+	if st, ok := out.(state); ok {
+		if s.acc != nil {
+			st.Access = s.acc.state(remote)
+		}
+		if !remote {
+			f := s.n.Fars()
+			st.Far = &f
+		}
 		out = st
 	}
 	reply(w, out, err)
@@ -172,6 +195,10 @@ func (s *Server) call(r *http.Request) (any, error) {
 			if s.Host != nil {
 				on := s.Host.Autostart()
 				st.Autostart, st.Boot = &on, s.Host.Boot()
+				if s.Host.SelfUpdate() {
+					self := s.n.Self()
+					st.Self = &self
+				}
 			}
 			return st, nil
 		case "/api/diag":
@@ -287,6 +314,9 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.n.CheckUpdate()
 	case "/api/update/auto":
 		s.n.SetCheckWeb(b.On)
+		return nil, nil
+	case "/api/update/self":
+		s.n.SetSelf(b.On)
 		return nil, nil
 	case "/api/update/install":
 		if s.Host == nil {

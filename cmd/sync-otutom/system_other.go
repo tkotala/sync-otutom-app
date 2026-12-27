@@ -3,6 +3,8 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -124,23 +126,66 @@ WantedBy=default.target
 	return nil
 }
 
+// ---- výměna za novou verzi ----
+
+// Předchozí program zůstává vedle jako „.predchozi“. Nová verze je na zkoušku, dokud nevydrží běžet; když pětkrát za sebou
+// nenaběhne, vrátí se předchozí a tahle se už sama neinstaluje.
+const (
+	trialMax  = 5
+	trialTime = 2 * time.Minute
+)
+
+type trialFile struct {
+	Ver   string `json:"ver"`
+	Tries int    `json:"tries"`
+	Bad   bool   `json:"bad,omitempty"` // vráceno zpět
+}
+
+func trialPath(r running) string { return filepath.Join(filepath.Dir(r.file), "zkouska-verze.json") }
+
+func readTrial(r running) (t trialFile) {
+	if b, err := os.ReadFile(trialPath(r)); err == nil {
+		json.Unmarshal(b, &t)
+	}
+	return
+}
+
+func writeTrial(r running, t trialFile) error {
+	b, _ := json.Marshal(t)
+	return os.WriteFile(trialPath(r), b, 0o600)
+}
+
+// trial se volá při každém startu, ještě před čímkoli, co by mohlo spadnout.
+func trial(r running) error {
+	t := readTrial(r)
+	bin, _, err := paths()
+	if self, e := os.Executable(); err != nil || e != nil || self != bin || t.Ver != version || t.Bad {
+		return nil
+	}
+	if t.Tries++; t.Tries > trialMax {
+		t.Bad = true
+		if writeTrial(r, t) == nil && os.Rename(bin+".predchozi", bin) == nil {
+			return fmt.Errorf("verze %s nenaběhla, vracím předchozí", version) // služba ji hned spustí
+		}
+		return nil
+	}
+	writeTrial(r, t)
+	time.AfterFunc(trialTime, func() { os.Remove(trialPath(r)) })
+	return nil
+}
+
+func selfUpdate() bool { return installed() }
+
 // installNew vymění nainstalovaný program a nechá službu spustit znovu.
 func (p *program) installNew(path string) error {
 	bin, _, err := paths()
 	if err != nil {
 		return err
 	}
-	if self, err := os.Executable(); err != nil || self != bin || !autostart() {
+	if !installed() {
 		return errors.New("tahle kopie není nainstalovaná jako služba, novou verzi stáhni z webu")
 	}
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(bin+".nova", b, 0o755); err != nil {
-		return err
-	}
-	if err := os.Rename(bin+".nova", bin); err != nil { // jde i přes běžící program
+	if err := swap(p.r, bin, path); err != nil {
 		return err
 	}
 	go func() { // až stránka dostane odpověď
@@ -148,6 +193,41 @@ func (p *program) installNew(path string) error {
 		exec.Command("systemctl", "--user", "--no-block", "restart", unit).Run()
 	}()
 	return nil
+}
+
+// swap ověří, že se nový program na tomhle počítači vůbec spustí, a dá ho na místo starého.
+func swap(r running, bin, path string) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	next := bin + ".nova"
+	if err := os.WriteFile(next, b, 0o755); err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, next, "-verze").Output()
+	ver := strings.TrimSpace(string(out))
+	if err != nil || ver == "" {
+		os.Remove(next)
+		return fmt.Errorf("nová verze se tu nespustí, zůstává dosavadní (%v)", err)
+	}
+	if t := readTrial(r); t.Bad && t.Ver == ver {
+		os.Remove(next)
+		return errors.New("tahle verze tu už jednou nenaběhla, počkám na další")
+	}
+	old, err := os.ReadFile(bin)
+	if err != nil {
+		return err
+	}
+	if err := errors.Join(os.WriteFile(bin+".predchozi.tmp", old, 0o755), os.Rename(bin+".predchozi.tmp", bin+".predchozi")); err != nil {
+		return err
+	}
+	if err := writeTrial(r, trialFile{Ver: ver}); err != nil {
+		return err
+	}
+	return os.Rename(next, bin) // jde i přes běžící program
 }
 
 func removeApp(running) error {

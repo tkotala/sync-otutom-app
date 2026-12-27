@@ -83,7 +83,8 @@ def stranka(k, t, telo, titul, rob=''):
     alt = '' if rob else ''.join(f'<link rel="alternate" hreflang="{x}" href="{WEB}{cesta(x)}">\n' for x, _ in JAZYKY) + f'<link rel="alternate" hreflang="x-default" href="{WEB}/">\n<link rel="canonical" href="{WEB}{cesta(k)}">\n'
     jaz = ''.join(f'<li><a href="{cesta(x)}" hreflang="{x}" lang="{x}"{" aria-current=page" if x == k and not rob else ""}>{n}</a></li>' for x, n in JAZYKY)
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Sync OtuTom', 'description': t['desc'], 'url': WEB + cesta(k), 'applicationCategory': 'UtilitiesApplication',
-                     'operatingSystem': 'Android 11+, Windows 10+, Linux', 'softwareVersion': verze, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}}, ensure_ascii=False)
+                     'operatingSystem': 'Android 11+, Windows 10+, Linux', 'softwareVersion': verze, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
+                     'author': {'@type': 'Organization', 'name': 'OtuTom', 'url': 'https://otutom.com/'}, 'license': 'https://www.apache.org/licenses/LICENSE-2.0'}, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="{k}">
 <head>
@@ -112,16 +113,17 @@ def uvod(k, t):
         pozn = e(t['lin_n' if s == 'arm' else s + '_n']).replace('{volba}', '<code>-instalovat</code>')
         return f"""<article><h3>{e(t[s])}</h3><p class="dim">{e(t[s + '_d'])} · {mb(x['velikost'])}</p><a class="btn" href="{x['soubor']}" download>{e(t['get'].replace('{system}', t[s]))}</a><p>{pozn}</p>
 <details><summary>{e(t['sha'])}</summary><code>{x['sha256']}</code></details></article>"""
-    kod = f'<section class="on"><div class="w"><h2>{e(t["open_h"])}</h2><p>{e(t["open_t"])}</p><p><a href="{e(REPO)}">{e(t["open_a"])}</a></p></div></section>' if REPO else ''
+    kod = f'<section class="on"><div class="w"><h2>{e(t["open_h"])}</h2><p>{e(t["open_t"])}</p><p><a class="btn" href="{e(REPO)}">{e(t["open_a"])}</a></p></div></section>' if REPO else ''
     return f"""
 <div class="w hero"><div><h1>{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p><p><a class="btn" href="#stahnout">{e(t['cta'])}</a></p><p class="dim">{e(t['free'])}</p></div>{obrazek(t)}</div>
+<section><div class="w"><h2>{e(t['why_h'])}</h2><div class="f">{''.join(f'<div><h3>{e(t[f"w{i}_h"])}</h3><p>{e(t[f"w{i}"])}</p></div>' for i in range(1, 5))}</div></div></section>
 <section class="on"><div class="w"><h2>{e(t['how_h'])}</h2><ol class="k">{''.join(f'<li><h3>{e(t[f"how{i}_h"])}</h3><p>{e(t[f"how{i}"])}</p></li>' for i in (1, 2, 3))}</ol></div></section>
-<section><div class="w"><h2>{e(t['feat_h'])}</h2><div class="f">{''.join(f'<div><h3>{e(t[f"f{i}_h"])}</h3><p>{e(t[f"f{i}"])}</p></div>' for i in range(1, 7))}</div></div></section>
+<section><div class="w"><h2>{e(t['feat_h'])}</h2><div class="f">{''.join(f'<div><h3>{e(t[f"f{i}_h"])}</h3><p>{e(t[f"f{i}"])}</p></div>' for i in range(1, 11))}</div></div></section>
 <section class="on" id="stahnout"><div class="w"><h2>{e(t['dl_h'])}</h2><p class="note">{e(t['dl_test'])}</p><p class="dim">{e(t['dl_ver'].replace('{verze}', verze))}</p>
 <div class="d">{''.join(map(karta, ('and', 'win', 'lin', 'arm')))}</div>
 <details><summary>{e(t['sha_h'])}</summary><p>{e(t['sha_t'])}</p><pre><code>certutil -hashfile Sync-OtuTom-{usek}.exe SHA256
 sha256sum Sync-OtuTom-{usek}-amd64.linux</code></pre><p>{e(t['sig_t'])}</p><p><code>{PODPIS}</code></p></details></div></section>
-{kod}<section><div class="w"><h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 5))}</div></section>"""
+{kod}<section><div class="w"><h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 6))}</div></section>"""
 
 for k, _ in JAZYKY:
     t = json.load(open(f'{D}/texty/{k}.json'))

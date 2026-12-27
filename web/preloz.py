@@ -4,7 +4,7 @@ import json, os, re, subprocess, sys, threading
 D = os.path.dirname(os.path.abspath(__file__))
 NAZVY = {'de': 'German', 'es': 'Spanish', 'pl': 'Polish'}
 STROJE = os.environ.get('STROJE', '').split()
-MODELY = ['opencode/mimo-v2.6-flash-free', 'opencode/deepseek-v4.1-flash-free', 'opencode/big-pickle']
+MODELY = ['opencode/deepseek-v4.1-flash-free', 'opencode/big-pickle']
 en = json.load(open(f'{D}/texty/en.json'))
 
 def chyby(o):

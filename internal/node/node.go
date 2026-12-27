@@ -118,7 +118,8 @@ type Node struct {
 
 	vault Vault
 	keyMu sync.Mutex
-	key   []byte // klíč k heslům serverů
+	far   map[string]*farLink // pod mu
+	key   []byte              // klíč k heslům serverů
 
 	saveMu sync.Mutex
 	closed bool // pod saveMu

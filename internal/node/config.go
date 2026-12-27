@@ -42,7 +42,9 @@ type Config struct {
 	Peers       []PeerConfig      `json:"peers"`
 	Folders     []folder.Config   `json:"folders,omitempty"`
 	Servers     []ServerConfig    `json:"servers,omitempty"`
-	BTMax       int               `json:"btMax,omitempty"` // největší soubor přes Bluetooth v MB, 0 = výchozí
+	Far         []FarConfig       `json:"far,omitempty"`    // zařízení ovládaná odsud, viz far.go
+	NoSelf      bool              `json:"noSelf,omitempty"` // novou verzi sám neinstalovat (jen Linux)
+	BTMax       int               `json:"btMax,omitempty"`  // největší soubor přes Bluetooth v MB, 0 = výchozí
 	Limits      Limits            `json:"limits"`
 	Keep        int               `json:"keep,omitempty"`  // výchozí počet dní v archivu složek
 	NoWeb       bool              `json:"noWeb,omitempty"` // nehlídat na webu nové verze

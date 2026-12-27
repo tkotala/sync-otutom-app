@@ -88,6 +88,19 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
     await t.fill('#lDays', '5'); await t.click('#lOn'); await t.waitForFunction(() => !state.log.off && state.log.days === 5 && document.getElementById('bLogNow'));
     await t.click('#bLogDel'); await t.waitForSelector('text=Smazáno: 1'); if (files(l.path).length) errs.push('logy nesmazány'); }
   await t.waitForSelector('#set >> text=Tady běží'); await t.click('#sUpd'); await t.waitForFunction(() => !document.getElementById('sUpd').checked); await t.click('#sUpd'); await t.waitForFunction(() => document.getElementById('sUpd').checked);
+  // Ovládání druhého zařízení: kopie s volným portem 28482 dostane heslo, druhá si ji uloží a založí na ní složku.
+  { const heslo = 'zkušební heslo 7', on = async p => { await p.evaluate(async h => { await api('access', { password: h, lan: false }); await refresh(); }, heslo); return p.evaluate(() => !state.access.err); };
+    const [srv, tel] = await on(a) ? [a, t] : await on(t) ? [t, a] : []; if (!srv) throw new Error('port 28482 je obsazený, ovládání nejde vyzkoušet');
+    const jm = p => p.evaluate(() => state.name), jmeno = await jm(srv), tady = await jm(tel), n0 = await tel.evaluate(() => state.folders.length);
+    while (await tel.isVisible('#back')) await tel.click('#back'); await tel.click('#bFar'); await over(tel, 'přidání ovládaného');
+    const chyb = errs.length; await tel.fill('#cAddr', '127.0.0.1'); await tel.fill('#cPass', 'nesprávné heslo'); await tel.click('#cSave'); await tel.waitForSelector('text=heslo nesouhlasí'); errs.length = chyb; // odmítnutí 400 píše prohlížeč do konzole
+    await tel.fill('#cPass', heslo); await tel.click('#cSave'); await tel.waitForSelector('#fars >> text=' + jmeno); await over(tel, 'ovládaná zařízení');
+    await tel.click('#fars >> text=Ovládat'); await tel.waitForSelector('#farBar >> text=Teď ovládáš'); if (await jm(tel) !== jmeno) errs.push('ovládá se jiné zařízení');
+    if (await tel.isVisible('#cHead')) errs.push('z ovládaného zařízení jde řetězit dál'); await over(tel, 'ovládání');
+    await tel.click('#bFolder'); await choose(tel, 'na-dalku'); await tel.fill('#fName', 'Na dálku'); await tel.click('#fSave'); await tel.waitForSelector('#folders >> text=Na dálku'); await srv.evaluate(() => refresh()); await srv.waitForFunction(() => state.folders.some(f => f.name === 'Na dálku'));
+    await tel.click('#bSet'); await over(tel, 'nastavení na dálku'); if (await tel.$('#bAccOff')) errs.push('na dálku jde vypnout přístup');
+    await tel.evaluate(() => { document.activeElement.blur(); goBack(); goBack(); }); await tel.waitForFunction(j => !far && state.name === j, tady); await tel.waitForFunction(n => state.folders.length === n, n0);
+    console.log('--- ovládání\n' + await tel.innerText('#fars')); }
   // Co má jen telefon: Bluetooth a oznámení o běhu. Stránce se podstrčí, co by hlásil Android.
   const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 }, nova = {}, zar = {};
   const p = await m.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));

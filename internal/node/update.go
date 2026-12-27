@@ -131,6 +131,32 @@ func (n *Node) updateTick() {
 	n.relStep()
 }
 
+// Self: smí se nová verze nainstalovat sama. Umí to jen služba na Linuxu, viz internal/api/self.go.
+func (n *Node) Self() bool { n.mu.Lock(); defer n.mu.Unlock(); return !n.cfg.NoSelf }
+
+func (n *Node) SetSelf(on bool) {
+	n.mu.Lock()
+	n.cfg.NoSelf = !on
+	n.mu.Unlock()
+	n.save()
+}
+
+// Busy: právě se něco přenáší nebo porovnává.
+func (n *Node) Busy() bool {
+	s := n.State()
+	for _, f := range s.Folders {
+		if f.State == "prenasim" || f.State == "porovnavam" {
+			return true
+		}
+	}
+	for _, x := range s.Servers {
+		if x.State == "prenasim" || x.State == "porovnavam" {
+			return true
+		}
+	}
+	return slices.ContainsFunc(s.Transfers, func(t TransferState) bool { return t.Active })
+}
+
 func (n *Node) SetCheckWeb(on bool) {
 	n.mu.Lock()
 	n.cfg.NoWeb, n.upd.tried = !on, time.Time{}

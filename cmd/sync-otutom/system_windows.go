@@ -158,6 +158,10 @@ func replace(from, to string, wait time.Duration) error {
 	}
 }
 
+// Ve Windows se instaluje po klepnutí.
+func selfUpdate() bool    { return false }
+func trial(running) error { return nil }
+
 // installNew spustí staženou verzi; ta se stejně jako po ručním otevření sama nainstaluje a tuhle ukončí.
 // Jádro spuštěné systémem vymění program samo a hlídač pustí novou verzi, i když nikdo není přihlášený.
 func (p *program) installNew(path string) error {
