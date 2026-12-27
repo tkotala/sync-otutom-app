@@ -130,6 +130,9 @@ type task struct {
 
 // look projde všechny nabídky a roztřídí je.
 func (f *Folder) look() (*plan, error) {
+	if err := f.step("nabídky"); err != nil {
+		return nil, err
+	}
 	p := &plan{}
 	pending := map[string]bool{} // obsah, který se teprve vytvoří
 	stuck := map[string]bool{}
@@ -205,7 +208,13 @@ func (f *Folder) pull() time.Duration {
 		default:
 		}
 	}
+	// Dokud se složka porovnává, nic se nestahuje a nabídky slouží jen k číslům na obrazovce. Zprávy ale chodí po každém
+	// zápisu a projít desetitisíce nabídek trvá i vteřinu.
+	if wait := time.Minute - time.Since(f.looked); !f.whole.Load() && wait > 0 {
+		return wait
+	}
 	p, err := f.look()
+	f.looked, f.lookCost = time.Now(), time.Since(start)
 	if err != nil {
 		f.setErr(err)
 		return 0
@@ -317,7 +326,7 @@ func (f *Folder) shortLocked() (n int64) {
 
 // replan: mezitím přišel nový index, plán nemusí platit. Procházet nabídky po každé zprávě by bylo drahé.
 func (f *Folder) replan(since time.Time) bool {
-	return len(f.wakePull) > 0 && (f.o.manual || time.Since(since) > 2*time.Second)
+	return len(f.wakePull) > 0 && (f.o.manual || time.Since(since) > max(2*time.Second, 20*f.lookCost))
 }
 
 // held: cesta se právě zpracovává nebo čeká na další pokus.
@@ -415,14 +424,21 @@ func (f *Folder) begin(t task) bool {
 		}
 	}
 	f.mu.Lock()
-	for _, x := range f.inflight { // stejný obsah stačí stáhnout jednou
-		if x.key == t.key {
-			f.mu.Unlock()
+	twin := false
+	for _, x := range f.inflight {
+		twin = twin || x.key == t.key
+	}
+	if twin && t.size > 0 { // stejný obsah stačí stáhnout jednou; jakmile tu je, kopíruje se na místě
+		f.mu.Unlock()
+		here := false
+		f.st.db.View(func(tx *bolt.Tx) error { here = len(f.same(tx, t.key, t.path)) > 0; return nil })
+		if !here {
 			if big {
 				<-f.o.Big
 			}
 			return false
 		}
+		f.mu.Lock()
 	}
 	f.inflight[t.path] = j
 	full := len(f.inflight) >= f.o.workers

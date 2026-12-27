@@ -37,6 +37,7 @@ type scanner struct {
 	started time.Time
 	n       int
 	again   []string
+	turn    turn
 }
 
 type change struct {
@@ -68,7 +69,11 @@ func (f *Folder) scan(paths []string) error {
 		f.scanning = false
 		f.mu.Unlock()
 	}()
-	s := &scanner{f: f, r: r, seen: map[uint64]struct{}{}, unknown: map[string]bool{}, probs: map[string]bool{}, started: time.Now()}
+	s := &scanner{f: f, r: r, seen: map[uint64]struct{}{}, unknown: map[string]bool{}, probs: map[string]bool{}, started: time.Now(), turn: turn{f: f}}
+	if paths[0] == "" && !f.whole.Load() {
+		s.turn.line = f.o.Locks.disks.of(diskOf(f.real))
+		defer s.turn.pass(0)
+	}
 	if f.fold {
 		s.folded, s.names = map[uint64]struct{}{}, map[string]map[string]bool{}
 	}
@@ -270,6 +275,7 @@ func (s *scanner) dir(p string) {
 }
 
 func (s *scanner) entry(p string, st fs.FileInfo) {
+	s.turn.pass(turnTime)
 	if !filepath.IsLocal(filepath.FromSlash(p)) { // nul, con…: Windows je otevřít nedovolí
 		s.skip(p)
 		s.problem(p, "název tady systém nedovoluje")
@@ -309,6 +315,9 @@ func (s *scanner) entry(p string, st fs.FileInfo) {
 	}
 	if s.f.isLog(p) && s.f.holdLog(p) {
 		return
+	}
+	if s.turn.take() != nil {
+		return // složka se zavírá
 	}
 	h, now, err := s.f.hash(s.r, p)
 	switch {

@@ -16,8 +16,11 @@ import (
 // konfliktní kopie a smazané soubory by se vracely. Verze proto patří souboru, ne složce: kdo najde na disku podobu,
 // kterou zná druhá složka, převezme i její verzi. Pak nezáleží na tom, kudy a jak pozdě změna přijde.
 
-// Locks jsou zámky cest společné všem složkám zařízení.
-type Locks struct{ keyLock }
+// Locks jsou zámky cest a pořadníky disků společné všem složkám zařízení.
+type Locks struct {
+	keyLock
+	disks turns
+}
 
 // pathLock zamyká cesty jedné složky podle skutečného místa na disku.
 type pathLock struct {

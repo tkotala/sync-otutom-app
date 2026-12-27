@@ -219,6 +219,10 @@ velkých souborů se stejným časem. Ve Windows Go systémový čas bez otevře
 jen soubory, které nesedí; zařízení si pošlou jen záznamy od posledního známého čísla. Za běhu hlásí změny systém. Celý výpis se opakuje po 10 minutách, a dokud hlídání nic nepropáslo,
 rozestup roste až na hodinu.
 
+**První porovnání velkých složek** (`turn.go`). Čte se celý obsah. Složky na jednom disku se při něm střídají po 5 s, čte vždy jen jedna: na točivém disku tři naráz zvládly dohromady asi 15 MB/s
+(27. 12. 2026). Běžné změny na řadu nečekají. Nabídky ostatních zařízení se během porovnávání procházejí nejvýš jednou za minutu; dřív po každém zápisu do indexu, u 40 tisíc souborů skoro vteřina procesoru každé 2 s.
+Soubory se stejným obsahem (hlavně prázdné) se stahují jednou, ale zařazují souběžně, jakmile obsah v zařízení je; dřív šly po jednom a kvůli každému se prošly všechny nabídky.
+
 **Živé soubory** (`hot.go`). Log, do kterého se pořád píše, se dřív posílal po každém řádku celý a každá verze skončila v koši (26. 12. 2026: 192 MB za 10 minut). První tři změny jdou hned,
 další po minutě klidu, nejpozději po 30 s, 1, 2, 5 a pak 10 minutách. Když na změnu čeká stahování nebo druhé zařízení, porovná se hned (`Folder.must`).
 Nová verze souboru se skládá z bloků té předchozí, ze sítě jde jen to, co se změnilo; log „hotovo“ uvádí obojí.

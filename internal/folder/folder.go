@@ -143,6 +143,8 @@ type Folder struct {
 	missed   int           // kolik změn našlo poslední porovnání; obojí jen vlákno porovnávání
 	cleaned  time.Time     // kdy se naposledy uklidil koš
 	swept    time.Time     // a rozdělaná stahování
+	looked   time.Time     // kdy se naposledy prošly nabídky
+	lookCost time.Duration // a jak dlouho to trvalo; obojí jen vlákno stahování
 	queued   bool          // velký soubor čeká, až skončí jiný; jen vlákno stahování
 
 	mu       sync.Mutex

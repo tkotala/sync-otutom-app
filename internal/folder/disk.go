@@ -176,16 +176,21 @@ func (f *Folder) hash(r *os.Root, p string) ([]byte, fs.FileInfo, error) {
 	var out []byte
 	bs := blockSize(st.Size())
 	h := sha256.New()
+	buf := make([]byte, min(256<<10, st.Size())) // po malých kouscích je čtení z disku zbytečně drahé
 	for left := st.Size(); left > 0; {
 		if f.dead.Load() {
 			return nil, nil, errDead
 		}
 		h.Reset()
 		n := min(bs, left)
-		if _, err := io.CopyN(h, file, n); err == io.EOF {
-			return nil, nil, errChanged
-		} else if err != nil {
-			return nil, nil, err
+		for rest := n; rest > 0; {
+			k, err := file.Read(buf[:min(rest, int64(len(buf)))])
+			h.Write(buf[:k])
+			if rest -= int64(k); rest > 0 && err == io.EOF {
+				return nil, nil, errChanged
+			} else if err != nil && err != io.EOF {
+				return nil, nil, err
+			}
 		}
 		out = h.Sum(out)
 		left -= n
