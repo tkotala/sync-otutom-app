@@ -242,6 +242,15 @@ func (n *Node) SetFar(in FarInput) error {
 	return nil
 }
 
+// FarPassword uloží nové heslo zařízení, které se odsud právě změnilo, a přihlásí se s ním.
+func (n *Node) FarPassword(id, pass string) error {
+	c, _, err := n.farGet(id)
+	if err != nil {
+		return err
+	}
+	return n.SetFar(FarInput{ID: id, Name: c.Name, Addr: c.Addr, Password: pass})
+}
+
 func (n *Node) RemoveFar(id string) error {
 	if _, _, err := n.farGet(id); err != nil {
 		return err

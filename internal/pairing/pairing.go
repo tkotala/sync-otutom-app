@@ -184,14 +184,19 @@ type QR struct {
 	Addrs []string    `json:"a"`
 }
 
+// Foťák telefonu bere obsah jako odkaz a otevře aplikaci přihlášenou ke schématu SYNCOTUTOM (AndroidManifest.xml).
 const qrPrefix = "SYNCOTUTOM:"
 
 func (q QR) Encode() string { b, _ := json.Marshal(q); return qrPrefix + string(b) }
 
 func DecodeQR(s string) (QR, error) {
 	var q QR
-	rest, ok := strings.CutPrefix(strings.TrimSpace(s), qrPrefix)
-	if !ok || len(rest) > 4096 || json.Unmarshal([]byte(rest), &q) != nil || q.V != 1 {
+	s = strings.TrimSpace(s)
+	if len(s) < len(qrPrefix) || !strings.EqualFold(s[:len(qrPrefix)], qrPrefix) {
+		return q, errors.New("tohle není QR kód Sync OtuTom")
+	}
+	rest := s[len(qrPrefix):]
+	if len(rest) > 4096 || json.Unmarshal([]byte(rest), &q) != nil || q.V != 1 {
 		return q, errors.New("tohle není QR kód Sync OtuTom")
 	}
 	id, err := identity.Parse(string(q.ID))

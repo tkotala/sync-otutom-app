@@ -15,4 +15,8 @@
     <string name="chyba">Aplikaci se nepodařilo spustit: %1$s</string>
     <string name="qr_chyba">Aplikace nemá přístup ke kameře. Povol ho v nastavení telefonu, nebo kód opiš.</string>
     <string name="qr">Namiř na QR kód na druhém zařízení</string>
+    <string name="sparovat_nadpis">Spárovat zařízení?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nPotvrď jen kód, který jsi právě sám naskenoval.</string>
+    <string name="sparovat">Spárovat</string>
+    <string name="zrusit">Zrušit</string>
 </resources>

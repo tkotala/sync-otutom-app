@@ -1,6 +1,6 @@
 # Sync OtuTom – architektura
 
-Vychází z [ZADANI.md](ZADANI.md). Popisuje, jak se zařízení poznají, najdou, spojí a pošlou si soubor.
+Popisuje, jak se zařízení poznají, najdou, spojí a pošlou si soubor.
 Co ještě není ověřené, je v oddílu 9.
 
 ## 1. Části
@@ -97,6 +97,11 @@ Preferovaná se zkouší první v rámci svého druhu, nepřebíjí přednost LA
 
 CPace místo HMAC z kódu (tak to má OtuTom Share): kdo se vloží mezi zařízení, může zkusit jeden kód na jeden pokus,
 z odposlechu ho nedopočítá. **QR** nese totéž: ID, adresy a kód. ID se navíc porovná už při TLS.
+
+Obsah QR začíná `SYNCOTUTOM:` a nemění se, ať si rozumí staré i nové verze. Foťák telefonu ho bere jako odkaz a otevře aplikaci,
+která se k tomu schématu hlásí (Android rozlišuje velikost písmen, proto je v manifestu obojí). Odkaz může poslat i cizí stránka,
+takže se před spárováním vždy ptá. Webová správa běží na HTTP a tam prohlížeč živou kameru nepustí: kód se vyfotí, stránka snímek zmenší
+a zařízení ho přečte samo (`pairing/photo.go`, `/api/qr`). Páruje se to zařízení, které se právě ovládá; odkaz z foťáku vždy tenhle telefon.
 
 ## 6. Přenos souboru (etapa 1)
 1. Odesílatel pošle nabídku: číslo, název, velikost, otisk SHA-256 každého bloku 1 MiB.

@@ -108,7 +108,7 @@ func (l *logger) ended() bool {
 func (l *logger) own(day string) string { return filepath.Join(l.priv, day+logExt) }
 
 func shared(name string, c LogConfig, day string) string {
-	return filepath.Join(c.Dir, appName, SafeName(name)+" "+day+logExt)
+	return filepath.Join(logRoot(c.Dir), SafeName(name)+" "+day+logExt)
 }
 
 func (l *logger) sent() (s logSent) {
@@ -122,6 +122,14 @@ func (l *logger) sent() (s logSent) {
 }
 
 func (l *logger) config() (string, LogConfig) { l.mu.Lock(); defer l.mu.Unlock(); return l.name, l.c }
+
+// logRoot je složka aplikace v hlavní složce logů. Vybral-li uživatel rovnou ji, podruhé se nepřidává.
+func logRoot(dir string) string {
+	if strings.EqualFold(filepath.Base(dir), appName) {
+		return dir
+	}
+	return filepath.Join(dir, appName)
+}
 
 func (l *logger) set(name string, c LogConfig) {
 	l.mu.Lock()
@@ -416,7 +424,7 @@ func (l *logger) clean() (n int, err error) {
 	l.files.Lock()
 	defer l.files.Unlock()
 	name, c := l.config()
-	for _, d := range logDates(filepath.Join(c.Dir, appName), SafeName(name)+" ") {
+	for _, d := range logDates(logRoot(c.Dir), SafeName(name)+" ") {
 		if e := os.Remove(shared(name, c, d)); e != nil {
 			err = e
 		} else {

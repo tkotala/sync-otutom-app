@@ -1085,7 +1085,7 @@ func (n *Node) SetLog(c LogConfig) error {
 		return errors.New("dnů může být 1 až 365")
 	}
 	if !c.Off {
-		if err := os.MkdirAll(filepath.Join(c.Dir, appName), 0o755); err != nil {
+		if err := os.MkdirAll(logRoot(c.Dir), 0o755); err != nil {
 			return err
 		}
 	}

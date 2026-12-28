@@ -15,4 +15,8 @@
     <string name="chyba">The app could not start: %1$s</string>
     <string name="qr_chyba">The app has no camera access. Allow it in the phone settings, or type the code instead.</string>
     <string name="qr">Point at the QR code on the other device</string>
+    <string name="sparovat_nadpis">Pair device?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirm only a code you have just scanned yourself.</string>
+    <string name="sparovat">Pair</string>
+    <string name="zrusit">Cancel</string>
 </resources>

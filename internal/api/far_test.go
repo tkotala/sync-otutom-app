@@ -1,6 +1,8 @@
 package api
 
 import (
+	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -156,6 +158,18 @@ func TestFar(t *testing.T) {
 	if c, _ := ask("GET", pre+"state", nil); c != 200 || phone.n.Fars()[0].Name != "Server" || phone.n.Fars()[0].Err != "" {
 		t.Error("po opravě hesla", c, phone.n.Fars())
 	}
+	// Heslo změněné odsud se tu hned uloží, příliš krátké nic nezmění.
+	bad("krátké heslo", pre+"access", map[string]any{"password": "krátké"}, "aspoň")
+	if c, o := ask("POST", pre+"access", map[string]any{"password": "třetí dlouhé heslo"}); c != 200 {
+		t.Fatal("změna hesla na dálku", c, o)
+	}
+	if c, o := ask("GET", pre+"state", nil); c != 200 || phone.n.Fars()[0].Name != "Server" || phone.n.Fars()[0].Err != "" {
+		t.Error("po změně hesla na dálku", c, o, phone.n.Fars())
+	}
+	srv.acc.logout() // a uložené je opravdu to nové
+	if c, o := ask("GET", pre+"state", nil); c != 200 {
+		t.Error("přihlášení novým heslem", c, o)
+	}
 	if c, _ := ask("POST", "far/remove", node.FarInput{ID: f.ID}); c != 200 || len(phone.n.Fars()) != 0 {
 		t.Error("odebrání", c)
 	}
@@ -194,5 +208,39 @@ func TestSelfLoop(t *testing.T) {
 	}
 	if s.n.SetSelf(false); s.n.Self() {
 		t.Error("vypnutí se neuložilo")
+	}
+}
+
+// Prohlížeč přihlášený do správy serveru pošle fotku kódu z tabletu, server ho přečte a sám se s tabletem spáruje.
+func TestPhotoPair(t *testing.T) {
+	tablet, _ := farNode(t, "Tablet")
+	srv, _ := farNode(t, "Data")
+	post := func(s *Server, path string, body []byte) (int, map[string]any) {
+		t.Helper()
+		q, _ := http.NewRequest("POST", "http://"+s.host+"/api/"+path, bytes.NewReader(body))
+		q.Header.Set("X-Token", s.token)
+		a, err := http.DefaultClient.Do(q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer a.Body.Close()
+		var out map[string]any
+		json.NewDecoder(a.Body).Decode(&out)
+		return a.StatusCode, out
+	}
+	_, c := post(tablet, "code", nil)
+	png, err := base64.StdEncoding.DecodeString(c["qr"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, o := post(srv, "qr", png)
+	if code != 200 || o["text"] != c["text"] {
+		t.Fatalf("čtení fotky: %d %v", code, o["error"])
+	}
+	if len(srv.n.State().Peers) != 0 {
+		t.Error("samotné přečtení fotky nesmí párovat")
+	}
+	if code, o := post(srv, "qr", []byte("nic")); code == 200 || o["error"] == "" {
+		t.Error("vadná fotka prošla")
 	}
 }

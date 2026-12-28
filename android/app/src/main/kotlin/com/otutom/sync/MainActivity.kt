@@ -3,6 +3,7 @@ package com.otutom.sync
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -39,6 +40,8 @@ class MainActivity : Activity() {
     private var nactena: String? = null
     private var vyber: ValueCallback<Array<Uri>>? = null
     private var uvodHotov = false
+    private var odkaz: String? = null // QR kód otevřený foťákem, čeká na načtení stránky
+    private var stranka = false
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -52,6 +55,36 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { zpet() }
         }
+        if (b == null) prijmiOdkaz(intent)
+    }
+
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        prijmiOdkaz(i)
+        zeptejSe()
+    }
+
+    // ---- QR kód z foťáku ----
+
+    private fun prijmiOdkaz(i: Intent) {
+        val t = i.takeIf { it.action == Intent.ACTION_VIEW && it.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 }?.dataString ?: return
+        if (!t.startsWith("syncotutom:", true) || t.length > 8192) return
+        odkaz = if (t.substringAfter(':').startsWith("%7B", true)) Uri.decode(t) else t
+    }
+
+    /** Odkaz může poslat i cizí stránka nebo aplikace, proto se bez potvrzení nikdy nepáruje. */
+    private fun zeptejSe() {
+        val t = odkaz ?: return
+        if (!stranka || isFinishing) return
+        odkaz = null
+        val q = runCatching { JSONObject(t.substringAfter(':')) }.getOrNull()
+        val predej = { web?.evaluateJavascript("onLink(${JSONObject.quote(t)})", null) }
+        if (q == null) { predej(); return } // stránka ukáže, že to není náš kód
+        val id = q.optString("id").take(8).chunked(4).joinToString("-")
+        AlertDialog.Builder(this).setTitle(R.string.sparovat_nadpis)
+            .setMessage(getString(R.string.sparovat_text, q.optString("n").take(60), id))
+            .setPositiveButton(R.string.sparovat) { _, _ -> predej() }
+            .setNegativeButton(R.string.zrusit, null).show()
     }
 
     override fun onResume() {
@@ -131,7 +164,14 @@ class MainActivity : Activity() {
         w.settings.javaScriptEnabled = true
         w.settings.domStorageEnabled = true
         w.settings.allowFileAccess = false
+        stranka = false
         w.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(v: WebView, url: String) {
+                if (v !== web) return
+                stranka = true
+                zeptejSe()
+            }
+
             // Mimo vlastní stránku se nikam nechodí; most níže tak nikdo cizí nedostane.
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 if (a.startsWith(r.url.scheme + "://" + r.url.authority + "/")) return false

@@ -8,6 +8,7 @@ require (
 	github.com/fclairamb/ftpserverlib v0.35.1
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/jlaffaye/ftp v0.2.4
+	github.com/makiuchi-d/gozxing v0.1.1
 	github.com/pkg/sftp v1.13.13
 	github.com/spf13/afero v1.16.1
 	go.etcd.io/bbolt v1.5.1
@@ -30,6 +31,7 @@ require (
 	github.com/jcmturner/gokrb5/v8 v8.4.4 // indirect
 	github.com/jcmturner/rpc/v2 v2.0.3 // indirect
 	github.com/kr/fs v0.1.0 // indirect
+	golang.org/x/xerrors v0.0.0-20200804184101-5ec99f83aff1 // indirect
 )
 
 replace github.com/cloudsoda/go-smb2 => ./third_party/go-smb2

@@ -35,6 +35,12 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   await t.click('#folders >> text=Upravit'); if (await t.inputValue('#fKeep') !== '3') errs.push('Pozastavit vrátilo staré nastavení'); await t.click('#back');
   // Naskenovaný QR musí stránka přijmout odkudkoli a chybu ukázat.
   await t.evaluate(() => window.onQR('nesmysl')); await t.waitForFunction(() => !document.getElementById('msg').hidden && !/Páruji|Uloženo/.test(document.getElementById('msg').textContent)); console.log('vadný QR:', await t.innerText('#msg')); const e4 = errs.findIndex(e => e.includes('status of 400')); if (e4 >= 0) errs.splice(e4, 1); // odmítnutí je tu správně
+  // Skener v prohlížeči: fotka kódu z druhé kopie. Obrázek bez kódu má jen říct, že ho nenašel.
+  await t.click('#bAdd'); console.log('skener:', await t.innerText('#bScan')); const say = async (p, re) => p.waitForFunction(r => new RegExp(r).test(document.getElementById('msg').textContent), re);
+  const pick = async (p, buffer) => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#bScan')]); await c.setFiles({ name: 'kod.png', mimeType: 'image/png', buffer }); };
+  await pick(t, await t.screenshot()); await say(t, 'QR kód nenašel'); const known = errs.findIndex(e => /status of 4/.test(e)); if (known >= 0) errs.splice(known, 1);
+  await a.click('#bAdd'); await a.click('text=Zobrazit kód na tomto zařízení'); await a.waitForSelector('.qr');
+  await pick(t, await a.screenshot()); await say(t, '^Spárováno'); await t.waitForSelector('#home:not([hidden])'); console.log('skener: spárováno z fotky obrazovky'); await a.click('#back');
   // Servery: rclone místo NASu, přidat přes stránku, soubory musí projít oběma směry i skryté.
   const cp = require('child_process');
   if (cp.spawnSync('rclone', ['version']).error) console.log('servery: rclone chybí, PŘESKOČENO'); else {

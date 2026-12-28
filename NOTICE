@@ -9,3 +9,5 @@ Under section 4 of the Apache License 2.0, anyone who distributes this program o
 must keep this notice, including the author and the website above, readable for its users.
 
 third_party/go-smb2 is Copyright (c) 2016 Hiroshi Ioka and keeps its own BSD licence, see third_party/go-smb2/LICENSE.
+QR photo reading uses gozxing, Copyright (c) 2018 Daisuke MAKIUCHI, MIT License, https://github.com/makiuchi-d/gozxing,
+a Go port of ZXing (Apache License 2.0).

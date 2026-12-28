@@ -39,6 +39,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- QR kód „Přidat zařízení“ otevřený foťákem. Android porovnává schéma i podle velikosti písmen, kód ho má velkými. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="SYNCOTUTOM" tools:ignore="AppLinkUrlError" />
+                <data android:scheme="syncotutom" />
+            </intent-filter>
         </activity>
         <service android:name=".SyncService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <receiver android:name=".BootReceiver" android:exported="true">

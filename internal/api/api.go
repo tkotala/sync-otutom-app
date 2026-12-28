@@ -21,6 +21,7 @@ import (
 	"github.com/tkotala/sync-otutom-app/internal/identity"
 	"github.com/tkotala/sync-otutom-app/internal/netpath"
 	"github.com/tkotala/sync-otutom-app/internal/node"
+	"github.com/tkotala/sync-otutom-app/internal/pairing"
 	"rsc.io/qr"
 )
 
@@ -211,6 +212,10 @@ func (s *Server) call(r *http.Request) (any, error) {
 	}
 	if r.URL.Path == "/api/upload" {
 		return nil, s.upload(r)
+	}
+	if r.URL.Path == "/api/qr" { // fotka QR kódu; jen přečíst, páruje až /api/pair
+		text, err := pairing.ReadPhoto(r.Body)
+		return map[string]string{"text": text}, err
 	}
 	var b body
 	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&b); err != nil && err != io.EOF {

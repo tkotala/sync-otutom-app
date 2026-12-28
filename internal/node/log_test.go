@@ -210,3 +210,25 @@ func TestLogStareNastaveni(t *testing.T) {
 		}
 	}
 }
+
+// Kdo vybere přímo složku pojmenovanou jako aplikace, nemá v ní dostat druhou stejnou.
+func TestLogBezZdvojeni(t *testing.T) {
+	d := t.TempDir()
+	for in, want := range map[string]string{filepath.Join(d, "Logy"): filepath.Join(d, "Logy", appName),
+		filepath.Join(d, "Logy", appName):                            filepath.Join(d, "Logy", appName),
+		filepath.Join(d, "sync otutom") + string(filepath.Separator): filepath.Join(d, "sync otutom")} {
+		if got := filepath.Clean(logRoot(in)); got != want {
+			t.Errorf("%s: %s", in, got)
+		}
+	}
+	l, _ := testLogger(t, time.Hour)
+	l.set("A", LogConfig{Dir: filepath.Join(d, appName), Days: 7})
+	l.Log("řádek")
+	l.publish()
+	if m, _ := filepath.Glob(filepath.Join(d, appName, "A *"+logExt)); len(m) != 1 {
+		t.Errorf("log není přímo ve vybrané složce: %v", m)
+	}
+	if _, err := os.Stat(filepath.Join(d, appName, appName)); err == nil {
+		t.Error("vznikla zdvojená složka")
+	}
+}

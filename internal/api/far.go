@@ -1,8 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"regexp"
@@ -36,7 +38,23 @@ func (s *Server) farCall(w http.ResponseWriter, r *http.Request) {
 		reply(w, nil, errors.New("tohle na dálku nejde"))
 		return
 	}
-	code, b, err := s.n.AskFar(r.Context(), id, r.Method, path, r.URL.RawQuery, r.Body, path == "upload")
+	body := io.Reader(r.Body)
+	var acc struct{ Password string }
+	if path == "access" {
+		raw, err := io.ReadAll(io.LimitReader(r.Body, 16<<10))
+		if err != nil {
+			reply(w, nil, err)
+			return
+		}
+		json.Unmarshal(raw, &acc)
+		body = bytes.NewReader(raw)
+	}
+	code, b, err := s.n.AskFar(r.Context(), id, r.Method, path, r.URL.RawQuery, body, path == "upload")
+	if err == nil && code == http.StatusOK && acc.Password != "" { // nové heslo platí i tady, jinak by odsud přestalo jít ovládat
+		if e := s.n.FarPassword(id, acc.Password); e != nil {
+			err = fmt.Errorf("heslo je změněné, ale přihlásit se s ním teď nešlo (%w). Zadej ho u uloženého zařízení přes Upravit", e)
+		}
+	}
 	if err == nil && !json.Valid(b) {
 		err = errors.New("zařízení odpovědělo nečekaně")
 	}

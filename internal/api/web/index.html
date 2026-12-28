@@ -73,6 +73,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer}
 </main>
 <div id="msg" role="status" hidden></div>
 <input type="file" id="file" hidden>
+<input type="file" id="photo" accept="image/*" capture="environment" hidden>
 <script>
 'use strict';
 const CS = !(navigator.language || 'cs').toLowerCase().startsWith('en');
@@ -95,7 +96,7 @@ function el(tag, props, ...kids) {
 }
 const nat = () => far ? undefined : window.SyncNative; // co umí telefon, platí jen pro něj
 async function api(path, data, raw) {
-  if (far && !path.startsWith('far/')) path = 'far/' + far + '/' + path;
+  if (far && !path.startsWith('far/') && path !== 'qr') path = 'far/' + far + '/' + path;
   const o = { headers: { 'X-Token': token } };
   if (raw || data !== undefined) { o.method = 'POST'; o.body = raw || JSON.stringify(data); }
   const r = await fetch('/api/' + path, o);
@@ -222,6 +223,22 @@ function drawHome() {
 
 // Volá aplikace v telefonu po naskenování, ať je otevřené cokoli.
 window.onQR = text => act(async () => { msg(T('Páruji', 'Pairing')); await api('pair', { qr: text }); msg(T('Spárováno', 'Paired')); go('home'); })();
+// Odkaz z foťáku telefonu patří vždy tomuhle telefonu, i když je zrovna otevřené ovládání jiného zařízení.
+window.onLink = async text => { if (far) await control(''); window.onQR(text); };
+// Skener: v aplikaci kamera, v prohlížeči fotka, protože na HTTP prohlížeč živou kameru nepustí. Naskenovaný kód páruje zařízení, které se právě ovládá.
+function scan() { if (window.SyncNative) window.SyncNative.scan(); else { $('photo').value = ''; $('photo').click(); } }
+async function shrink(f) {
+  const i = new Image(), u = URL.createObjectURL(f);
+  try { i.src = u; await i.decode(); } catch (e) { throw new Error(T('Tenhle obrázek nejde otevřít', 'This image cannot be opened')); } finally { URL.revokeObjectURL(u); }
+  const k = Math.min(1, 2000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+}
+$('photo').onchange = act(async () => {
+  const f = $('photo').files[0]; if (!f) return;
+  msg(T('Čtu kód z fotky', 'Reading the code from the photo'));
+  const r = await api('qr', undefined, await shrink(f)); window.onQR(r.text);
+});
 function drawAdd() {
   const show = el('div', { className: 'card' }), code = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', maxLength: 9, id: 'code' });
   const addr = el('input', { type: 'text', autocomplete: 'off', id: 'addr', placeholder: '192.168.43.1' });
@@ -230,11 +247,11 @@ function drawAdd() {
   window.pairNear = id => pair(() => ({ peer: id }))();
   show.append(el('button', { className: 'main', on: act(async () => {
     const c = await api('code', {});
-    show.replaceChildren(el('div', {}, T('Naskenuj na druhém zařízení, nebo tam opiš kód. Platí 5 minut.', 'Scan on the other device or type the code there. Valid for 5 minutes.')),
+    show.replaceChildren(el('div', {}, T('Naskenuj na druhém zařízení (stačí i jeho foťák), nebo tam opiš kód. Platí 5 minut.', 'Scan on the other device (its camera app works too) or type the code there. Valid for 5 minutes.')),
       el('div', { className: 'code' }, c.code.slice(0, 3) + '-' + c.code.slice(3)), el('img', { className: 'qr', alt: 'QR', src: 'data:image/png;base64,' + c.qr }));
   }) }, T('Zobrazit kód na tomto zařízení', 'Show code on this device')));
   $('add').replaceChildren(show, el('div', { className: 'card' },
-    nat() ? el('button', { className: 'main', on: () => nat().scan() }, T('Naskenovat QR', 'Scan QR')) : null,
+    el('button', { className: 'main', id: 'bScan', on: scan }, window.SyncNative ? T('Naskenovat QR', 'Scan QR') : matchMedia('(pointer: coarse)').matches ? T('Vyfotit QR kód', 'Take a photo of the QR code') : T('Načíst QR z obrázku', 'Read QR from an image')),
     el('label', { htmlFor: 'code' }, T('Kód z druhého zařízení', 'Code from the other device')), code, near,
     el('label', { htmlFor: 'addr' }, T('Není v seznamu? Zadej adresu', 'Not listed? Enter its address')), addr,
     el('div', { className: 'row', style: 'margin-top:10px' }, el('button', { on: pair(() => ({ addr: addr.value })) }, T('Spárovat podle adresy', 'Pair by address')))));
