@@ -135,7 +135,7 @@ func TestPojistka(t *testing.T) {
 	if !g.has("B/s/3.txt", "text 3") {
 		t.Fatal("smazalo se i na druhém zařízení")
 	}
-	if l, err := g.f["A"].Gone(); err != nil || l.Count != 20 || len(l.Files) != 20 || l.Files[0].Path != "s/0.txt" || l.Files[0].Size != 6 || l.Bytes != 130 || time.Since(time.UnixMilli(l.Files[0].Mod)) > time.Hour {
+	if l, err := g.f["A"].Gone(); err != nil || l.Count != 20 || len(l.Files) != 20 || l.Files[0].Path != "s/0.txt" || l.Files[0].Size != 6 || l.Bytes != 130 || len(l.Top) != 1 || l.Top[0] != (GoneDir{"s", 20, 130}) || l.From == 0 || l.To < l.From || time.Since(time.UnixMilli(l.Files[0].Mod)) > time.Hour {
 		t.Fatalf("seznam zmizelých: %v %+v", err, l)
 	}
 	if err := g.f["A"].Decide(false); err != nil {
