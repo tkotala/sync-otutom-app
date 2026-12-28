@@ -35,6 +35,7 @@ type Server struct {
 	round   sync.Mutex
 	state   string
 	guard   int
+	gone    *Gone  // které to jsou, k prohlédnutí před rozhodnutím
 	where   string // odkud soubory zmizely
 	allow   bool
 	left    need
@@ -572,29 +573,33 @@ func (r *serverRound) check(plan []*item) error {
 			kept[fmt.Sprint(it.info.Size, it.info.Mod.UnixNano())] = true
 		}
 	}
+	lost, away := &Gone{}, &Gone{} // zmizelé ze serveru a zmizelé odsud
 	for _, it := range plan {
 		if it.b == nil || it.b.Dir {
 			continue
 		}
 		if it.do == actDelHere && !kept[fmt.Sprint(it.b.Size, it.b.Mod)] {
 			here++
+			lost.add(it.p, it.b.Size, it.b.Mod)
 		}
 		if it.do == actDelThere && !kept[string(it.b.Key)] {
 			there++
+			away.add(it.p, it.b.Size, it.b.Mod)
 		}
 	}
 	many := func(n int) bool { return n >= guardMany || n >= guardFiles && n*4 >= total }
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	was := s.guard
-	s.guard = 0
+	s.guard, s.gone = 0, nil
 	if s.allow || !many(here) && !many(there) {
 		return nil
 	}
-	s.guard, s.where = here, "server"
+	s.guard, s.where, s.gone = here, "server", lost
 	if there > here {
-		s.guard, s.where = there, "tady"
+		s.guard, s.where, s.gone = there, "tady", away
 	}
+	s.gone.done()
 	if was != s.guard {
 		s.o.Log("server %s: naráz zmizelo %d souborů z %d (%s), čekám na rozhodnutí", s.o.Name, s.guard, total, s.where)
 	}
@@ -606,7 +611,7 @@ func (s *Server) Decide(remove bool) error {
 	s.mu.Lock()
 	n := s.guard
 	if n > 0 && remove {
-		s.allow, s.guard = true, 0
+		s.allow, s.guard, s.gone = true, 0, nil
 	}
 	s.mu.Unlock()
 	if n == 0 {
@@ -619,7 +624,7 @@ func (s *Server) Decide(remove bool) error {
 		return err
 	}
 	s.mu.Lock()
-	s.guard = 0
+	s.guard, s.gone = 0, nil
 	s.mu.Unlock()
 	return nil
 }

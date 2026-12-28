@@ -478,6 +478,28 @@ func (n *Node) DecideFolder(id string, remove bool) error {
 	return f.Decide(remove)
 }
 
+// GoneFiles ukáže, na které zmizelé soubory se složka nebo server ptá.
+func (n *Node) GoneFiles(id string, server bool) (*folder.Gone, error) {
+	if server {
+		x := n.server(id)
+		if x == nil {
+			return nil, errors.New("neznámý server")
+		}
+		x.mu.Lock()
+		s := x.s
+		x.mu.Unlock()
+		if s == nil {
+			return nil, errors.New("není o čem rozhodovat")
+		}
+		return s.Gone()
+	}
+	f := n.folder(id)
+	if f == nil {
+		return nil, errors.New("neznámá složka")
+	}
+	return f.Gone()
+}
+
 func (n *Node) RescanFolder(id string) {
 	if f := n.folder(id); f != nil {
 		f.Rescan()

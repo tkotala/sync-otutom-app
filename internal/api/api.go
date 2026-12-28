@@ -290,6 +290,8 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.n.RemoveFolder(b.ID)
 	case "/api/folder/decide":
 		return nil, s.n.DecideFolder(b.ID, b.Remove)
+	case "/api/folder/gone", "/api/server/gone":
+		return s.n.GoneFiles(b.ID, r.URL.Path == "/api/server/gone")
 	case "/api/folder/rescan":
 		s.n.RescanFolder(b.ID)
 		return nil, nil

@@ -438,7 +438,13 @@ func TestServerPojistka(t *testing.T) {
 	if err := g.round(); !errors.Is(err, ErrMany) || files(g.here) != 30 || g.s.Status().Guard != 30 || g.s.Status().Where != "server" {
 		t.Fatalf("hromadné smazání: %v %+v", err, g.s.Status())
 	}
+	if l, err := g.s.Gone(); err != nil || l.Count != 30 || l.Files[0].Path != "d/0" || l.Files[0].Size != 7 {
+		t.Fatalf("seznam zmizelých: %v %+v", err, l)
+	}
 	g.ok(g.s.Decide(false))
+	if _, err := g.s.Gone(); err == nil {
+		t.Fatal("po rozhodnutí zůstal seznam")
+	}
 	g.ok(g.round())
 	if files(g.far) != 30 {
 		t.Fatal("soubory se na server nevrátily")

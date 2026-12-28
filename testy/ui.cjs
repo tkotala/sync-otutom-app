@@ -38,6 +38,14 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
   // Tlačítko na kartě, která se po uložení nezměnila, nesmí vrátit předchozí nastavení.
   await t.click('#fPause'); await t.waitForSelector('#fdLive >> text=Pozastaveno'); await t.click('#fPause'); await t.waitForSelector('#fdLive >> text=Hotovo');
   await t.click('#fo_kos'); if (await t.inputValue('#fKeep') !== '3') errs.push('Pozastavit vrátilo staré nastavení'); await t.click('#back');
+  // Hromadné smazání: před rozhodnutím jde prohlédnout, co zmizelo, po podsložkách i po souborech.
+  { const d = path.join(home, 'slozka-b', 'hromada'); for (const x of ['', 'uvnitř']) { fs.mkdirSync(path.join(d, x), { recursive: true }); for (let i = 0; i < 8; i++) fs.writeFileSync(path.join(d, x, `s${i}.txt`), 'x'.repeat(100)); }
+    const id = await t.evaluate(() => state.folders[0].id), n0 = await t.evaluate(() => state.folders[0].files), scan = () => t.evaluate(id => api('folder/rescan', { id }), id);
+    await scan(); await t.waitForFunction(n => state.folders[0].files >= n + 16 && state.folders[0].state === 'hotovo', n0, { timeout: 20000 });
+    fs.rmSync(d, { recursive: true }); await scan(); await t.waitForSelector('#fdLive .bGone', { timeout: 20000 }); await over(t, 'rozhodnutí'); await t.click('#fdLive .bGone');
+    await t.waitForSelector('#gone >> text=16 souborů'); await over(t, 'co zmizelo'); console.log('co zmizelo:', (await t.innerText('#gone')).replace(/\n+/g, ' | ')); await t.click('#gone .r >> nth=1'); await t.waitForSelector('#gonedir >> text=s7.txt'); await over(t, 'co zmizelo v podsložce');
+    if (await t.$$eval('#gonedir .r', x => x.length) !== 8) errs.push('v podsložce není 8 souborů'); await t.click('#back'); await t.waitForSelector('#gone:not([hidden])'); await t.click('#back');
+    t.once('dialog', x => x.accept()); await t.click('#fdLive >> text=Smazat i jinde'); await t.waitForFunction(() => !state.folders[0].guard && state.folders[0].state === 'hotovo', null, { timeout: 20000 }); await t.waitForFunction(() => !document.querySelector('#fdLive .bGone')); }
   // Vzory k vynechání a s kým: každá volba se uloží sama a nesmí změnit ostatní.
   await t.click('#fo_vynechat'); await t.fill('#fIgn', '*.vynech\n'); await over(t, 'co vynechat'); await t.click('#foSave'); await t.waitForSelector('#fo_vynechat >> text=*.vynech');
   await t.click('#fdSet input[type=checkbox] >> nth=0'); await t.waitForFunction(() => !state.folders[0].peers.length); await t.click('#fdSet input[type=checkbox] >> nth=0'); await t.waitForFunction(() => state.folders[0].peers.length === 1);
@@ -117,10 +125,10 @@ const { chromium } = require('playwright'); const [u1, u2] = process.argv.slice(
     // Spárované i ovládané zařízení je v seznamu jednou; ovládání je pak v jeho podrobnosti.
     const spolu = await tel.evaluate(() => state.peers.some(p => farOf(p))), radku = await tel.$$eval('#peers .r .name', (x, j) => x.filter(e => e.textContent === j).length, jmeno); console.log('ovládané je i spárované:', spolu, 'řádků:', radku); if (radku !== (spolu ? 1 : 2)) errs.push('zařízení je v seznamu ' + radku + '×');
     if (spolu) { await peer(tel); await tel.click('#bCtl'); } else { await tel.click('#peers .far'); await over(tel, 'ovládané'); await tel.click('#bCtlGo'); } await tel.waitForSelector('#farBar >> text=Teď ovládáš'); if (await jm(tel) !== jmeno) errs.push('ovládá se jiné zařízení');
-    await tab(tel, 'dev'); await tel.click('#bAdd'); await tel.waitForSelector('#bPair'); if (await tel.$('#bFar')) errs.push('z ovládaného zařízení jde řetězit dál'); await tab(tel, 'home'); await over(tel, 'ovládání');
+    await tab(tel, 'dev'); await tel.click('#bAdd'); await tel.waitForSelector('#bPair'); if (await tel.$('#bFar')) errs.push('z ovládaného zařízení jde řetězit dál'); await tab(tel, 'home'); await over(tel, 'ovládání'); if (await tel.$eval('.farbar', e => getComputedStyle(e).backgroundColor === 'rgb(107, 63, 160)' && document.body.classList.contains('isfar')) !== true) errs.push('ovládání není zvýrazněné');
     await tel.click('#bFolder'); await choose(tel, 'na-dalku'); await tel.fill('#nName', 'Na dálku'); await tel.click('#nSave'); await tel.waitForSelector('#folders >> text=Na dálku'); await srv.evaluate(() => refresh()); await srv.waitForFunction(() => state.folders.some(f => f.name === 'Na dálku'));
     await tab(tel, 'set'); await over(tel, 'nastavení na dálku'); await tel.click('#s_hes'); await over(tel, 'heslo na dálku'); if (await tel.$('#bAccOff')) errs.push('na dálku jde vypnout přístup');
-    await tel.evaluate(() => { document.activeElement.blur(); goBack(); goBack(); goBack(); }); await tel.waitForFunction(j => !far && state && state.name === j, tady); await tel.waitForFunction(n => state.folders.length === n, n0);
+    await tel.evaluate(() => { document.activeElement.blur(); goBack(); goBack(); goBack(); }); await tel.waitForFunction(j => !far && state && state.name === j, tady); await tel.waitForFunction(n => state.folders.length === n, n0); await tel.waitForFunction(() => !document.querySelector('.farbar') && !document.body.classList.contains('isfar'));
     console.log('--- ovládání\n' + await tel.evaluate(() => { go('dev'); return document.getElementById('peers').innerText; })); }
   // Co má jen telefon: Bluetooth a oznámení o běhu. Stránce se podstrčí, co by hlásil Android.
   const m = await b.newContext({ locale: 'cs-CZ', viewport: { width: 340, height: 800 } }); let bt = { max: 20, err: 'nepovoleno' }, zavady = { system: 2 }, nova = {}, zar = {};

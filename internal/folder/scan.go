@@ -107,7 +107,7 @@ func (f *Folder) scan(paths []string) error {
 		}
 	} else if paths[0] == "" {
 		f.mu.Lock()
-		f.guard, f.allow = 0, false
+		f.guard, f.gone, f.allow = 0, nil, false
 		f.mu.Unlock()
 	}
 	if len(s.again) > 0 {
@@ -499,7 +499,7 @@ func (s *scanner) reallyGone(p string) bool {
 
 func (s *scanner) remove(gone []*record) error {
 	f := s.f
-	files, total := 0, int64(0)
+	files, total, list := 0, int64(0), &Gone{}
 	there := map[string]bool{} // smazané na jiném zařízení, tam pojistka už rozhodla
 	for _, r := range gone {
 		if f.abroad(r.Path) {
@@ -512,10 +512,12 @@ func (s *scanner) remove(gone []*record) error {
 			// Přesun a přejmenování mazání není: stejný obsah leží jinde ve složce.
 			if now := get(tx, r.Path); r.file() && now != nil && !there[r.Path] && !slices.ContainsFunc(f.same(tx, now.key(), r.Path), func(q string) bool { return !s.reallyGone(q) }) {
 				files++
+				list.add(r.Path, now.Size, now.Mod)
 			}
 		}
 		return nil
 	})
+	list.done()
 	f.mu.Lock()
 	if time.Since(f.goneAt) > 10*time.Minute { // pomalé mazání po částech se sčítá
 		f.goneAt, f.goneN = time.Now(), 0
@@ -523,9 +525,9 @@ func (s *scanner) remove(gone []*record) error {
 	all := files + f.goneN
 	stop := files > 0 && !f.allow && (all >= guardMany || all >= guardFiles && int64(all)*4 >= total+int64(f.goneN))
 	if stop {
-		f.guard = files
+		f.guard, f.gone = files, list
 	} else {
-		f.guard, f.goneN = 0, all
+		f.guard, f.gone, f.goneN = 0, nil, all
 	}
 	if f.allow {
 		f.goneN = 0
@@ -596,7 +598,7 @@ func (f *Folder) Decide(remove bool) error {
 	if remove {
 		f.o.Log("složka %s: mazání %d souborů potvrzeno", f.cfg().Name, n)
 		f.mu.Lock()
-		f.allow, f.guard = true, 0
+		f.allow, f.guard, f.gone = true, 0, nil
 		f.mu.Unlock()
 		f.queueScan("")
 		return nil
@@ -605,7 +607,7 @@ func (f *Folder) Decide(remove bool) error {
 		return err
 	}
 	f.mu.Lock()
-	f.guard = 0
+	f.guard, f.gone = 0, nil
 	f.mu.Unlock()
 	f.o.Log("složka %s: zmizelé soubory se obnoví z ostatních zařízení", f.cfg().Name)
 	f.Rescan()

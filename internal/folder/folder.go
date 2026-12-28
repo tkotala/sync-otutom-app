@@ -158,6 +158,7 @@ type Folder struct {
 	hashed   int64  // kolik souborů už tohle porovnání přečetlo
 	err      string // proč složka stojí
 	guard    int    // kolik souborů naráz zmizelo; čeká na rozhodnutí
+	gone     *Gone  // které to jsou, k prohlédnutí před rozhodnutím
 	allow    bool   // uživatel mazání potvrdil
 	goneN    int    // smazáno za posledních 10 minut
 	goneAt   time.Time
