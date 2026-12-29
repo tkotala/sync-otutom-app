@@ -5,7 +5,7 @@
     <string name="spoustim">Käynnistetään</string>
     <string name="uvod">Ennen kuin aloitamme, salli:</string>
     <string name="soubory">1. Pääsy tiedostoihin</string>
-    <string name="soubory_proc">Sovellus synkronoi vain kansiot, jotka lisäät siihen. Vastaanotetut tiedostot tallennetaan kansioon “Sync OtuTom” ja lokit kansioon Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Sovellus lukee lisäämissäsi kansioissa olevia tiedostoja ja lähettää ne pariliitetyille laitteillesi ja tallennustiloihin, myös silloin, kun se on suljettu. Ne eivät koskaan päädy meille. Vastaanotetut tiedostot tallennetaan ”Sync OtuTom” -kansioon ja lokit kansioon Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Ilmoitukset</string>
     <string name="oznameni_proc">Näyttää, että sovellus on käynnissä ja mitä se tekee.</string>
     <string name="baterie">3. Toiminta näyttö sammutettuna</string>

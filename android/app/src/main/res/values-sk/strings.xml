@@ -5,7 +5,7 @@
     <string name="spoustim">Spúšťam</string>
     <string name="uvod">Než začneme, povoľ prosím:</string>
     <string name="soubory">1. Prístup k súborom</string>
-    <string name="soubory_proc">Aplikácia synchronizuje len priečinky, ktoré do nej sám pridáš. Prijaté súbory ukladá do priečinka „Sync OtuTom“ a logy do Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Aplikácia číta súbory v priečinkoch, ktoré do nej sám pridáš, a posiela ich na tvoje spárované zariadenia a úložiská, aj keď je zavretá. K nám sa nedostanú. Prijaté súbory ukladá do priečinka „Sync OtuTom“ a logy do Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Oznámenia</string>
     <string name="oznameni_proc">Ukazuje, že aplikácia beží a čo práve robí.</string>
     <string name="baterie">3. Beh so zhasnutou obrazovkou</string>

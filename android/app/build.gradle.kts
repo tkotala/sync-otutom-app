@@ -18,7 +18,8 @@ android {
     // direct = web, GitHub, Quick Share; play = Obchod Play (stejný název i klíč, bez vlastních aktualizací a Shizuku), viz docs/play/README.md
     flavorDimensions += "cesta"
     productFlavors {
-        create("direct") { dimension = "cesta" }
+        // Verze z webu má číslo vždy o 1 000 000 vyšší než ta z Play, jinak by ji Play mohl přepsat (docs/play/README.md). Po prvním vydání už NEJDE snížit.
+        create("direct") { dimension = "cesta"; versionCode = 1_000_000 + (System.getenv("CISLO") ?: "1").toInt() }
         create("play") { dimension = "cesta" }
     }
     signingConfigs {

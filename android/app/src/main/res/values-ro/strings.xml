@@ -5,7 +5,7 @@
     <string name="spoustim">Se pornește</string>
     <string name="uvod">Înainte să începem, te rog să permiți:</string>
     <string name="soubory">1. Acces la fișiere</string>
-    <string name="soubory_proc">Aplicația sincronizează doar dosarele pe care le adaugi. Fișierele primite se salvează în dosarul „Sync OtuTom”, iar jurnalele în Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Aplicația citește fișierele din dosarele pe care le adaugi și le trimite pe dispozitivele tale asociate și în stocarea ta, chiar și când este închisă. Nu ajung niciodată la noi. Fișierele primite sunt salvate în dosarul „Sync OtuTom”, iar jurnalele în Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notificări</string>
     <string name="oznameni_proc">Arată că aplicația rulează și ce face.</string>
     <string name="baterie">3. Rulare cu ecranul stins</string>

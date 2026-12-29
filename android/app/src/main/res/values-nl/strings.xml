@@ -5,7 +5,7 @@
     <string name="spoustim">Starten</string>
     <string name="uvod">Voordat we beginnen, geef eerst toestemming voor:</string>
     <string name="soubory">1. Bestandstoegang</string>
-    <string name="soubory_proc">De app synchroniseert alleen de mappen die je toevoegt. Ontvangen bestanden worden opgeslagen in de map “Sync OtuTom” en logboeken in Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">De app leest bestanden in de mappen die je toevoegt en stuurt ze naar je gekoppelde apparaten en opslag, zelfs als de app gesloten is. Ze komen nooit bij ons terecht. Ontvangen bestanden worden opgeslagen in de map “Sync OtuTom” en logboeken in Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Meldingen</string>
     <string name="oznameni_proc">Laat zien dat de app actief is en wat hij doet.</string>
     <string name="baterie">3. Actief met het scherm uit</string>

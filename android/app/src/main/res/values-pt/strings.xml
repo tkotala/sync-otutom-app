@@ -5,7 +5,7 @@
     <string name="spoustim">A iniciar</string>
     <string name="uvod">Antes de começarmos, permite o seguinte:</string>
     <string name="soubory">1. Acesso a ficheiros</string>
-    <string name="soubory_proc">A aplicação só sincroniza as pastas que adicionas. Os ficheiros recebidos são guardados na pasta “Sync OtuTom” e os registos em Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">A aplicação lê os ficheiros nas pastas que adicionas e envia-os para os teus dispositivos emparelhados e para o armazenamento, mesmo quando está fechada. Nunca chegam a nós. Os ficheiros recebidos são guardados na pasta «Sync OtuTom» e os registos em Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notificações</string>
     <string name="oznameni_proc">Mostra que a aplicação está em execução e o que está a fazer.</string>
     <string name="baterie">3. Execução com o ecrã desligado</string>

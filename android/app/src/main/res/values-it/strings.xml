@@ -5,7 +5,7 @@
     <string name="spoustim">Avvio</string>
     <string name="uvod">Prima di iniziare, consenti:</string>
     <string name="soubory">1. Accesso ai file</string>
-    <string name="soubory_proc">L’app sincronizza solo le cartelle che aggiungi. I file ricevuti vengono salvati nella cartella “Sync OtuTom” e i log in Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">L’app legge i file nelle cartelle che aggiungi e li invia ai tuoi dispositivi associati e ai tuoi spazi di archiviazione, anche quando è chiusa. Non arrivano mai a noi. I file ricevuti vengono salvati nella cartella “Sync OtuTom” e i log in Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notifiche</string>
     <string name="oznameni_proc">Mostra che l’app è in esecuzione e cosa sta facendo.</string>
     <string name="baterie">3. Esecuzione a schermo spento</string>

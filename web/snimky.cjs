@@ -4,7 +4,8 @@
 const fs = require('fs'), path = require('path'), H = process.env.HOME;
 const { chromium } = require(process.env.PLAYWRIGHT || H + '/.cache/sync-otutom-sestaveni/pw/node_modules/playwright');
 const [kam, ...jazyky] = process.argv.slice(2), D = __dirname, J = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-const page = fs.readFileSync(D + '/../internal/api/web/index.html', 'utf8'), W = 390, V = 690, MB = 1e6;
+const page = fs.readFileSync(D + '/../internal/api/web/index.html', 'utf8'), MB = 1e6;
+const PLAY = process.env.PLAY, [W, V, S] = { telefon: [360, 640, 3], tablet: [720, 1280, 2] }[PLAY] || [390, 690, 2]; // PLAY=telefon|tablet: PNG 9:16 pro Obchod Play, jen světlé, bez mezipaměti
 const T0 = Date.parse('2026-08-14T10:00:00Z');
 function stav(t) {
   const ids = ['pc', 'srv', 'tab'], nm = [t.demo_pc, t.demo_srv, t.demo_tab];
@@ -24,16 +25,17 @@ function stav(t) {
     if (k !== 'cs' && k !== 'en' && !lang.texts) lang.code = 'en';
     const html = page.replace(/\/\*JAZYK\*\/.*?\/\*KONEC\*\//, () => JSON.stringify(lang)), st = stav(t);
     const otisk = require('crypto').createHash('sha256').update(JSON.stringify([chrom, skript, html, t])).digest('hex').slice(0, 24), ulozene = `${sklad}/${k}-${otisk}`, me = [];
-    if (fs.existsSync(ulozene)) { fs.cpSync(ulozene, kam, { recursive: true }); zeSkladu++; continue; }
+    if (!PLAY && fs.existsSync(ulozene)) { fs.cpSync(ulozene, kam, { recursive: true }); zeSkladu++; continue; }
     let vada = 0;
     const gone = { count: 214, bytes: 640 * MB, files: [], top: [{ path: t.demo_trip, count: 168, bytes: 590 * MB }, { path: t.demo_family, count: 46, bytes: 50 * MB }], kinds: { foto: 168, dokument: 46 }, from: T0 - 60 * 864e5, to: T0 };
-    for (const barva of ['light', 'dark']) {
-      const c = await b.newContext({ colorScheme: barva, viewport: { width: W, height: V }, deviceScaleFactor: 2 }), p = await c.newPage();
+    for (const barva of PLAY ? ['light'] : ['light', 'dark']) {
+      const c = await b.newContext({ colorScheme: barva, viewport: { width: W, height: V }, deviceScaleFactor: S }), p = await c.newPage();
       p.on('pageerror', e => { zle++; vada++; console.log(k, 'CHYBA', e.message); });
       await p.route('**/*', r => { const u = r.request().url(); return u.includes('/api/') ? r.fulfill({ json: u.endsWith('state') ? st : u.endsWith('gone') ? gone : {} }) : r.fulfill({ contentType: 'text/html', body: html }); });
       await p.goto('http://localhost/#t'); await p.waitForSelector('#folders .r');
       const foto = async n => { await p.waitForTimeout(250);
         const o = await p.evaluate(() => [document.documentElement.scrollWidth - innerWidth, /undefined|\[object|\bNaN\b|\bnull\b/.test(document.querySelector('main').innerText)]); if (o[0] > 0 || o[1]) { zle++; vada++; console.log(k, n, 'přetéká nebo divný text', o); }
+        if (PLAY) { await p.screenshot({ path: `${kam}/${k}-${PLAY}-${n}.png` }); return; }
         const png = (await p.screenshot()).toString('base64');
         const w = await pr.evaluate(async d => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', .86); }, png);
         const jm = `${k}-${n}${barva === 'dark' ? '-tma' : ''}.webp`; me.push(jm); fs.writeFileSync(`${kam}/${jm}`, Buffer.from(w.split(',')[1], 'base64')); };
@@ -43,7 +45,7 @@ function stav(t) {
       st.folders[1].state = 'rozhodnout'; await p.evaluate(async () => { await refresh(); go('home'); go('fd', 'docs'); }); await p.waitForSelector('.goneSum'); await foto('2'); st.folders[1].state = 'hotovo';
       await c.close();
     }
-    if (!vada) { const d = `${ulozene}.${process.pid}`; fs.mkdirSync(d, { recursive: true }); for (const jm of me) fs.copyFileSync(`${kam}/${jm}`, `${d}/${jm}`); fs.renameSync(d, ulozene); }
+    if (!vada && !PLAY) { const d = `${ulozene}.${process.pid}`; fs.mkdirSync(d, { recursive: true }); for (const jm of me) fs.copyFileSync(`${kam}/${jm}`, `${d}/${jm}`); fs.renameSync(d, ulozene); }
   } }));
   await b.close(); console.log('obrázky', jazyky.join(' '), 'ze skladu', zeSkladu, 'vadných', zle); process.exit(zle ? 1 : 0);
 })().catch(e => { console.log(e); process.exit(1); });

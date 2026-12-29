@@ -550,7 +550,8 @@ function aboutCard() {
   const a = (href, text) => el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
   return el('div', { className: 'card' }, el('div', {}, T('Verze {0}', 'Version {0}', state.update.mine)),
     el('div', {}, T('Autor', 'Author') + ': ', a('https://otutom.com/', 'OtuTom'), ' · Web: ', a('https://sync.otutom.com/', 'sync.otutom.com')),
-    el('div', { className: 'dim' }, T('Otevřený kód pod licencí Apache 2.0', 'Open source, Apache 2.0 licence') + ': ', a('https://github.com/tkotala/sync-otutom-app', 'GitHub')));
+    el('div', { className: 'dim' }, T('Otevřený kód pod licencí Apache 2.0', 'Open source, Apache 2.0 licence') + ': ', a('https://github.com/tkotala/sync-otutom-app', 'GitHub')),
+    el('div', {}, a('https://sync.otutom.com/' + (LOC === 'en' ? '' : LOC + '/') + 'privacy/', T('Ochrana soukromí', 'Privacy'))));
 }
 function updateCard() {
   const u = state.update, ok = u.checked && !u.err;

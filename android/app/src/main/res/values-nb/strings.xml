@@ -5,7 +5,7 @@
     <string name="spoustim">Starter</string>
     <string name="uvod">Før vi begynner, vennligst tillat:</string>
     <string name="soubory">1. Filtilgang</string>
-    <string name="soubory_proc">Appen synkroniserer bare mappene du legger til. Mottatte filer lagres i mappen «Sync OtuTom» og loggene i Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Appen leser filer i mappene du legger til og sender dem til de parede enhetene dine og lagringen din, også når den er lukket. De når aldri oss. Mottatte filer lagres i mappen «Sync OtuTom», og loggene i Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Varsler</string>
     <string name="oznameni_proc">Viser at appen kjører og hva den gjør.</string>
     <string name="baterie">3. Kjøring med skjermen av</string>

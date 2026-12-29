@@ -2,7 +2,7 @@
 """Sestaví sync.otutom.com. Použití: stavba.py <složka s instalačkami> <kam>
 Instalačky: jeden .apk a sync-otutom-windows-amd64.exe, -linux-amd64, -linux-arm64. Verze se bere z názvu .apk
 („Sync OtuTom (2026-12-25 13.30 abc1234).apk“) a musí být i uvnitř ostatních programů. Adresu veřejného kódu dává proměnná REPO."""
-import base64, datetime, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile
+import base64, datetime, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 D = os.path.dirname(os.path.abspath(__file__))
 ZDROJ, KAM = sys.argv[1:3]
 WEB = 'https://sync.otutom.com'
@@ -11,6 +11,8 @@ PODPIS = 'a44aad563b16805178f3d1e67bf35b6db93a96b2d009a480dbd543ee653b13c8'
 JAZYKY = [(k, n) for k, n in (('en', 'English'), ('cs', 'Čeština'), ('da', 'Dansk'), ('de', 'Deutsch'), ('es', 'Español'), ('fr', 'Français'), ('it', 'Italiano'), ('nl', 'Nederlands'),
           ('no', 'Norsk'), ('pl', 'Polski'), ('pt', 'Português'), ('ro', 'Română'), ('sk', 'Slovenčina'), ('fi', 'Suomi'), ('sv', 'Svenska')) if os.path.exists(f'{D}/texty/{k}.json') and k in os.environ.get('JAZYKY', k).split()]
 e = html.escape
+TURNSTILE = os.environ.get('TURNSTILE', '0x4AAAAAAFA4QCrO4rJiGOlE')  # společný widget hostingu; náhled: zkušební klíč Cloudflare
+SOUKROMI = '2026-12-29'  # poslední změna zásad soukromí
 OVERENO = '2026-12-28'  # kdy se naposledy ověřilo srovnání; při změně tvrzení ověřit u zdrojů znovu
 ZDROJE = (('Syncthing: FAQ', 'https://docs.syncthing.net/users/faq.html'), ('Syncthing: File Versioning', 'https://docs.syncthing.net/users/versioning.html'),
           ('Syncthing: Relaying', 'https://docs.syncthing.net/users/relaying.html'), ('Syncthing: Untrusted Devices', 'https://docs.syncthing.net/users/untrusted.html'),
@@ -30,12 +32,16 @@ def datum(k, d):
     return f'{x}. {m}. {r}' if k == 'cs' else d
 cesta = lambda k, s='': ('/' if k == 'en' else f'/{k}/') + (s and s + '/')
 STRANKY = ('', 'features', 'download', 'compare', 'help', 'news')  # stejné adresy ve všech jazycích
+PILULKY = (*(('github',) if REPO else ()), 'contact')  # stránky mimo nabídku, v hlavičce vpravo
+PATICKA = ('privacy',)  # odkaz jen v patičce; na adresu vede i aplikace, neměnit
 
 apk, = glob.glob(f'{ZDROJ}/*.apk')
 verze = re.search(r'\((\d{4}-\d\d-\d\d \d\d\.\d\d [0-9a-f]{7})\)', os.path.basename(apk)).group(1)
 usek = verze.replace(' ', '-')
 shutil.copytree(f'{D}/pevne', KAM, dirs_exist_ok=True)
 shutil.copy(f'{D}/../instalace.sh', KAM)
+shutil.copytree(f'{D}/formular', f'{KAM}/formular', dirs_exist_ok=True, ignore=shutil.ignore_patterns('nastaveni*.php', 'limit.json', '.gitignore', '*.md'))  # společný základ z webu Notes OtuTom, neupravovat tady
+FORMJS = '/formular/formular.js?' + hashlib.sha256(open(f'{D}/formular/formular.js', 'rb').read()).hexdigest()[:8]
 os.makedirs(f'{KAM}/stahnout', exist_ok=True)
 subprocess.run(['node', f'{D}/snimky.cjs', f'{KAM}/obr', *[k for k, _ in JAZYKY]], check=True)
 soubory = {}
@@ -70,7 +76,11 @@ a{color:var(--acc)}a:focus-visible,summary:focus-visible{outline:3px solid var(-
 .top{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px;font-weight:650;font-size:18px}
 .top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.top img{width:32px;height:32px}
 header.top{flex-wrap:wrap;gap:6px 28px;padding-bottom:10px}nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:0}
-nav li a,nav li a[aria-current]{display:block;padding:9px 0;font-size:16px;font-weight:500;border-bottom:3px solid transparent}nav li a:hover{color:var(--acc)}nav li a[aria-current]{border-color:var(--acc);font-weight:650}
+nav li a,nav li a[aria-current]{display:block;padding:9px 0;font-size:16px;font-weight:500;border-bottom:3px solid transparent}nav li a:hover,.pil a:hover{color:var(--acc)}nav li a[aria-current]{border-color:var(--acc);font-weight:650}
+nav{order:3;flex:1 0 100%}.pil{order:2;display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}.pil a{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px;font-weight:600}.pil a[aria-current]{border-color:var(--acc);color:var(--acc)}
+.tl{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}.btn.dr{background:none;color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.formular{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}.formular label{font-weight:650;margin-top:12px}.formular p{margin:0}.formular select,.formular textarea,.formular input{font:inherit;color:inherit;background:var(--bg);width:100%;min-height:50px;padding:11px 14px;border:1px solid var(--dim);border-radius:12px}.formular textarea{resize:vertical}.formular :focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.cf-turnstile{margin:16px 0 8px;min-height:65px}.formular .btn{align-self:flex-start;border:0;font:inherit;font-weight:650;cursor:pointer}.formular .btn:disabled{opacity:.6;cursor:wait}.formular .dobre,.formular .spatne{padding:12px 16px;border-radius:12px;background:var(--soft)}.formular .spatne{background:var(--warn);border:1px solid var(--warnl)}
 h1.s{font-size:clamp(30px,5vw,42px);margin:0}.uv{padding-top:32px;padding-bottom:32px}.uv .lead{margin:14px 0 0}
 .hero{display:grid;gap:28px;padding-top:20px;padding-bottom:44px}
 h1{font-size:clamp(32px,6.4vw,54px);line-height:1.1;letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance}
@@ -106,6 +116,7 @@ ol.n{margin:0 0 20px;padding-left:24px}ol.n li{margin:0 0 8px;padding-left:4px}.
 @media (max-width:759px){thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody,tr,th,td{display:block}tbody th{width:auto;border:0;padding:18px 0 4px;font-size:18px}td{border:0;padding:3px 0}td:before{content:attr(data-p) ": ";color:var(--dim);font-weight:400}tr{border-bottom:1px solid var(--line);padding-bottom:14px}}
 footer{padding:32px 0 48px;border-top:1px solid var(--line)}footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:0 0 12px}
 footer li a{display:inline-block;padding:9px 0}[aria-current]{font-weight:700;color:inherit;text-decoration:none}
+@media (min-width:1000px){nav{order:1;flex:1 1 0}}
 @media (min-width:760px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding-top:36px;padding-bottom:64px}ol.k{grid-template-columns:repeat(3,1fr)}ol.k li{padding:52px 0 0}.obr{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:0;padding:0}.f,.d{grid-template-columns:1fr 1fr}section{padding:60px 0}}
 @media (prefers-reduced-motion:no-preference){.jde{stroke-dasharray:2 11;animation:jde 1.4s linear infinite}@keyframes jde{to{stroke-dashoffset:-26}}}
 """.strip()
@@ -119,10 +130,37 @@ def obrazek(t):
 <rect x="32" y="196" width="92" height="126" rx="14" {st}/>{slozka(55, 226, .82)}<text x="78" y="288" text-anchor="middle" font-size="14" fill="var(--fg)">{e(t['folder'])}</text>
 <rect x="312" y="206" width="146" height="108" rx="12" {st}/>{slozka(356, 226, 1)}<text x="385" y="294" text-anchor="middle" font-size="14" fill="var(--fg)">{e(t['folder'])}</text></svg>"""
 
+def github(k, t):
+    # rozepsané hlášení: GitHub ho předvyplní, nadpisy jsou v jazyce stránky
+    nove = f"{REPO}/issues/new?" + urllib.parse.urlencode({'body': '\n\n'.join(f'**{x}**' + '\n' for x in t['gh_form'].split('|'))}, quote_via=urllib.parse.quote)
+    kroky = lambda p, n: '<ol class="n">' + ''.join(f"<li>{e(t[f'{p}{i}'])}</li>" for i in range(1, n + 1)) + '</ol>'
+    return f"""<div class="w uv"><h1 class="s">{e(t['gh_h'])}</h1><p class="lead">{e(t['gh_t'])}</p><div class="tl"><a class="btn" href="{e(nove)}">{e(t['gh_new'])}</a><a class="btn dr" href="{REPO}">{e(t['open_a'])}</a></div></div>
+<section class="on"><div class="w cl"><p class="note">{e(t['gh_pub'])}</p><h2>{e(t['gh_bug_h'])}</h2>{kroky('gh_bug', 4)}<p><a href="{REPO}/issues">{e(t['gh_list'])}</a></p>
+<h2>{e(t['gh_idea_h'])}</h2><p>{e(t['gh_idea'])}</p><h2>{e(t['gh_fix_h'])}</h2>{kroky('gh_fix', 4)}<h2>{e(t['gh_none_h'])}</h2><p>{e(t['gh_none'])} <a href="{cesta(k, 'contact')}">{e(t['nav_contact'])}</a></p></div></section>"""
+
+def kontakt(k, t):
+    stavy = ''.join(f' data-{a}="{e(t["con_" + b])}"' for a, b in (('ok', 'ok'), ('vstup', 'in'), ('overeni', 'bot'), ('limit', 'lim'), ('chyba', 'err')))
+    volby = ''.join(f'<option value="{a}">{e(t["con_" + b])}</option>' for a, b in (('chyba', 'bug'), ('vylepseni', 'idea'), ('zpetna-vazba', 'fb'), ('jine', 'other')))
+    return f"""<div class="w uv"><h1 class="s">{e(t['nav_contact'])}</h1><p class="lead">{e(t['con_t'])}</p></div>
+<section class="on"><div class="w cl"><form id="kontakt" class="formular" method="post" action="/formular/odesli.php"{stavy}><input type="hidden" name="jazyk" value="{k}">
+<label for="k1">{e(t['con_subj'])}</label><select id="k1" name="predmet">{volby}</select>
+<label for="k2">{e(t['con_msg'])}</label><p class="dim" id="k2r">{e(t['con_tip'])}</p><textarea id="k2" name="zprava" rows="7" required minlength="10" maxlength="5000" aria-describedby="k2r"></textarea>
+<label for="k3">{e(t['con_mail'])}</label><input id="k3" name="email" type="email" maxlength="200" autocomplete="email">
+<div class="cf-turnstile" data-sitekey="{TURNSTILE}" data-action="kontakt" data-language="{'nb' if k == 'no' else k}" data-size="flexible" data-theme="auto"></div>
+<noscript><p class="spatne">{e(t['con_js'])}</p></noscript><button class="btn">{e(t['con_send'])}</button><p id="kontakt-stav" role="status" tabindex="-1" hidden></p></form>
+<p class="dim">{e(t['con_use'])}</p><p class="dim">{e(t['con_priv'])}</p></div></section>
+<script src="{FORMJS}"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>"""
+
+def soukromi(k, t):
+    dily = ''.join(f'<h2>{e(t[f"pr{i}_h"])}</h2><p>{e(t[f"pr{i}"])}</p>' for i in range(1, 10))
+    return f'''<div class="w uv"><h1 class="s">{e(t['pr_h'])}</h1><p class="lead">{e(t['pr_t'])}</p></div>
+<section class="on"><div class="w cl">{dily}<h2>{e(t['pr_con_h'])}</h2><p>{e(t['pr_con'])} <a href="{cesta(k, 'contact')}">{e(t['nav_contact'])}</a></p><p class="dim">{e(t['pr_date'].replace('{datum}', datum(k, SOUKROMI)))}</p></div></section>'''
+
 def stranka(k, t, telo, titul, s='', rob='', clanek=None):
     popis = clanek['popis'][0] if clanek else t[s + '_d'] if s else t['desc']
     adr = f"/news/{clanek['id']}/" if clanek else cesta(k, s)  # článek je jen anglicky, jazyky v patičce vedou na seznam novinek
     menu = ''.join(f'<li><a href="{cesta(k, x)}"{(" aria-current=true" if clanek else " aria-current=page") if x == s and not rob else ""}>{e(t["nav_" + (x or "home")])}</a></li>' for x in STRANKY)
+    pil = ''.join(f'<a href="{cesta(k, x)}"{" aria-current=page" if x == s else ""}>{e(t["nav_" + x])}</a>' for x in PILULKY)
     alt = '' if rob else f'<link rel="canonical" href="{WEB}{adr}">\n' if clanek else ''.join(f'<link rel="alternate" hreflang="{x}" href="{WEB}{cesta(x, s)}">\n' for x, _ in JAZYKY) + f'<link rel="alternate" hreflang="x-default" href="{WEB}{cesta("en", s)}">\n<link rel="canonical" href="{WEB}{cesta(k, s)}">\n'
     if s == 'news': alt += f'<link rel="alternate" type="application/rss+xml" title="Sync OtuTom" href="{WEB}/news/feed.xml">\n'
     jaz = ''.join(f'<li><a href="{cesta(x, s)}" hreflang="{x}" lang="{x}"{" aria-current=page" if x == k and not rob and not clanek else ""}>{n}</a></li>' for x, n in JAZYKY)
@@ -142,9 +180,9 @@ def stranka(k, t, telo, titul, s='', rob='', clanek=None):
 {'' if rob or s not in ('', 'download') else f'<script type="application/ld+json">{ld}</script>'}
 </head>
 <body>
-<header class="w top"><a href="{cesta(k)}"><img src="/favicon.svg" alt="" width="32" height="32">Sync OtuTom</a><nav aria-label="{e(t['nav'])}"><ul>{menu}</ul></nav></header>
+<header class="w top"><a href="{cesta(k)}"><img src="/favicon.svg" alt="" width="32" height="32">Sync OtuTom</a><nav aria-label="{e(t['nav'])}"><ul>{menu}</ul></nav>{pil and f'<div class="pil">{pil}</div>'}</header>
 <main>{telo}</main>
-<footer><div class="w"><ul aria-label="{e(t['lang'])}">{jaz}</ul><p class="dim"><a href="https://otutom.com/">{e(t['foot'])}</a></p></div></footer>
+<footer><div class="w"><ul aria-label="{e(t['lang'])}">{jaz}</ul><p class="dim"><a href="https://otutom.com/">{e(t['foot'])}</a>{''.join(f' · <a href="{cesta(k, x)}">{e(t["nav_" + x])}</a>' for x in PATICKA)}</p></div></footer>
 <script src="https://admin.otutom.com/oznameni.js" defer></script>
 </body>
 </html>
@@ -179,6 +217,8 @@ sha256sum Sync-OtuTom-{usek}-amd64.linux</code></pre><p>{e(t['sig_t'])}</p><p><c
         'help': h1('nav_help') + oddil(f"""<h2>{e(t['how_h'])}</h2><ol class="k">{''.join(f'<li><h3>{e(t[f"how{i}_h"])}</h3><p>{e(t[f"how{i}"])}</p></li>' for i in (1, 2, 3))}</ol><p class="dal">{stah}</p>""", True)
             + oddil(f"""<h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 6))}"""),
         'news': h1('news_h') + oddil(f"""<dl class="nov">{''.join(f'<div><dt>{datum(k, d)}</dt><dd>{e(t[n])}<br><a href="/news/{c["id"]}/"{"" if k == "en" else " hreflang=en lang=en"}>{e(c["title"])}</a></dd></div>' for (d, n), c in zip(NOVINKY, CLANKY))}</dl>""", True),
+        'contact': kontakt(k, t), 'privacy': soukromi(k, t),
+        **({'github': github(k, t)} if REPO else {}),
     }
 
 for k, _ in JAZYKY:
@@ -187,7 +227,7 @@ for k, _ in JAZYKY:
     if chybi: sys.exit(f'{k}: nepřeložené texty: {len(chybi)}, např. {chybi[:4]}')
     for s, telo in uvod(k, t).items():
         os.makedirs(KAM + cesta(k, s), exist_ok=True)
-        nadpis = t[{'features': 'feat_h', 'download': 'dl_h', 'compare': 'cmp_h', 'help': 'nav_help', 'news': 'news_h'}[s]] + ' – Sync OtuTom' if s else t['title']
+        nadpis = t[{'features': 'feat_h', 'download': 'dl_h', 'compare': 'cmp_h', 'help': 'nav_help', 'news': 'news_h', 'github': 'gh_h', 'contact': 'nav_contact', 'privacy': 'pr_h'}[s]] + ' – Sync OtuTom' if s else t['title']
         open(f'{KAM}{cesta(k, s)}index.html', 'w').write(stranka(k, t, telo, nadpis, s))
     if k == 'en':
         for c in CLANKY:
@@ -200,5 +240,5 @@ for k, _ in JAZYKY:
         open(f'{KAM}/news/feed.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Sync OtuTom</title><link>{WEB}/news/</link><description>{e(t["news_d"])}</description><language>en</language><atom:link href="{WEB}/news/feed.xml" rel="self" type="application/rss+xml"/>\n{polozky}</channel></rss>\n')
         open(f'{KAM}/404.html', 'w').write(stranka(k, t, f'<div class="w hero"><div><h1>{e(t["nf"])}</h1><p><a class="btn" href="/">{e(t["nf_a"])}</a></p></div></div>', t['nf'], rob='<meta name="robots" content="noindex">'))
 den = verze[:10]
-open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k, s)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY for s in STRANKY) + ''.join(f'<url><loc>{WEB}/news/{c["id"]}/</loc><lastmod>{c["den"]}</lastmod></url>\n' for c in CLANKY) + '</urlset>\n')
+open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k, s)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY for s in (*STRANKY, *PILULKY, *PATICKA)) + ''.join(f'<url><loc>{WEB}/news/{c["id"]}/</loc><lastmod>{c["den"]}</lastmod></url>\n' for c in CLANKY) + '</urlset>\n')
 print(verze, 'jazyky', *[k for k, _ in JAZYKY], 'kód', REPO or 'zatím ne')

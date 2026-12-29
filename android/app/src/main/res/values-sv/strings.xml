@@ -5,7 +5,7 @@
     <string name="spoustim">Startar</string>
     <string name="uvod">Innan vi börjar, tillåt:</string>
     <string name="soubory">1. Filåtkomst</string>
-    <string name="soubory_proc">Appen synkroniserar bara mappar som du lägger till. Mottagna filer sparas i mappen ”Sync OtuTom” och loggarna i Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Appen läser filer i mapparna som du lägger till och skickar dem till dina parkopplade enheter och din lagring, även när den är stängd. De når aldrig fram till oss. Mottagna filer sparas i mappen ”Sync OtuTom” och loggar i Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Aviseringar</string>
     <string name="oznameni_proc">Visar att appen körs och vad den gör.</string>
     <string name="baterie">3. Körning med skärmen avstängd</string>

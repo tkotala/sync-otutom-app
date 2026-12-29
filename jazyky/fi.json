@@ -228,6 +228,7 @@
   "Pick it on this device and choose who to share it with": "Valitse se tällä laitteella ja päätä, kenen kanssa jaat sen",
   "Preparing the installation": "Valmistellaan asennusta",
   "Preparing {0}": "Valmistellaan {0}",
+  "Privacy": "Tietosuoja",
   "Private key; its passphrase goes to Password": "Yksityinen avain; jos sillä on salasana, se kuuluu Salasana-kenttään",
   "Quit": "Lopeta",
   "Read QR from an image": "Lue QR kuvasta",

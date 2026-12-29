@@ -5,7 +5,7 @@
     <string name="spoustim">Démarrage</string>
     <string name="uvod">Avant de commencer, veuillez autoriser :</string>
     <string name="soubory">1. Accès aux fichiers</string>
-    <string name="soubory_proc">L’application synchronise uniquement les dossiers que vous ajoutez. Les fichiers reçus sont enregistrés dans le dossier « Sync OtuTom » et les journaux dans Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">L’application lit les fichiers des dossiers que vous ajoutez et les envoie à vos appareils associés et à votre stockage, même lorsqu’elle est fermée. Ils ne nous parviennent jamais. Les fichiers reçus sont enregistrés dans le dossier « Sync OtuTom » et les journaux dans Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notifications</string>
     <string name="oznameni_proc">Indique que l’application fonctionne et ce qu’elle fait.</string>
     <string name="baterie">3. Fonctionnement avec l’écran éteint</string>

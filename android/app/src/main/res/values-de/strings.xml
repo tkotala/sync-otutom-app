@@ -5,7 +5,7 @@
     <string name="spoustim">Startet</string>
     <string name="uvod">Bevor wir starten, erlaube bitte:</string>
     <string name="soubory">1. Dateizugriff</string>
-    <string name="soubory_proc">Die App synchronisiert nur die Ordner, die du hinzufügst. Empfangene Dateien werden im Ordner „Sync OtuTom“ gespeichert und Protokolle unter Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Die App liest Dateien in den Ordnern, die du hinzufügst, und sendet sie an deine gekoppelten Geräte und Speicherorte, auch wenn sie geschlossen ist. Zu uns gelangen sie nie. Empfangene Dateien werden im Ordner „Sync OtuTom“ gespeichert und Protokolle in Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Benachrichtigungen</string>
     <string name="oznameni_proc">Zeigt an, dass die App läuft und was sie tut.</string>
     <string name="baterie">3. Betrieb bei ausgeschaltetem Bildschirm</string>

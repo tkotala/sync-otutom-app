@@ -5,7 +5,7 @@
     <string name="spoustim">Starter</string>
     <string name="uvod">Før vi starter, skal du tillade:</string>
     <string name="soubory">1. Filadgang</string>
-    <string name="soubory_proc">Appen synkroniserer kun de mapper, du selv tilføjer. Modtagne filer gemmes i mappen “Sync OtuTom”, og logfiler gemmes i Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Appen læser filer i de mapper, du tilføjer, og sender dem til dine parrede enheder og dit lager, selv når den er lukket. De når aldrig frem til os. Modtagne filer gemmes i mappen »Sync OtuTom«, og logge gemmes i Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Notifikationer</string>
     <string name="oznameni_proc">Viser, at appen kører, og hvad den laver.</string>
     <string name="baterie">3. Kørsel med slukket skærm</string>

@@ -5,7 +5,7 @@
     <string name="spoustim">Uruchamianie</string>
     <string name="uvod">Zanim zaczniemy, zezwól na:</string>
     <string name="soubory">1. Dostęp do plików</string>
-    <string name="soubory_proc">Aplikacja synchronizuje tylko foldery, które sam dodasz. Odebrane pliki zapisuje w folderze „Sync OtuTom”, a dzienniki w Download/Quick Share/Logy.</string>
+    <string name="soubory_proc">Aplikacja czyta pliki w folderach, które dodasz, i wysyła je na twoje sparowane urządzenia i do pamięci, nawet gdy jest zamknięta. Nigdy do nas nie docierają. Odebrane pliki są zapisywane w folderze „Sync OtuTom”, a dzienniki w Download/Quick Share/Logy.</string>
     <string name="oznameni">2. Powiadomienia</string>
     <string name="oznameni_proc">Pokazuje, że aplikacja działa i co robi.</string>
     <string name="baterie">3. Działanie przy wyłączonym ekranie</string>
