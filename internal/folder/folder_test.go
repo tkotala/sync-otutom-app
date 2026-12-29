@@ -154,6 +154,33 @@ func TestPojistka(t *testing.T) {
 	}
 }
 
+// Co mezitím smazalo jiné zařízení, na to se pojistka neptá; ptá se dál jen na zbytek.
+func TestPojistkaRozhodnutoJinde(t *testing.T) {
+	g := newRig(t, nil)
+	for i := range 40 {
+		g.write(fmt.Sprintf("A/%s/%d.txt", []string{"s", "t"}[i%2], i), fmt.Sprint("text ", i))
+	}
+	g.start()
+	g.until("přenos", func() bool { return g.f["B"].Status().Files == 40 && g.f["B"].Status().Left == 0 })
+	g.off.Store(true)
+	os.RemoveAll(filepath.Join(g.dir, "A", "s"))
+	os.RemoveAll(filepath.Join(g.dir, "A", "t"))
+	g.until("A čeká na rozhodnutí", func() bool { return g.f["A"].Status().Guard == 40 })
+	for i, d := range []string{"s", "t"} {
+		os.RemoveAll(filepath.Join(g.dir, "B", d))
+		g.until("B čeká na rozhodnutí", func() bool { return g.f["B"].Status().Guard == 20 })
+		g.f["B"].Decide(true)
+		g.until("B smazalo", func() bool { return g.f["B"].Status().Files == int64(20-20*i) })
+		if i == 0 {
+			g.off.Store(false)
+			g.f["A"].PeerUp("B")
+			g.f["B"].PeerUp("A")
+		}
+		g.until("A se ptá jen na zbytek", func() bool { s := g.f["A"].Status(); return s.Guard == 20-20*i && s.Files == int64(20-20*i) })
+	}
+	g.until("klid", func() bool { return g.f["A"].Status().State == Done && g.f["B"].Status().State == Done })
+}
+
 // Odpojená karta: prázdný bod připojení nesmí nic smazat.
 func TestOdpojenaSlozka(t *testing.T) {
 	g := newRig(t, nil)

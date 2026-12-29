@@ -183,6 +183,38 @@ func TestPrekryvJineZarizeni(t *testing.T) {
 	g.wait("obě podoby střetu všude", func() bool { return both("A/Sdílené") && both("B/Sdílené") && both("C") })
 }
 
+// Dvě podoby stejné velikosti i stáří: Windows je podle časů nerozliší, přesto je musí poznat obě složky na zařízení,
+// které mají společné. Bez střetu by jinak vnější složka nechala v indexu starou podobu a dál už ji neposlala.
+func TestPrekryvStejnyCas(t *testing.T) {
+	t.Parallel()
+	g := newOverlap(t, []string{"A", "B"}, []string{"A", "C"})
+	at := time.Now().Add(-time.Hour).Truncate(time.Second)
+	put := func(p, c string) {
+		tmp := filepath.Join(g.dir, "db", "nový")
+		if err := os.WriteFile(tmp, []byte(c), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		os.Chtimes(tmp, at, at)
+		if err := os.Rename(tmp, filepath.Join(g.dir, filepath.FromSlash(p))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	os.MkdirAll(filepath.Join(g.dir, "B", "Sdílené"), 0o755)
+	put("B/Sdílené/a.txt", "první")
+	g.wait("první podoba", func() bool { return g.has("A/Sdílené/a.txt", "první") && g.has("C/a.txt", "první") })
+	time.Sleep(noticed)
+	g.online(false, false)
+	g.write("C/a.txt", "mezi") // C samo by výměnu za stejně velký a starý soubor nepoznalo
+	time.Sleep(noticed)
+	put("C/a.txt", "druhá")
+	time.Sleep(noticed)
+	g.online(false, true)
+	g.wait("druhá na A", func() bool { return g.has("A/Sdílené/a.txt", "druhá") })
+	time.Sleep(noticed)
+	g.online(true, true)
+	g.wait("druhá všude", func() bool { return g.has("B/Sdílené/a.txt", "druhá") })
+}
+
 // Smazání celé podsložky u jiného zařízení nesmí vzít kořen vnořené složky.
 func TestPrekryvSmazanaPodslozka(t *testing.T) {
 	t.Parallel()

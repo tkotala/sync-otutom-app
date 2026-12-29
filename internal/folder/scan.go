@@ -38,6 +38,7 @@ type scanner struct {
 	n       int
 	again   []string
 	turn    turn
+	near    bool // na stejných souborech pracuje i jiná složka
 }
 
 type change struct {
@@ -69,7 +70,7 @@ func (f *Folder) scan(paths []string) error {
 		f.scanning = false
 		f.mu.Unlock()
 	}()
-	s := &scanner{f: f, r: r, seen: map[uint64]struct{}{}, unknown: map[string]bool{}, probs: map[string]bool{}, started: time.Now(), turn: turn{f: f}}
+	s := &scanner{f: f, r: r, seen: map[uint64]struct{}{}, unknown: map[string]bool{}, probs: map[string]bool{}, started: time.Now(), turn: turn{f: f}, near: len(f.near()) > 0}
 	if paths[0] == "" && !f.whole.Load() {
 		s.turn.line = f.o.Locks.disks.of(diskOf(f.real))
 		defer s.turn.pass(0)
@@ -305,7 +306,7 @@ func (s *scanner) entry(p string, st fs.FileInfo) {
 		return
 	}
 	if rec != nil && rec.file() {
-		if rec.fresh(st) {
+		if rec.fresh(st) && (!s.near || !s.f.doubtful(p, rec, st)) {
 			s.settled(p)
 			return
 		}
@@ -509,6 +510,10 @@ func (s *scanner) remove(gone []*record) error {
 	f.st.db.View(func(tx *bolt.Tx) error {
 		total = getNum(tx, "files")
 		for _, r := range gone {
+			// Už rozhodnuto jinde: druhé zařízení tenhle soubor smazalo, ptát se znovu by nic nezměnilo.
+			if now := get(tx, r.Path); now != nil && slices.ContainsFunc(needs(tx, r.Path), func(q remote) bool { return q.Del && q.V.cmp(now.V) == newer }) {
+				there[r.Path] = true
+			}
 			// Přesun a přejmenování mazání není: stejný obsah leží jinde ve složce.
 			if now := get(tx, r.Path); r.file() && now != nil && !there[r.Path] && !slices.ContainsFunc(f.same(tx, now.key(), r.Path), func(q string) bool { return !s.reallyGone(q) }) {
 				files++
@@ -535,7 +540,7 @@ func (s *scanner) remove(gone []*record) error {
 	f.mu.Unlock()
 	if stop {
 		f.o.Log("složka %s: naráz zmizelo %d souborů z %d, čekám na rozhodnutí", f.cfg().Name, files, total)
-		return nil
+		gone = slices.DeleteFunc(gone, func(r *record) bool { return !there[r.Path] })
 	}
 	for len(gone) > 0 {
 		part := gone[:min(commitN, len(gone))]
@@ -544,9 +549,11 @@ func (s *scanner) remove(gone []*record) error {
 			return err
 		}
 	}
-	f.mu.Lock()
-	f.allow = false
-	f.mu.Unlock()
+	if !stop {
+		f.mu.Lock()
+		f.allow = false
+		f.mu.Unlock()
+	}
 	return nil
 }
 

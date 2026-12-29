@@ -1,0 +1,1254 @@
+[
+ {
+  "cs": "uložená hesla nejdou připravit pro běh bez přihlášení: {0}",
+  "en": "stored passwords can't be prepared for running without login: {0}"
+ },
+ {
+  "cs": "běh bez přihlášení se nepodařilo zapnout: {0}",
+  "en": "failed to enable running without login: {0}"
+ },
+ {
+  "cs": "úlohu spouštěnou se systémem se nepodařilo odebrat: {0}",
+  "en": "failed to remove the startup task: {0}"
+ },
+ {
+  "cs": "vadný uživatel",
+  "en": "invalid user"
+ },
+ {
+  "cs": "jádro se v úloze nespustilo",
+  "en": "the core didn't start in the task"
+ },
+ {
+  "cs": "neznámý příkaz",
+  "en": "unknown command"
+ },
+ {
+  "cs": "zápis úlohy: {0}",
+  "en": "writing the task: {0}"
+ },
+ {
+  "cs": "brána firewall: {0}",
+  "en": "firewall: {0}"
+ },
+ {
+  "cs": "vývoj",
+  "en": "development build"
+ },
+ {
+  "cs": "správce to nepovolil",
+  "en": "the administrator didn't allow it"
+ },
+ {
+  "cs": "Windows úlohu nepřijaly nebo se v ní aplikace nespustila",
+  "en": "Windows didn't accept the task or the app didn't start in it"
+ },
+ {
+  "cs": "aplikace se nespustila",
+  "en": "the app didn't start"
+ },
+ {
+  "cs": "neběží",
+  "en": "not running"
+ },
+ {
+  "cs": "{0}: potřebuji rozhodnutí",
+  "en": "{0}: needs a decision"
+ },
+ {
+  "cs": "{0}: složka není dostupná",
+  "en": "{0}: folder isn't available"
+ },
+ {
+  "cs": "zbývá {0} MB",
+  "en": "{0} MB left"
+ },
+ {
+  "cs": "čekám na zařízení",
+  "en": "waiting for a device"
+ },
+ {
+  "cs": "spojeno {0} z {1}",
+  "en": "connected {0} of {1}"
+ },
+ {
+  "cs": "aplikace neběží",
+  "en": "the app isn't running"
+ },
+ {
+  "cs": "aplikace odmítla: {0}",
+  "en": "the app refused: {0}"
+ },
+ {
+  "cs": "chybí heslo",
+  "en": "missing password"
+ },
+ {
+  "cs": "bez obrazovky",
+  "en": "no display"
+ },
+ {
+  "cs": "nepodporovaný systém",
+  "en": "unsupported system"
+ },
+ {
+  "cs": "verze {0} nenaběhla, vracím předchozí",
+  "en": "version {0} didn't start, going back to the previous one"
+ },
+ {
+  "cs": "tahle kopie není nainstalovaná jako služba, novou verzi stáhni z webu",
+  "en": "this copy isn't installed as a service, download the new version from the website"
+ },
+ {
+  "cs": "nová verze se tu nespustí, zůstává dosavadní ({0})",
+  "en": "the new version won't start here, staying on the current one ({0})"
+ },
+ {
+  "cs": "tahle verze tu už jednou nenaběhla, počkám na další",
+  "en": "this version already failed to start here once, waiting for the next one"
+ },
+ {
+  "cs": "ikona u hodin je jen ve Windows",
+  "en": "the tray icon is only on Windows"
+ },
+ {
+  "cs": "běh bez přihlášení používají i jiné služby tohoto uživatele, vypnout ho jde příkazem: loginctl disable-linger {0}",
+  "en": "other services of this user also use running without login, turn it off with: loginctl disable-linger {0}"
+ },
+ {
+  "cs": "systém to nepovolil, spusť jako správce: loginctl enable-linger {0} ({1})",
+  "en": "the system didn't allow it, run as administrator: loginctl enable-linger {0} ({1})"
+ },
+ {
+  "cs": "jen pro Windows, na Linuxu je -instalovat",
+  "en": "Windows only, on Linux it's -instalovat"
+ },
+ {
+  "cs": "nejdřív aplikaci nainstaluj příkazem -instalovat ({0})",
+  "en": "first install the app with the -instalovat command ({0})"
+ },
+ {
+  "cs": "Běží starší verze. Zavři její černé okno a spusť tenhle program znovu.",
+  "en": "An older version is running. Close its black window and run this program again."
+ },
+ {
+  "cs": "nová verze nejde uložit, ukonči běžící Sync OtuTom ikonou u hodin a zkus to znovu",
+  "en": "the new version can't be saved, quit the running Sync OtuTom from the tray icon and try again"
+ },
+ {
+  "cs": "tahle kopie není nainstalovaná, novou verzi stáhni z webu",
+  "en": "this copy isn't installed, download the new version from the website"
+ },
+ {
+  "cs": "spouští se",
+  "en": "starting"
+ },
+ {
+  "cs": "Pozastavit složky",
+  "en": "Pause folders"
+ },
+ {
+  "cs": "ve Windows stačí program spustit",
+  "en": "on Windows just run the program"
+ },
+ {
+  "cs": "Pokračovat",
+  "en": "Resume"
+ },
+ {
+  "cs": "Otevřít",
+  "en": "Open"
+ },
+ {
+  "cs": "Spouštět automaticky",
+  "en": "Start automatically"
+ },
+ {
+  "cs": "Ukončit",
+  "en": "Quit"
+ },
+ {
+  "cs": "heslo musí mít aspoň {0} znaků",
+  "en": "password must be at least {0} characters"
+ },
+ {
+  "cs": "heslo je moc dlouhé",
+  "en": "password is too long"
+ },
+ {
+  "cs": "zadej heslo, aspoň {0} znaků",
+  "en": "enter a password, at least {0} characters"
+ },
+ {
+  "cs": "heslo nesouhlasí",
+  "en": "password doesn't match"
+ },
+ {
+  "cs": "heslo se mezitím změnilo",
+  "en": "password changed in the meantime"
+ },
+ {
+  "cs": "zakázáno",
+  "en": "forbidden"
+ },
+ {
+  "cs": "zadej heslo",
+  "en": "enter a password"
+ },
+ {
+  "cs": "tohle jde jen přímo na zařízení, kde aplikace běží, odsud by ses už nepřipojil",
+  "en": "this only works directly on the device where the app is running, you'd no longer be able to connect from here"
+ },
+ {
+  "cs": "moc špatných pokusů, zkus to později",
+  "en": "too many bad attempts, try again later"
+ },
+ {
+  "cs": "chybí token",
+  "en": "missing token"
+ },
+ {
+  "cs": "další zařízení jde ovládat jen přímo z aplikace",
+  "en": "other devices can only be controlled directly from the app"
+ },
+ {
+  "cs": "neznámý dotaz",
+  "en": "unknown request"
+ },
+ {
+  "cs": "neznámá metoda",
+  "en": "unknown method"
+ },
+ {
+  "cs": "vadný požadavek",
+  "en": "invalid request"
+ },
+ {
+  "cs": "chybí přepínače",
+  "en": "missing options"
+ },
+ {
+  "cs": "chybí složka",
+  "en": "missing folder"
+ },
+ {
+  "cs": "chybí server",
+  "en": "missing server"
+ },
+ {
+  "cs": "chybí omezení",
+  "en": "missing limit"
+ },
+ {
+  "cs": "tady to nejde",
+  "en": "can't do that here"
+ },
+ {
+  "cs": "tady to nastavit nejde",
+  "en": "can't set that here"
+ },
+ {
+  "cs": "chybí nastavení",
+  "en": "missing settings"
+ },
+ {
+  "cs": "chybí název",
+  "en": "missing name"
+ },
+ {
+  "cs": "velikost 1 až 2000 MB",
+  "en": "size 1 to 2000 MB"
+ },
+ {
+  "cs": "zkouška {0} MB {1}.bin",
+  "en": "test {0} MB {1}.bin"
+ },
+ {
+  "cs": "tenhle název složky nejde použít",
+  "en": "this folder name can't be used"
+ },
+ {
+  "cs": "složku nejde vytvořit",
+  "en": "can't create folder"
+ },
+ {
+  "cs": "složku nejde otevřít",
+  "en": "can't open folder"
+ },
+ {
+  "cs": "tohle na dálku nejde",
+  "en": "can't do that remotely"
+ },
+ {
+  "cs": "heslo je změněné, ale přihlásit se s ním teď nešlo ({0}). Zadej ho u uloženého zařízení přes Upravit",
+  "en": "the password was changed, but logging in with it didn't work just now ({0}). Enter it for the saved device via Edit"
+ },
+ {
+  "cs": "zařízení odpovědělo nečekaně",
+  "en": "the device responded unexpectedly"
+ },
+ {
+  "cs": "název tady systém nedovoluje",
+  "en": "the system doesn't allow that name here"
+ },
+ {
+  "cs": "název ve Windows nejde použít",
+  "en": "this name can't be used in Windows"
+ },
+ {
+  "cs": "liší se jen velikostí písmen od {0}",
+  "en": "differs only in capitalization from {0}"
+ },
+ {
+  "cs": "složka není dostupná",
+  "en": "folder isn't available"
+ },
+ {
+  "cs": "soubor se mezitím změnil",
+  "en": "the file changed in the meantime"
+ },
+ {
+  "cs": "nenašel se volný název",
+  "en": "couldn't find an available name"
+ },
+ {
+  "cs": "vadný záznam indexu",
+  "en": "invalid index entry"
+ },
+ {
+  "cs": "žádná",
+  "en": "none"
+ },
+ {
+  "cs": "složka {0}: {1}",
+  "en": "folder {0}: {1}"
+ },
+ {
+  "cs": "není o čem rozhodovat",
+  "en": "nothing to decide"
+ },
+ {
+  "cs": "stav se mezitím změnil",
+  "en": "the status changed in the meantime"
+ },
+ {
+  "cs": "čeká na jinou změnu",
+  "en": "waiting for another change"
+ },
+ {
+  "cs": "obsah už zařízení nemá",
+  "en": "the device no longer has the content"
+ },
+ {
+  "cs": "systém aplikaci do podsložky nepustí",
+  "en": "the system won't let the app access the subfolder"
+ },
+ {
+  "cs": "podsložku nejde otevřít: {0}",
+  "en": "can't open subfolder: {0}"
+ },
+ {
+  "cs": "název souboru nejde přenést",
+  "en": "file name can't be transferred"
+ },
+ {
+  "cs": "odkaz na jiné místo, přenášejí se jen soubory a složky",
+  "en": "link to another location; only files and folders are transferred"
+ },
+ {
+  "cs": "nejde přečíst: {0}",
+  "en": "can't read: {0}"
+ },
+ {
+  "cs": "na serveru je soubor, tady složka stejného názvu",
+  "en": "on the server there's a file, here a folder with the same name"
+ },
+ {
+  "cs": "na serveru je složka, tady soubor stejného názvu",
+  "en": "on the server there's a folder, here a file with the same name"
+ },
+ {
+  "cs": "výpis serveru: {0}",
+  "en": "server listing: {0}"
+ },
+ {
+  "cs": "server neukazuje skryté soubory, synchronizace by nebyla úplná",
+  "en": "the server doesn't show hidden files, so sync wouldn't be complete"
+ },
+ {
+  "cs": "značku složky na serveru nejde přečíst",
+  "en": "can't read the folder marker on the server"
+ },
+ {
+  "cs": "na server nejde zapisovat: {0}",
+  "en": "can't write to the server: {0}"
+ },
+ {
+  "cs": "server do podsložky nepustí",
+  "en": "the server won't allow access to the subfolder"
+ },
+ {
+  "cs": "na serveru chybí značka složky, disk tam možná není připojený",
+  "en": "the folder marker is missing on the server, the disk may not be connected there"
+ },
+ {
+  "cs": "v tomhle adresáři na serveru už je jiná složka",
+  "en": "there's already another folder in this directory on the server"
+ },
+ {
+  "cs": "naráz zmizelo hodně souborů, čeká se na rozhodnutí",
+  "en": "many files disappeared at once, waiting for a decision"
+ },
+ {
+  "cs": "spojení se serverem: {0}",
+  "en": "server connection: {0}"
+ },
+ {
+  "cs": "na serveru se liší jen velikostí písmen od {0}",
+  "en": "differs on the server only in capitalization from {0}"
+ },
+ {
+  "cs": "server uložil jen část souboru",
+  "en": "the server saved only part of the file"
+ },
+ {
+  "cs": "server u názvu nezachovává velikost písmen",
+  "en": "the server doesn't preserve letter case in names"
+ },
+ {
+  "cs": "v zařízení je málo volného místa",
+  "en": "the device is running low on free space"
+ },
+ {
+  "cs": "druhá strana neukázala klíč",
+  "en": "the other side didn't provide its key"
+ },
+ {
+  "cs": "nečekaný druh klíče",
+  "en": "unexpected key type"
+ },
+ {
+  "cs": "podpis nesouhlasí",
+  "en": "the signature doesn't match"
+ },
+ {
+  "cs": "neplatné ID zařízení",
+  "en": "invalid device ID"
+ },
+ {
+  "cs": "klíč zařízení {0} nejde přečíst: {1}",
+  "en": "can't read the key for device {0}: {1}"
+ },
+ {
+  "cs": "na paket nikdo neodpověděl",
+  "en": "no one responded to the packet"
+ },
+ {
+  "cs": "neplatné TTL",
+  "en": "invalid TTL"
+ },
+ {
+  "cs": "rozhraní nemá adresu IPv4",
+  "en": "the interface has no IPv4 address"
+ },
+ {
+  "cs": "LAN je vypnutá",
+  "en": "LAN is off"
+ },
+ {
+  "cs": "Tailscale je vypnutý",
+  "en": "Tailscale is off"
+ },
+ {
+  "cs": "Internet je vypnutý a nejde prokázat, že Tailscale vede jen místní sítí",
+  "en": "Internet is off, and we can't confirm Tailscale only uses the local network"
+ },
+ {
+  "cs": "adresa není v místní síti ani v Tailscale",
+  "en": "the address isn't on the local network or Tailscale"
+ },
+ {
+  "cs": "jiná síť",
+  "en": "different network"
+ },
+ {
+  "cs": "největší soubor přes Bluetooth může mít 1 až 500 MB",
+  "en": "the largest file over Bluetooth can be between 1 and 500 MB"
+ },
+ {
+  "cs": "neočekávaná odpověď",
+  "en": "unexpected response"
+ },
+ {
+  "cs": "zařízení nejsou spárovaná",
+  "en": "devices aren't paired"
+ },
+ {
+  "cs": "Bluetooth už není potřeba",
+  "en": "Bluetooth is no longer needed"
+ },
+ {
+  "cs": "Bluetooth už žádná složka nepoužívá",
+  "en": "no folder uses Bluetooth anymore"
+ },
+ {
+  "cs": "zápis: {0}",
+  "en": "writing: {0}"
+ },
+ {
+  "cs": "vadný blok",
+  "en": "bad block"
+ },
+ {
+  "cs": "vadná zpráva",
+  "en": "invalid message"
+ },
+ {
+  "cs": "VPN blokuje místní síť",
+  "en": "VPN is blocking the local network"
+ },
+ {
+  "cs": "soket nešel připnout na {0}: {1}",
+  "en": "couldn't bind the socket to {0}: {1}"
+ },
+ {
+  "cs": "port odpovídá, ale není to Sync OtuTom",
+  "en": "the port responds, but it isn't Sync OtuTom"
+ },
+ {
+  "cs": "adresa vede na toto zařízení",
+  "en": "the address points to this device"
+ },
+ {
+  "cs": "druhé zařízení odmítlo: {0}",
+  "en": "the other device refused: {0}"
+ },
+ {
+  "cs": "spojení mezitím přestalo být povolené",
+  "en": "the connection is no longer allowed"
+ },
+ {
+  "cs": "na adrese odpovídá jiné zařízení",
+  "en": "a different device is responding at that address"
+ },
+ {
+  "cs": "na adrese aplikace neběží",
+  "en": "the app isn't running at that address"
+ },
+ {
+  "cs": "adresa není dosažitelná",
+  "en": "the address isn't reachable"
+ },
+ {
+  "cs": "systém spojení zakázal (oprávnění k místní síti nebo VPN)",
+  "en": "the system blocked the connection (local network or VPN permission)"
+ },
+ {
+  "cs": "druhá strana spojení ukončila",
+  "en": "the other side closed the connection"
+ },
+ {
+  "cs": "zrušeno, jiná cesta byla rychlejší",
+  "en": "canceled, another route was faster"
+ },
+ {
+  "cs": "bez odpovědi",
+  "en": "no response"
+ },
+ {
+  "cs": "spojení zavřeno",
+  "en": "connection closed"
+ },
+ {
+  "cs": "druhá strana nestíhá přijímat",
+  "en": "the other side can't receive fast enough"
+ },
+ {
+  "cs": "takové zařízení tu uložené není",
+  "en": "no such device is saved here"
+ },
+ {
+  "cs": "na té adrese neodpovídá Sync OtuTom",
+  "en": "Sync OtuTom isn't responding at that address"
+ },
+ {
+  "cs": "ovládat jde jen zařízení v místní síti nebo přes Tailscale",
+  "en": "you can only control devices on the local network or over Tailscale"
+ },
+ {
+  "cs": "zařízení neodpovídá: {0}",
+  "en": "the device isn't responding: {0}"
+ },
+ {
+  "cs": "k nové adrese zadej i heslo",
+  "en": "also enter the password for the new address"
+ },
+ {
+  "cs": "zadej heslo toho zařízení",
+  "en": "enter that device's password"
+ },
+ {
+  "cs": "název je moc dlouhý",
+  "en": "the name is too long"
+ },
+ {
+  "cs": "tohle zařízení už tu uložené je",
+  "en": "this device is already saved here"
+ },
+ {
+  "cs": "uložených zařízení je moc",
+  "en": "too many devices are saved"
+ },
+ {
+  "cs": "přihlášení se obnovilo, zkus to znovu",
+  "en": "sign-in was restored, try again"
+ },
+ {
+  "cs": "zařízení přihlášení nepřijalo",
+  "en": "the device didn't accept the sign-in"
+ },
+ {
+  "cs": "přihlášení odmítnuto: {0}. Zkontroluj uložené heslo",
+  "en": "sign-in rejected: {0}. Check the saved password"
+ },
+ {
+  "cs": "adresa má začínat http://, nebo zadej jen IP adresu",
+  "en": "the address should start with http://, or just enter the IP address"
+ },
+ {
+  "cs": "adresu zadej jako 192.168.1.10",
+  "en": "enter the address as 192.168.1.10"
+ },
+ {
+  "cs": "blok nepřišel",
+  "en": "the block didn't arrive"
+ },
+ {
+  "cs": "příliš mnoho požadavků",
+  "en": "too many requests"
+ },
+ {
+  "cs": "neznámá složka",
+  "en": "unknown folder"
+ },
+ {
+  "cs": "složka {0} nejde otevřít: {1}",
+  "en": "can't open folder {0}: {1}"
+ },
+ {
+  "cs": "tuhle složku už synchronizuje jiný program (Resilio nebo Syncthing). Dva programy nad stejnou složkou si mohou překážet",
+  "en": "another program (Resilio or Syncthing) is already syncing this folder. Two programs on the same folder can get in each other's way"
+ },
+ {
+  "cs": "vyber složku",
+  "en": "pick a folder"
+ },
+ {
+  "cs": "složku nejde vytvořit: {0}",
+  "en": "can't create folder: {0}"
+ },
+ {
+  "cs": "tohle není složka",
+  "en": "this isn't a folder"
+ },
+ {
+  "cs": "celé úložiště synchronizovat nejde, vyber v něm složku",
+  "en": "you can't sync the whole drive, pick a folder in it"
+ },
+ {
+  "cs": "celou domovskou složku synchronizovat nejde, vyber v ní jinou",
+  "en": "you can't sync the whole home folder, pick another one in it"
+ },
+ {
+  "cs": "v téhle složce má aplikace vlastní data, vyber jinou",
+  "en": "the app keeps its own data in this folder, pick another one"
+ },
+ {
+  "cs": "tohle místo už synchronizuje složka {0}, přidej zařízení k ní",
+  "en": "this location is already synced by folder {0}, add the device to it"
+ },
+ {
+  "cs": "složka potřebuje název",
+  "en": "folder needs a name"
+ },
+ {
+  "cs": "neznámý režim",
+  "en": "unknown mode"
+ },
+ {
+  "cs": "v koši jde soubory držet 1 až 3650 dní",
+  "en": "files can stay in trash for 1 to 3650 days"
+ },
+ {
+  "cs": "vadné číslo složky",
+  "en": "invalid folder number"
+ },
+ {
+  "cs": "tahle složka už tu je",
+  "en": "this folder is already here"
+ },
+ {
+  "cs": "složku nejde připravit: {0}",
+  "en": "can't prepare folder: {0}"
+ },
+ {
+  "cs": "neznámý server",
+  "en": "unknown server"
+ },
+ {
+  "cs": "zařízení není po ruce",
+  "en": "device isn't available"
+ },
+ {
+  "cs": "spojení skončilo",
+  "en": "connection ended"
+ },
+ {
+  "cs": "cesta do internetu",
+  "en": "internet path"
+ },
+ {
+  "cs": "{0}aplikaci tam má {1} ({2})",
+  "en": "{0}the app there runs on {1} ({2})"
+ },
+ {
+  "cs": "{0}aplikace na ní neodpovídá, platí jen vlastní přepínač",
+  "en": "{0}the app on it isn't responding, only its own switch applies"
+ },
+ {
+  "cs": "neplatná síť {0}",
+  "en": "invalid network {0}"
+ },
+ {
+  "cs": "předchozí řádek ještě {0}×",
+  "en": "previous line {0} more times"
+ },
+ {
+  "cs": "log nejde zapisovat dost rychle, vynecháno řádků: {0}",
+  "en": "log can't be written fast enough, lines dropped: {0}"
+ },
+ {
+  "cs": "log nejde zapsat: {0}",
+  "en": "can't write log: {0}"
+ },
+ {
+  "cs": "log nejde uložit do zvolené složky: {0}",
+  "en": "can't save log to the selected folder: {0}"
+ },
+ {
+  "cs": "neplatný port",
+  "en": "invalid port"
+ },
+ {
+  "cs": "neplatná adresa",
+  "en": "invalid address"
+ },
+ {
+  "cs": "název zařízení musí mít 1–100 znaků",
+  "en": "device name must be 1–100 characters"
+ },
+ {
+  "cs": "chybí složka pro přijaté soubory",
+  "en": "missing folder for received files"
+ },
+ {
+  "cs": "složku zadej celou cestou: {0}",
+  "en": "enter the folder as a full path: {0}"
+ },
+ {
+  "cs": "dnů může být 1 až 365",
+  "en": "days can be 1 to 365"
+ },
+ {
+  "cs": "ukládání logů je vypnuté",
+  "en": "log saving is off"
+ },
+ {
+  "cs": "nastavení nejde přečíst: {0}",
+  "en": "can't read settings: {0}"
+ },
+ {
+  "cs": "párování",
+  "en": "pairing"
+ },
+ {
+  "cs": "port {0} je obsazený: {1}",
+  "en": "port {0} is already in use: {1}"
+ },
+ {
+  "cs": "aplikace končí",
+  "en": "app is shutting down"
+ },
+ {
+  "cs": "zjišťuji, zda hotspot dovoluje internet",
+  "en": "checking whether the hotspot allows internet"
+ },
+ {
+  "cs": "internet zakázal hotspot {0}",
+  "en": "internet blocked by hotspot {0}"
+ },
+ {
+  "cs": "síť se změnila",
+  "en": "network changed"
+ },
+ {
+  "cs": "vlastní adresa {0} už neplatí",
+  "en": "own address {0} is no longer valid"
+ },
+ {
+  "cs": "zatím neznám žádnou adresu, hledám",
+  "en": "don't know any address yet, searching"
+ },
+ {
+  "cs": "název {0} nejde přeložit",
+  "en": "can't resolve name {0}"
+ },
+ {
+  "cs": "brána sítě",
+  "en": "network gateway"
+ },
+ {
+  "cs": "tahle adresa se už zkouší",
+  "en": "this address is already being tried"
+ },
+ {
+  "cs": "příchozí spojení",
+  "en": "incoming connection"
+ },
+ {
+  "cs": "oznámená zařízením",
+  "en": "reported by device"
+ },
+ {
+  "cs": "přebytečné, běží lepší cesta",
+  "en": "redundant, a better path is active"
+ },
+ {
+  "cs": "spárování zrušeno",
+  "en": "unpaired"
+ },
+ {
+  "cs": "neznámé zařízení",
+  "en": "unknown device"
+ },
+ {
+  "cs": "zadaná ručně",
+  "en": "entered manually"
+ },
+ {
+  "cs": "zařízení už není v dosahu",
+  "en": "device is no longer in range"
+ },
+ {
+  "cs": "kód má 6 znaků",
+  "en": "code must be 6 characters"
+ },
+ {
+  "cs": "zařízení nemá žádnou použitelnou adresu",
+  "en": "device has no usable address"
+ },
+ {
+  "cs": "nečekaná data",
+  "en": "unexpected data"
+ },
+ {
+  "cs": "soubor nesouhlasí s otiskem vydání",
+  "en": "file doesn't match the release checksum"
+ },
+ {
+  "cs": "vadná adresa souboru",
+  "en": "invalid file address"
+ },
+ {
+  "cs": "internet je vypnutý",
+  "en": "internet is off"
+ },
+ {
+  "cs": "instalačka tu není",
+  "en": "installer is missing"
+ },
+ {
+  "cs": "instalačku nejde přečíst",
+  "en": "can't read the installer"
+ },
+ {
+  "cs": "nová verze tu ještě není stažená",
+  "en": "new version isn't downloaded yet"
+ },
+ {
+  "cs": "nová verze je poškozená, stáhne se znovu: {0}",
+  "en": "new version is corrupted, downloading it again: {0}"
+ },
+ {
+  "cs": "uložené heslo nejde přečíst, zadej ho znovu",
+  "en": "can't read the saved password, enter it again"
+ },
+ {
+  "cs": "neplatná adresa serveru",
+  "en": "invalid server address"
+ },
+ {
+  "cs": "server {0} nejde najít",
+  "en": "can't find server {0}"
+ },
+ {
+  "cs": "server je na internetu a Internet je vypnutý",
+  "en": "server is on the internet and Internet is off"
+ },
+ {
+  "cs": "adresář na serveru nejde otevřít: {0}",
+  "en": "can't open the server directory: {0}"
+ },
+ {
+  "cs": "adresář na serveru není a nejde založit: {0}",
+  "en": "server directory doesn't exist and can't be created: {0}"
+ },
+ {
+  "cs": "doplň název sdílené složky",
+  "en": "enter a share name"
+ },
+ {
+  "cs": "neznámý druh serveru",
+  "en": "unknown server type"
+ },
+ {
+  "cs": "doplň adresu serveru",
+  "en": "enter the server address"
+ },
+ {
+  "cs": "jméno a heslo nepatří do adresy",
+  "en": "username and password don't belong in the address"
+ },
+ {
+  "cs": "cesta na serveru nesmí obsahovat ..",
+  "en": "server path must not contain .."
+ },
+ {
+  "cs": "tenhle adresář na serveru už je připojený",
+  "en": "this server directory is already connected"
+ },
+ {
+  "cs": "klíč serveru se mezitím změnil, zkontroluj ho znovu",
+  "en": "server key changed in the meantime, check it again"
+ },
+ {
+  "cs": "spojení bez šifrování by šlo přes internet a heslo by se dalo odposlechnout",
+  "en": "connection without encryption would go over the internet and the password could be intercepted"
+ },
+ {
+  "cs": "čekám",
+  "en": "waiting"
+ },
+ {
+  "cs": "zkouším",
+  "en": "trying"
+ },
+ {
+  "cs": "Zařízení teď není v žádné místní síti ani hotspotu.",
+  "en": "The device isn't on any local network or hotspot right now."
+ },
+ {
+  "cs": "VPN blokuje místní síť, spojení může navázat jen druhé zařízení. V Tailscale povol u výstupního uzlu přístup do místní sítě, nebo výstupní uzel vypni. V Androidu nesmí být zapnuté „Blokovat připojení bez VPN“.",
+  "en": "VPN blocks the local network, so only the other device can initiate the connection. In Tailscale, allow local network access on the exit node, or turn off the exit node. On Android, “Block connections without VPN” must be off."
+ },
+ {
+  "cs": "Chybí oprávnění k místní síti (Zařízení v okolí).",
+  "en": "Missing local network permission (Nearby devices)."
+ },
+ {
+  "cs": "Síť funguje, ale zařízení v ní neodpovídá. Hotspot nebo Wi-Fi možná nepouští zařízení k sobě, nebo tam aplikace neběží.",
+  "en": "The network works, but the device on it isn't responding. The hotspot or Wi-Fi may be blocking devices from reaching each other, or the app isn't running there."
+ },
+ {
+  "cs": "poslat jde jen soubor",
+  "en": "you can only send a file"
+ },
+ {
+  "cs": "soubor je větší než 1 TB",
+  "en": "file is larger than 1 TB"
+ },
+ {
+  "cs": "soubor se během čtení změnil",
+  "en": "file changed while being read"
+ },
+ {
+  "cs": "soubor se během přenosu změnil",
+  "en": "file changed during transfer"
+ },
+ {
+  "cs": "porovnávám",
+  "en": "comparing"
+ },
+ {
+  "cs": "přenáším",
+  "en": "transferring"
+ },
+ {
+  "cs": "druhé zařízení: {0}",
+  "en": "other device: {0}"
+ },
+ {
+  "cs": "vadná nabídka",
+  "en": "invalid offer"
+ },
+ {
+  "cs": "data nesouhlasí s otiskem",
+  "en": "data doesn't match the checksum"
+ },
+ {
+  "cs": "neznámá verze",
+  "en": "unknown version"
+ },
+ {
+  "cs": "novou verzi nejde zjistit: {0}",
+  "en": "can't determine the new version: {0}"
+ },
+ {
+  "cs": "odpověď {0}",
+  "en": "response {0}"
+ },
+ {
+  "cs": "nečekaná odpověď",
+  "en": "unexpected response"
+ },
+ {
+  "cs": "neplatná odpověď párování",
+  "en": "invalid pairing response"
+ },
+ {
+  "cs": "neočekávaná zpráva párování",
+  "en": "unexpected pairing message"
+ },
+ {
+  "cs": "tohle není QR kód Sync OtuTom",
+  "en": "this isn't a Sync OtuTom QR code"
+ },
+ {
+  "cs": "kód nesouhlasí",
+  "en": "code doesn't match"
+ },
+ {
+  "cs": "na druhém zařízení není zobrazený platný kód",
+  "en": "no valid code is shown on the other device"
+ },
+ {
+  "cs": "na fotce jsem QR kód nenašel. Vyfoť ho zblízka, celý a ostrý",
+  "en": "no QR code found in the photo. Take a close-up photo of the whole code, in focus"
+ },
+ {
+  "cs": "tenhle obrázek přečíst neumím",
+  "en": "can't read this image"
+ },
+ {
+  "cs": "server neumí šifrování (FTPS)",
+  "en": "the server doesn't support encryption (FTPS)"
+ },
+ {
+  "cs": "název s koncem řádku FTP neumí",
+  "en": "FTP doesn't support names with line breaks"
+ },
+ {
+  "cs": "sdílená složka na serveru není",
+  "en": "the share doesn't exist on the server"
+ },
+ {
+  "cs": "server má jiný klíč než při přidání, může to být podvržený server",
+  "en": "the server has a different key than when it was added, and it may be a spoofed server"
+ },
+ {
+  "cs": "klíč serveru ještě není potvrzený",
+  "en": "the server key isn't confirmed yet"
+ },
+ {
+  "cs": "server odmítl jméno nebo heslo",
+  "en": "the server rejected the username or password"
+ },
+ {
+  "cs": "server neposlal certifikát",
+  "en": "the server didn't send a certificate"
+ },
+ {
+  "cs": "soukromý klíč nejde přečíst, možná nesedí jeho heslo",
+  "en": "can't read the private key, its password may be wrong"
+ },
+ {
+  "cs": "server nenabízí SFTP: {0}",
+  "en": "the server doesn't offer SFTP: {0}"
+ },
+ {
+  "cs": "chybí název sdílené složky",
+  "en": "the share name is missing"
+ },
+ {
+  "cs": "sdílená složka {0} nejde otevřít: {1}",
+  "en": "can't open share {0}: {1}"
+ },
+ {
+  "cs": "na serveru došlo místo",
+  "en": "the server is out of space"
+ },
+ {
+  "cs": "server odpověděl {0}",
+  "en": "the server responded {0}"
+ },
+ {
+  "cs": "na téhle adrese není WebDAV",
+  "en": "there is no WebDAV at this address"
+ },
+ {
+  "cs": "výpis ze serveru je poškozený: {0}",
+  "en": "the server listing is corrupted: {0}"
+ },
+ {
+  "cs": "výpis ze serveru má vadnou adresu",
+  "en": "the server listing has an invalid address"
+ },
+ {
+  "cs": "není to složka",
+  "en": "not a folder"
+ },
+ {
+  "cs": "server vrátil výpis jiné složky",
+  "en": "the server returned a listing for a different folder"
+ },
+ {
+  "cs": "server vrátil neúplný výpis",
+  "en": "the server returned an incomplete listing"
+ },
+ {
+  "cs": "server vrátil prázdnou odpověď",
+  "en": "the server returned an empty response"
+ },
+ {
+  "cs": "složka není prázdná",
+  "en": "the folder is not empty"
+ },
+ {
+  "cs": "adresa WebDAV má být třeba https://server/slozka",
+  "en": "the WebDAV address should look like https://server/folder"
+ },
+ {
+  "cs": "na téhle adrese není složka",
+  "en": "there is no folder at this address"
+ },
+ {
+  "cs": "čekala se řídicí zpráva",
+  "en": "expected a control message"
+ },
+ {
+  "cs": "příliš velký rámec",
+  "en": "frame too large"
+ },
+ {
+  "cs": "neznámý druh rámce",
+  "en": "unknown frame type"
+ },
+ {
+  "cs": "Složky čekají na nabíječku",
+  "en": "Folders are waiting for a charger"
+ },
+ {
+  "cs": "Složky čekají na vybranou síť",
+  "en": "Folders are waiting for the selected network"
+ },
+ {
+  "cs": "{0}: zbývá {1} MB · {2} MB/s",
+  "en": "{0}: {1} MB left · {2} MB/s"
+ },
+ {
+  "cs": "{0}: porovnávám",
+  "en": "{0}: comparing"
+ },
+ {
+  "cs": "{0}: odesílám · {1} MB/s",
+  "en": "{0}: sending · {1} MB/s"
+ },
+ {
+  "cs": "{0}: zbývá {1} MB",
+  "en": "{0}: {1} MB left"
+ },
+ {
+  "cs": "Připojené servery: {0}",
+  "en": "Connected servers: {0}"
+ },
+ {
+  "cs": "Zatím žádné spárované zařízení",
+  "en": "No paired devices yet"
+ },
+ {
+  "cs": "Čekám na zařízení",
+  "en": "Waiting for a device"
+ },
+ {
+  "cs": "Spojeno: {0} z {1} · nová verze je připravená",
+  "en": "Connected: {0} of {1} · a new version is ready"
+ },
+ {
+  "cs": "Spojeno: {0} z {1} · internet zakázal {2}",
+  "en": "Connected: {0} of {1} · internet blocked by {2}"
+ },
+ {
+  "cs": "Spojeno: {0} z {1}",
+  "en": "Connected: {0} of {1}"
+ },
+ {
+  "cs": "úložiště klíčů systému nefunguje",
+  "en": "the system key store isn't working"
+ },
+ {
+  "cs": "Má Sync OtuTom synchronizovat hned po zapnutí počítače, i když se nikdo nepřihlásí?\n\nWindows se jednou zeptají na povolení správce. Povolí se tím i příjem dat od tvých zařízení v bráně firewall. Změnit to jde v Nastavení aplikace.",
+  "en": "Should Sync OtuTom sync as soon as the computer starts, even if no one signs in?\n\nWindows will ask for administrator permission once. This also allows incoming data from your devices through the firewall. You can change this in the app's settings."
+ },
+ {
+  "cs": "Odebrat Sync OtuTom z tohoto počítače?\n\nNastavení, synchronizované složky a přijaté soubory zůstanou.",
+  "en": "Remove Sync OtuTom from this computer?\n\nSettings, synced folders, and received files will remain."
+ },
+ {
+  "cs": "Přenáším {0} % · {1} MB/s",
+  "en": "Transferring {0}% · {1} MB/s"
+ },
+ {
+  "cs": "Pozastaveno",
+  "en": "Paused"
+ },
+ {
+  "cs": "pozastaveno",
+  "en": "paused"
+ },
+ {
+  "cs": "hotovo",
+  "en": "done"
+ },
+ {
+  "cs": "chyba",
+  "en": "error"
+ },
+ {
+  "cs": "{0}: {1}",
+  "en": "{0}: {1}"
+ },
+ {
+  "cs": "{0} ({1})",
+  "en": "{0} ({1})"
+ },
+ {
+  "cs": "seznam jazyků nemá platný podpis",
+  "en": "the language list has no valid signature"
+ },
+ {
+  "cs": "seznam jazyků je starší než ten, který tu už je",
+  "en": "the language list is older than the one already here"
+ },
+ {
+  "cs": "jazykový balíček nesouhlasí s otiskem",
+  "en": "the language pack doesn't match the checksum"
+ },
+ {
+  "cs": "neznámý jazyk",
+  "en": "unknown language"
+ },
+ {
+  "cs": "jazyk nejde stáhnout: {0}",
+  "en": "can't download the language: {0}"
+ }
+]

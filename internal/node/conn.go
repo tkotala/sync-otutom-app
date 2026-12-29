@@ -262,7 +262,7 @@ func (n *Node) handshake(ctx context.Context, raw net.Conn, server bool) (*tls.C
 func (n *Node) hello(pair bool) wire.Msg {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return wire.Msg{T: "hello", Name: n.cfg.Name, Port: n.port, Addrs: n.ownAddrs(), Pair: pair, Ver: n.version, Plat: platform()}
+	return wire.Msg{T: "hello", Name: n.cfg.Name, Port: n.port, Addrs: n.ownAddrs(), Pair: pair, Ver: n.version, Plat: n.relPlat()}
 }
 
 // connect ověří ID na adrese a vymění hello. Vrací hotové spojení.

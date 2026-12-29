@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Execução da aplicação</string>
+    <string name="spoustim">A iniciar</string>
+    <string name="uvod">Antes de começarmos, permite o seguinte:</string>
+    <string name="soubory">1. Acesso a ficheiros</string>
+    <string name="soubory_proc">A aplicação só sincroniza as pastas que adicionas. Os ficheiros recebidos são guardados na pasta “Sync OtuTom” e os registos em Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notificações</string>
+    <string name="oznameni_proc">Mostra que a aplicação está em execução e o que está a fazer.</string>
+    <string name="baterie">3. Execução com o ecrã desligado</string>
+    <string name="baterie_proc">Sem uma isenção da otimização da bateria, o sistema corta a ligação quando o ecrã se desliga.</string>
+    <string name="povoleno">permitido</string>
+    <string name="pokracovat">Continuar</string>
+    <string name="chyba">Não foi possível iniciar a aplicação: %1$s</string>
+    <string name="qr_chyba">A aplicação não tem acesso à câmara. Autoriza-o nas definições do telemóvel ou introduz o código.</string>
+    <string name="qr">Aponta para o código QR no outro dispositivo</string>
+    <string name="sparovat_nadpis">Emparelhar o dispositivo?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirma apenas um código que acabaste de digitalizar tu.</string>
+    <string name="sparovat">Emparelhar</string>
+    <string name="zrusit">Cancelar</string>
+    <string name="baterie_navod">Abre-se uma lista de aplicações: escolhe «Todas as apps», encontra o Sync OtuTom e seleciona «Não otimizar».</string>
+</resources>

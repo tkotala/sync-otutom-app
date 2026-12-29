@@ -303,8 +303,7 @@ func (a *access) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch {
 	case r.URL.Path == "/" && r.Method == http.MethodGet:
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(page)
+		a.s.writePage(w, r)
 	case r.URL.Path == "/api/login" && r.Method == http.MethodPost:
 		var b struct {
 			Password string `json:"password"`

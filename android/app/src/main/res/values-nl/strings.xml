@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Werking van de app</string>
+    <string name="spoustim">Starten</string>
+    <string name="uvod">Voordat we beginnen, geef eerst toestemming voor:</string>
+    <string name="soubory">1. Bestandstoegang</string>
+    <string name="soubory_proc">De app synchroniseert alleen de mappen die je toevoegt. Ontvangen bestanden worden opgeslagen in de map “Sync OtuTom” en logboeken in Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Meldingen</string>
+    <string name="oznameni_proc">Laat zien dat de app actief is en wat hij doet.</string>
+    <string name="baterie">3. Actief met het scherm uit</string>
+    <string name="baterie_proc">Zonder uitzondering voor batterijoptimalisatie verbreekt het systeem de verbinding als het scherm uitgaat.</string>
+    <string name="povoleno">toegestaan</string>
+    <string name="pokracovat">Doorgaan</string>
+    <string name="chyba">De app kon niet starten: %1$s</string>
+    <string name="qr_chyba">De app heeft geen toegang tot de camera. Sta dit toe in de instellingen van de telefoon, of typ de code in.</string>
+    <string name="qr">Richt je op de QR-code op het andere apparaat</string>
+    <string name="sparovat_nadpis">Apparaat koppelen?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nBevestig alleen een code die je zojuist zelf hebt gescand.</string>
+    <string name="sparovat">Koppelen</string>
+    <string name="zrusit">Annuleren</string>
+    <string name="baterie_navod">Er wordt een lijst met apps geopend: kies \'Alle apps\', zoek Sync OtuTom en selecteer \'Niet optimaliseren\'.</string>
+</resources>

@@ -57,6 +57,14 @@ func platform() string {
 	return ""
 }
 
+// relPlat pro ostatní zařízení: verzi z obchodu instalačku nenabízet, má jiný podpis a nešla by nainstalovat.
+func (n *Node) relPlat() string {
+	if n.store {
+		return ""
+	}
+	return platform()
+}
+
 type relFile struct {
 	Path string `json:"soubor"`
 	Size int64  `json:"velikost"`
@@ -92,6 +100,15 @@ func (r *release) file(plat string) (f relFile, ok bool) {
 	return f, ok && relExt[plat] != "" && f.Size > 0 && f.Size <= relMax
 }
 
+// play: tahle verze už je i v Obchodu Play. Zapisuje se až po jejím vydání tam, viz web/stavba.py.
+func (r *release) play() bool {
+	if r == nil {
+		return false
+	}
+	_, ok := r.Files["play"]
+	return ok
+}
+
 // peerRel je, co o vydání řeklo druhé zařízení.
 type peerRel struct {
 	v    string
@@ -120,6 +137,9 @@ func (n *Node) relList() string { return filepath.Join(n.dir, "instalacky", "vyd
 
 // loadRelease při startu navazuje na to, co už je stažené.
 func (n *Node) loadRelease() {
+	if n.store {
+		return
+	}
 	b, err := os.ReadFile(n.relList())
 	if err != nil {
 		return
@@ -158,7 +178,7 @@ func (n *Node) setRelease(r *release) {
 
 // adopt převezme novější vydání, ať přišlo odkudkoli.
 func (n *Node) adopt(r *release) {
-	if !versionForm.MatchString(n.version) || !r.valid() || r.V < n.version {
+	if n.store || !versionForm.MatchString(n.version) || !r.valid() || r.V < n.version {
 		return
 	}
 	n.mu.Lock()
@@ -407,6 +427,9 @@ func (n *Node) relTellAll() {
 func (n *Node) releaseMsg(c *conn, m wire.Msg) bool {
 	switch m.T {
 	case "rel":
+		if n.store {
+			return true
+		}
 		var x relMsg
 		if json.Unmarshal(m.Body, &x) != nil || !x.Rel.valid() {
 			return true

@@ -763,7 +763,11 @@ func (f *Folder) gotIndex(peer string, m Msg) (more bool, err error) {
 	for i := range m.Entries {
 		delete(f.back, m.Entries[i].Path)
 	}
+	wait := f.guard > 0
 	f.mu.Unlock()
+	if wait && slices.ContainsFunc(m.Entries, func(e Entry) bool { return e.Del }) {
+		f.noticed("") // o části zmizelých souborů už možná rozhodlo druhé zařízení
+	}
 	return more, err
 }
 

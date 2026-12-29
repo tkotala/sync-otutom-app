@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Sovelluksen toiminta</string>
+    <string name="spoustim">Käynnistetään</string>
+    <string name="uvod">Ennen kuin aloitamme, salli:</string>
+    <string name="soubory">1. Pääsy tiedostoihin</string>
+    <string name="soubory_proc">Sovellus synkronoi vain kansiot, jotka lisäät siihen. Vastaanotetut tiedostot tallennetaan kansioon “Sync OtuTom” ja lokit kansioon Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Ilmoitukset</string>
+    <string name="oznameni_proc">Näyttää, että sovellus on käynnissä ja mitä se tekee.</string>
+    <string name="baterie">3. Toiminta näyttö sammutettuna</string>
+    <string name="baterie_proc">Ilman poikkeusta akun optimointiin järjestelmä katkaisee yhteyden, kun näyttö sammuu.</string>
+    <string name="povoleno">sallittu</string>
+    <string name="pokracovat">Jatka</string>
+    <string name="chyba">Sovellusta ei voitu käynnistää: %1$s</string>
+    <string name="qr_chyba">Sovelluksella ei ole pääsyä kameraan. Salli se puhelimen asetuksissa tai kirjoita koodi sen sijaan.</string>
+    <string name="qr">Osoita toisen laitteen QR-koodia</string>
+    <string name="sparovat_nadpis">Pariliitetäänkö laite?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nVahvista vain koodi, jonka olet juuri itse skannannut.</string>
+    <string name="sparovat">Pariliitä</string>
+    <string name="zrusit">Peruuta</string>
+    <string name="baterie_navod">Sovellusluettelo avautuu: valitse ”Kaikki sovellukset”, etsi Sync OtuTom ja valitse ”Älä optimoi”.</string>
+</resources>

@@ -96,8 +96,8 @@ func offerBoot(r running) bool {
 	if bootState(r) != "" {
 		return false
 	}
-	t, _ := windows.UTF16PtrFromString("Má Sync OtuTom synchronizovat hned po zapnutí počítače, i když se nikdo nepřihlásí?\n\n" +
-		"Windows se jednou zeptají na povolení správce. Povolí se tím i příjem dat od tvých zařízení v bráně firewall. Změnit to jde v Nastavení aplikace.")
+	t, _ := windows.UTF16PtrFromString(say("Má Sync OtuTom synchronizovat hned po zapnutí počítače, i když se nikdo nepřihlásí?\n\n" +
+		"Windows se jednou zeptají na povolení správce. Povolí se tím i příjem dat od tvých zařízení v bráně firewall. Změnit to jde v Nastavení aplikace."))
 	c, _ := windows.UTF16PtrFromString("Sync OtuTom")
 	if yes, _ := windows.MessageBox(0, t, c, windows.MB_YESNO|windows.MB_ICONQUESTION|windows.MB_SETFOREGROUND); yes != 6 {
 		setBootState(r, bootNo)

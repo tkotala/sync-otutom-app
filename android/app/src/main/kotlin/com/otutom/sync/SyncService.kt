@@ -44,7 +44,7 @@ class SyncService : Service() {
             val a = app ?: return
             runCatching {
                 if (a.active()) bdeni?.acquire(15_000)
-                val t = a.status()
+                val t = a.status(java.util.Locale.getDefault().language)
                 if (t != posledni) {
                     posledni = t
                     getSystemService(NotificationManager::class.java).notify(1, oznameni(t))
@@ -81,7 +81,7 @@ class SyncService : Service() {
                 val zaklad = File(Environment.getExternalStorageDirectory(), "Sync OtuTom").path
                 val nazev = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
                 val verze = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-                app = mobile.Mobile.start(filesDir.path, zaklad, nazev, verze, java.util.TimeZone.getDefault().id, sit)
+                app = mobile.Mobile.start(filesDir.path, zaklad, nazev, verze, java.util.TimeZone.getDefault().id, Varianta.OBCHOD, sit)
                 napajeni()
                 adresa = app!!.address()
                 app!!.log("Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}")

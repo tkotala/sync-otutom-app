@@ -115,8 +115,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Path == "/" && r.Method == http.MethodGet {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(page)
+		s.writePage(w, r)
 		return
 	}
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Token")), []byte(s.token)) != 1 {
@@ -204,6 +203,8 @@ func (s *Server) call(r *http.Request) (any, error) {
 			return st, nil
 		case "/api/diag":
 			return s.n.Diag(), nil
+		case "/api/langs":
+			return s.n.Languages(), nil
 		}
 		return nil, errors.New("neznámý dotaz")
 	}
@@ -228,6 +229,8 @@ func (s *Server) call(r *http.Request) (any, error) {
 		}
 		s.n.SetSwitches(*b.Switches)
 		return nil, nil
+	case "/api/lang":
+		return nil, s.n.SetLang(b.Code)
 	case "/api/rescan":
 		s.n.NetworkChanged()
 		return nil, nil
@@ -317,6 +320,8 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.n.SetKeep(b.Keep)
 	case "/api/btmax":
 		return nil, s.n.SetBTMax(b.Keep)
+	case "/api/news": // POST: otevřením se seznam označí za přečtený
+		return s.n.News(), nil
 	case "/api/update/check":
 		return nil, s.n.CheckUpdate()
 	case "/api/update/auto":

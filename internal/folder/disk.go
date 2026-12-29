@@ -152,7 +152,7 @@ func (f *Folder) matches(r *os.Root, p string, rec *record) (bool, error) {
 		return false, nil
 	case rec.DMod != 0 && st.ModTime().UnixNano() != rec.DMod:
 		return false, nil
-	case rec.fresh(st):
+	case rec.fresh(st) && !f.doubtful(p, rec, st):
 		return true, nil
 	}
 	h, _, err := f.hash(r, p)

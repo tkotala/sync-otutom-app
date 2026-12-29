@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app">Sync OtuTom</string>
-    <string name="kanal">Běh aplikace</string>
-    <string name="spoustim">Spouštím</string>
-    <string name="uvod">Než začneme, povol prosím:</string>
-    <string name="soubory">1. Přístup k souborům</string>
-    <string name="soubory_proc">Aplikace synchronizuje jen složky, které v ní sám přidáš. Přijaté soubory ukládá do složky „Sync OtuTom“ a logy do Download/Quick Share/Logy.</string>
-    <string name="oznameni">2. Oznámení</string>
-    <string name="oznameni_proc">Ukazuje, že aplikace běží a co právě dělá.</string>
-    <string name="baterie">3. Běh se zhasnutým displejem</string>
-    <string name="baterie_proc">Bez výjimky z úspory baterie systém spojení po zhasnutí displeje přeruší.</string>
-    <string name="povoleno">povoleno</string>
-    <string name="pokracovat">Pokračovat</string>
-    <string name="chyba">Aplikaci se nepodařilo spustit: %1$s</string>
-    <string name="qr_chyba">Aplikace nemá přístup ke kameře. Povol ho v nastavení telefonu, nebo kód opiš.</string>
-    <string name="qr">Namiř na QR kód na druhém zařízení</string>
-    <string name="sparovat_nadpis">Spárovat zařízení?</string>
-    <string name="sparovat_text">%1$s (%2$s)\n\nPotvrď jen kód, který jsi právě sám naskenoval.</string>
-    <string name="sparovat">Spárovat</string>
-    <string name="zrusit">Zrušit</string>
+    <string name="kanal">App running</string>
+    <string name="spoustim">Starting</string>
+    <string name="uvod">Before we start, please allow:</string>
+    <string name="soubory">1. File access</string>
+    <string name="soubory_proc">The app syncs only the folders you add. Received files are saved to the “Sync OtuTom” folder and logs to Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notifications</string>
+    <string name="oznameni_proc">Shows that the app is running and what it is doing.</string>
+    <string name="baterie">3. Running with the screen off</string>
+    <string name="baterie_proc">Without a battery optimisation exemption the system cuts the connection when the screen turns off.</string>
+    <string name="baterie_navod">A list of apps opens: choose All apps, find Sync OtuTom and select Don\'t optimize.</string>
+    <string name="povoleno">allowed</string>
+    <string name="pokracovat">Continue</string>
+    <string name="chyba">The app could not start: %1$s</string>
+    <string name="qr_chyba">The app has no camera access. Allow it in the phone settings, or type the code instead.</string>
+    <string name="qr">Point at the QR code on the other device</string>
+    <string name="sparovat_nadpis">Pair device?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirm only a code you have just scanned yourself.</string>
+    <string name="sparovat">Pair</string>
+    <string name="zrusit">Cancel</string>
 </resources>

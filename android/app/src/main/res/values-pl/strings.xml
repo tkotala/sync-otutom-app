@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Działanie aplikacji</string>
+    <string name="spoustim">Uruchamianie</string>
+    <string name="uvod">Zanim zaczniemy, zezwól na:</string>
+    <string name="soubory">1. Dostęp do plików</string>
+    <string name="soubory_proc">Aplikacja synchronizuje tylko foldery, które sam dodasz. Odebrane pliki zapisuje w folderze „Sync OtuTom”, a dzienniki w Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Powiadomienia</string>
+    <string name="oznameni_proc">Pokazuje, że aplikacja działa i co robi.</string>
+    <string name="baterie">3. Działanie przy wyłączonym ekranie</string>
+    <string name="baterie_proc">Bez wyjątku od optymalizacji baterii system przerwie połączenie po zgaszeniu ekranu.</string>
+    <string name="povoleno">zezwolono</string>
+    <string name="pokracovat">Dalej</string>
+    <string name="chyba">Nie udało się uruchomić aplikacji: %1$s</string>
+    <string name="qr_chyba">Aplikacja nie ma dostępu do kamery. Zezwól na niego w ustawieniach telefonu lub wpisz kod.</string>
+    <string name="qr">Wyceluj w kod QR na drugim urządzeniu</string>
+    <string name="sparovat_nadpis">Sparować urządzenie?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nPotwierdź tylko kod, który właśnie sam zeskanowałeś.</string>
+    <string name="sparovat">Sparuj</string>
+    <string name="zrusit">Anuluj</string>
+    <string name="baterie_navod">Otworzy się lista aplikacji: wybierz „Wszystkie aplikacje”, znajdź Sync OtuTom i wybierz „Nie optymalizuj”.</string>
+</resources>

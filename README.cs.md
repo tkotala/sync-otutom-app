@@ -9,6 +9,10 @@ Bez cloudu, bez účtu a bez reklam.
 - Architektura: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md)
 - Stav: síť, synchronizace složek, omezení, běh na pozadí a servery bez aplikace (SFTP, WebDAV, SMB, FTPS, FTP).
 
+<p><img src="docs/obr/cs-1.webp" width="240" alt="Přehled"> <img src="docs/obr/cs-2.webp" width="240" alt="Před hromadným smazáním se zeptá"> <img src="docs/obr/cs-3.webp" width="240" alt="Zařízení a síťové disky"></p>
+
+Poctivé [srovnání se Syncthingem a Resilio Sync](https://sync.otutom.com/cs/compare/) je na webu. Obrázky jsou s ukázkovými daty.
+
 ## Instalace
 - **Windows:** spustit stažený `.exe`. Sám se uloží do `%LOCALAPPDATA%\Programs\Sync OtuTom`, přidá se do nabídky Start a spouští se po přihlášení,
   po jednom povolení správce i bez něj, hned po zapnutí počítače (jde vypnout v Nastavení i u ikony u hodin). Novější `.exe` běžící verzi vymění. `-zde` spustí program bez instalace.

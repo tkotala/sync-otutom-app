@@ -50,7 +50,11 @@ type Config struct {
 	NoWeb       bool              `json:"noWeb,omitempty"` // nehlídat na webu nové verze
 	Checked     time.Time         `json:"checked,omitzero"`
 	SkipVersion string            `json:"skipVersion,omitempty"` // na tuhle verzi už neupozorňovat
+	News        []NewsItem        `json:"news,omitempty"`        // aktuality z webu, viz news.go
+	NewsSeen    string            `json:"newsSeen,omitempty"`    // nejnovější aktualita, kterou už uživatel viděl
+	VersionSeen string            `json:"versionSeen,omitempty"` // nová verze, kterou v Co je nového už viděl
 	Bans        map[string]Ban    `json:"bans,omitempty"`        // zákazy internetu od hotspotů: místní síť -> zákaz
+	Lang        string            `json:"lang,omitempty"`        // jazyk rozhraní, prázdný = podle systému
 	Finished    map[string]string `json:"finished,omitempty"`    // dokončené příjmy: klíč přenosu -> soubor
 }
 

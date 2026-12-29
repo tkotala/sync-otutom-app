@@ -15,6 +15,12 @@ android {
         versionName = System.getenv("SESTAVENI") ?: "vývoj"
         ndk { abiFilters += "arm64-v8a" }
     }
+    // direct = web, GitHub, Quick Share; play = Obchod Play (stejný název i klíč, bez vlastních aktualizací a Shizuku), viz docs/play/README.md
+    flavorDimensions += "cesta"
+    productFlavors {
+        create("direct") { dimension = "cesta" }
+        create("play") { dimension = "cesta" }
+    }
     signingConfigs {
         create("release") {
             if (klic.isNotEmpty()) {
@@ -34,6 +40,6 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     // Skener si o přístup ke kameře říká přes androidx.core, ale mezi svými závislostmi ho neuvádí; bez něj aplikace padá.
     implementation("androidx.core:core:1.17.0")
-    implementation("dev.rikka.shizuku:api:13.1.5") // hlídání běhu, viz Drzeni.kt
-    implementation("dev.rikka.shizuku:provider:13.1.5")
+    "directImplementation"("dev.rikka.shizuku:api:13.1.5") // hlídání běhu, viz Drzeni.kt
+    "directImplementation"("dev.rikka.shizuku:provider:13.1.5")
 }

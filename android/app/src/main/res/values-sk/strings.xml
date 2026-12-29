@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Beh aplikácie</string>
+    <string name="spoustim">Spúšťam</string>
+    <string name="uvod">Než začneme, povoľ prosím:</string>
+    <string name="soubory">1. Prístup k súborom</string>
+    <string name="soubory_proc">Aplikácia synchronizuje len priečinky, ktoré do nej sám pridáš. Prijaté súbory ukladá do priečinka „Sync OtuTom“ a logy do Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Oznámenia</string>
+    <string name="oznameni_proc">Ukazuje, že aplikácia beží a čo práve robí.</string>
+    <string name="baterie">3. Beh so zhasnutou obrazovkou</string>
+    <string name="baterie_proc">Bez výnimky z optimalizácie batérie systém po zhasnutí obrazovky preruší spojenie.</string>
+    <string name="povoleno">povolené</string>
+    <string name="pokracovat">Pokračovať</string>
+    <string name="chyba">Aplikáciu sa nepodarilo spustiť: %1$s</string>
+    <string name="qr_chyba">Aplikácia nemá prístup ku kamere. Povoľ ho v nastaveniach telefónu alebo kód opíš.</string>
+    <string name="qr">Namier na QR kód na druhom zariadení</string>
+    <string name="sparovat_nadpis">Spárovať zariadenie?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nPotvrď len kód, ktorý si práve sám naskenoval.</string>
+    <string name="sparovat">Spárovať</string>
+    <string name="zrusit">Zrušiť</string>
+    <string name="baterie_navod">Otvorí sa zoznam aplikácií: vyber „Všetky aplikácie“, nájdi Sync OtuTom a zvoľ „Neoptimalizovať“.</string>
+</resources>

@@ -2,15 +2,34 @@
 """Sestaví sync.otutom.com. Použití: stavba.py <složka s instalačkami> <kam>
 Instalačky: jeden .apk a sync-otutom-windows-amd64.exe, -linux-amd64, -linux-arm64. Verze se bere z názvu .apk
 („Sync OtuTom (2026-12-25 13.30 abc1234).apk“) a musí být i uvnitř ostatních programů. Adresu veřejného kódu dává proměnná REPO."""
-import base64, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile
+import base64, datetime, glob, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile
 D = os.path.dirname(os.path.abspath(__file__))
 ZDROJ, KAM = sys.argv[1:3]
 WEB = 'https://sync.otutom.com'
 REPO = os.environ.get('REPO', '')
 PODPIS = 'a44aad563b16805178f3d1e67bf35b6db93a96b2d009a480dbd543ee653b13c8'
-JAZYKY = [(k, n) for k, n in (('en', 'English'), ('cs', 'Čeština'), ('de', 'Deutsch'), ('es', 'Español'), ('pl', 'Polski')) if os.path.exists(f'{D}/texty/{k}.json')]
+JAZYKY = [(k, n) for k, n in (('en', 'English'), ('cs', 'Čeština'), ('da', 'Dansk'), ('de', 'Deutsch'), ('es', 'Español'), ('fr', 'Français'), ('it', 'Italiano'), ('nl', 'Nederlands'),
+          ('no', 'Norsk'), ('pl', 'Polski'), ('pt', 'Português'), ('ro', 'Română'), ('sk', 'Slovenčina'), ('fi', 'Suomi'), ('sv', 'Svenska')) if os.path.exists(f'{D}/texty/{k}.json') and k in os.environ.get('JAZYKY', k).split()]
 e = html.escape
-cesta = lambda k: '/' if k == 'en' else f'/{k}/'
+OVERENO = '2026-12-28'  # kdy se naposledy ověřilo srovnání; při změně tvrzení ověřit u zdrojů znovu
+ZDROJE = (('Syncthing: FAQ', 'https://docs.syncthing.net/users/faq.html'), ('Syncthing: File Versioning', 'https://docs.syncthing.net/users/versioning.html'),
+          ('Syncthing: Relaying', 'https://docs.syncthing.net/users/relaying.html'), ('Syncthing: Untrusted Devices', 'https://docs.syncthing.net/users/untrusted.html'),
+          ('Resilio Sync: Download', 'https://www.resilio.com/sync/download/'), ('Resilio Sync: Versioning', 'https://help.resilio.com/hc/en-us/articles/204754239-Does-Sync-support-versioning-'),
+          ('Resilio Sync: Encrypted folders', 'https://help.resilio.com/hc/en-us/articles/207370466-Encrypted-folders'),
+          ('Resilio Sync: Relay Server', 'https://help.resilio.com/hc/en-us/articles/204754779-What-is-a-Relay-Server'), ('Resilio Sync: Nested folders', 'https://help.resilio.com/hc/en-us/articles/205506159-Is-it-possible-to-share-a-nested-folder-separately'),
+          ('Resilio Sync: SMB file shares', 'https://help.resilio.com/hc/en-us/articles/207755736-Sync-and-SMB-file-shares'), ('Resilio Sync: Licensing', 'https://help.resilio.com/hc/en-us/articles/31116248751123-Licensing-in-Resilio-Sync-3-0'))
+NOVINKY = (('2026-12-29', 'n4'), ('2026-12-28', 'n3'), ('2026-12-27', 'n2'), ('2026-12-26', 'n1'))  # nejnovější první, text je v texty/<jazyk>.json
+# Články k novinkám, jen anglicky; aplikace si jejich nadpisy bere z /news/feed.xml a adresu skládá z id (internal/node/news.go).
+CLANKY = json.load(open(os.environ.get('AKTUALITY', f'{D}/aktuality.json')))
+if [x['n'] for x in CLANKY] != [n for _, n in NOVINKY]: sys.exit('aktuality.json nesedí s NOVINKY')
+for x in CLANKY:
+    x['den'] = dict((n, d) for d, n in NOVINKY)[x['n']]
+    if not re.fullmatch('[a-z0-9-]{1,80}', x['id']) or not 0 < len(x['title']) <= 70 or not x['popis']: sys.exit(f'{x["id"]}: špatná aktualita')
+def datum(k, d):
+    r, m, x = map(int, d.split('-'))
+    return f'{x}. {m}. {r}' if k == 'cs' else d
+cesta = lambda k, s='': ('/' if k == 'en' else f'/{k}/') + (s and s + '/')
+STRANKY = ('', 'features', 'download', 'compare', 'help', 'news')  # stejné adresy ve všech jazycích
 
 apk, = glob.glob(f'{ZDROJ}/*.apk')
 verze = re.search(r'\((\d{4}-\d\d-\d\d \d\d\.\d\d [0-9a-f]{7})\)', os.path.basename(apk)).group(1)
@@ -18,6 +37,7 @@ usek = verze.replace(' ', '-')
 shutil.copytree(f'{D}/pevne', KAM, dirs_exist_ok=True)
 shutil.copy(f'{D}/../instalace.sh', KAM)
 os.makedirs(f'{KAM}/stahnout', exist_ok=True)
+subprocess.run(['node', f'{D}/snimky.cjs', f'{KAM}/obr', *[k for k, _ in JAZYKY]], check=True)
 soubory = {}
 for s, z, pripona in (('and', apk, '.apk'), ('win', f'{ZDROJ}/sync-otutom-windows-amd64.exe', '.exe'),
                       ('lin', f'{ZDROJ}/sync-otutom-linux-amd64', '-amd64.linux'), ('arm', f'{ZDROJ}/sync-otutom-linux-arm64', '-arm64.linux')):
@@ -27,12 +47,18 @@ for s, z, pripona in (('and', apk, '.apk'), ('win', f'{ZDROJ}/sync-otutom-window
     jmeno = f'Sync-OtuTom-{usek}{pripona}'
     open(f'{KAM}/stahnout/{jmeno}', 'wb').write(data)
     soubory[s] = {'soubor': f'/stahnout/{jmeno}', 'velikost': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+# PLAY = .aab téhle verze, až když je v Obchodu Play opravdu vydaná: verze z obchodu podle toho pozná, že se má aktualizovat. Soubor se na web nedává.
+if os.environ.get('PLAY'):
+    data = open(os.environ['PLAY'], 'rb').read()
+    soubory['play'] = {'soubor': '', 'velikost': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
 # Podepsaný seznam: aplikace si instalačky předávají i mezi sebou a věří jen tomuhle podpisu. Text musí sedět s release.signed() v internal/node/release.go.
 text = f'sync-otutom\n{verze}\n' + ''.join(f"{s} {soubory[s]['velikost']} {soubory[s]['sha256']}\n" for s in sorted(soubory))
 with tempfile.NamedTemporaryFile() as f:
     f.write(text.encode()); f.flush()
     podpis = subprocess.run(['openssl', 'pkeyutl', '-sign', '-rawin', '-inkey', os.path.expanduser(os.environ.get('KLIC', '~/.android/syncotutom-release/vydani.pem')), '-in', f.name], check=True, capture_output=True).stdout
 json.dump({'verze': verze, 'soubory': soubory, 'podpis': base64.b64encode(podpis).decode()}, open(f'{KAM}/verze.json', 'w'), indent=1)
+# podepsané překlady aplikace; Nastavení → Jazyk si z /jazyky/ stáhne jen ten vybraný
+if subprocess.run([sys.executable, f'{D}/../jazyky/balicky.py', KAM, verze], stdout=subprocess.DEVNULL).returncode: sys.exit('jazykové balíčky aplikace se nepodařilo sestavit')
 
 CSS = """
 :root{--bg:#eef3f9;--card:#fff;--fg:#14202e;--dim:#51606f;--line:#cfdae6;--acc:#0b63ce;--on:#fff;--soft:#d9e7f8;--warn:#fff3d6;--warnl:#e6c873}
@@ -43,6 +69,9 @@ a{color:var(--acc)}a:focus-visible,summary:focus-visible{outline:3px solid var(-
 .w{max-width:1040px;margin:0 auto;padding:0 20px}
 .top{display:flex;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px;font-weight:650;font-size:18px}
 .top a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.top img{width:32px;height:32px}
+header.top{flex-wrap:wrap;gap:6px 28px;padding-bottom:10px}nav ul{list-style:none;display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:0}
+nav li a,nav li a[aria-current]{display:block;padding:9px 0;font-size:16px;font-weight:500;border-bottom:3px solid transparent}nav li a:hover{color:var(--acc)}nav li a[aria-current]{border-color:var(--acc);font-weight:650}
+h1.s{font-size:clamp(30px,5vw,42px);margin:0}.uv{padding-top:32px;padding-bottom:32px}.uv .lead{margin:14px 0 0}
 .hero{display:grid;gap:28px;padding-top:20px;padding-bottom:44px}
 h1{font-size:clamp(32px,6.4vw,54px);line-height:1.1;letter-spacing:-.025em;margin:0 0 16px;text-wrap:balance}
 h2{font-size:clamp(24px,3.6vw,32px);line-height:1.2;letter-spacing:-.015em;margin:0 0 20px}
@@ -64,9 +93,20 @@ code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;margin:0 0 12px}
 details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:650;min-height:48px}details p{color:var(--dim);max-width:44em}
 article details{border:0}article summary{padding:8px 0;font-weight:500;color:var(--dim)}
+section{scroll-margin-top:12px}
+.obr{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -20px;padding:4px 20px 14px}
+.obr figure{flex:0 0 min(270px,74vw);margin:0;scroll-snap-align:center}.obr img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:22px}
+.obr figcaption{margin-top:10px;color:var(--dim)}
+.dal{margin:28px 0 0}
+table{width:100%;border-collapse:collapse;margin:0 0 20px}th,td{text-align:start;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+tbody th{font-weight:650;width:25%}thead th{font-weight:650}td.my{font-weight:600}
+.zdr{display:flex;flex-wrap:wrap;gap:0 18px;list-style:none;padding:0;margin:0}.zdr a{display:inline-block;padding:8px 0}
+.nov{display:grid;gap:18px;margin:0}.nov dt{font-weight:650}.nov dd{margin:2px 0 0;color:var(--dim);max-width:44em}
+ol.n{margin:0 0 20px;padding-left:24px}ol.n li{margin:0 0 8px;padding-left:4px}.cl>*{max-width:44em}.cl h2{margin-top:28px}
+@media (max-width:759px){thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody,tr,th,td{display:block}tbody th{width:auto;border:0;padding:18px 0 4px;font-size:18px}td{border:0;padding:3px 0}td:before{content:attr(data-p) ": ";color:var(--dim);font-weight:400}tr{border-bottom:1px solid var(--line);padding-bottom:14px}}
 footer{padding:32px 0 48px;border-top:1px solid var(--line)}footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:0 0 12px}
 footer li a{display:inline-block;padding:9px 0}[aria-current]{font-weight:700;color:inherit;text-decoration:none}
-@media (min-width:760px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding-top:36px;padding-bottom:64px}ol.k{grid-template-columns:repeat(3,1fr)}ol.k li{padding:52px 0 0}.f,.d{grid-template-columns:1fr 1fr}section{padding:60px 0}}
+@media (min-width:760px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding-top:36px;padding-bottom:64px}ol.k{grid-template-columns:repeat(3,1fr)}ol.k li{padding:52px 0 0}.obr{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:0;padding:0}.f,.d{grid-template-columns:1fr 1fr}section{padding:60px 0}}
 @media (prefers-reduced-motion:no-preference){.jde{stroke-dasharray:2 11;animation:jde 1.4s linear infinite}@keyframes jde{to{stroke-dashoffset:-26}}}
 """.strip()
 
@@ -79,9 +119,13 @@ def obrazek(t):
 <rect x="32" y="196" width="92" height="126" rx="14" {st}/>{slozka(55, 226, .82)}<text x="78" y="288" text-anchor="middle" font-size="14" fill="var(--fg)">{e(t['folder'])}</text>
 <rect x="312" y="206" width="146" height="108" rx="12" {st}/>{slozka(356, 226, 1)}<text x="385" y="294" text-anchor="middle" font-size="14" fill="var(--fg)">{e(t['folder'])}</text></svg>"""
 
-def stranka(k, t, telo, titul, rob=''):
-    alt = '' if rob else ''.join(f'<link rel="alternate" hreflang="{x}" href="{WEB}{cesta(x)}">\n' for x, _ in JAZYKY) + f'<link rel="alternate" hreflang="x-default" href="{WEB}/">\n<link rel="canonical" href="{WEB}{cesta(k)}">\n'
-    jaz = ''.join(f'<li><a href="{cesta(x)}" hreflang="{x}" lang="{x}"{" aria-current=page" if x == k and not rob else ""}>{n}</a></li>' for x, n in JAZYKY)
+def stranka(k, t, telo, titul, s='', rob='', clanek=None):
+    popis = clanek['popis'][0] if clanek else t[s + '_d'] if s else t['desc']
+    adr = f"/news/{clanek['id']}/" if clanek else cesta(k, s)  # článek je jen anglicky, jazyky v patičce vedou na seznam novinek
+    menu = ''.join(f'<li><a href="{cesta(k, x)}"{(" aria-current=true" if clanek else " aria-current=page") if x == s and not rob else ""}>{e(t["nav_" + (x or "home")])}</a></li>' for x in STRANKY)
+    alt = '' if rob else f'<link rel="canonical" href="{WEB}{adr}">\n' if clanek else ''.join(f'<link rel="alternate" hreflang="{x}" href="{WEB}{cesta(x, s)}">\n' for x, _ in JAZYKY) + f'<link rel="alternate" hreflang="x-default" href="{WEB}{cesta("en", s)}">\n<link rel="canonical" href="{WEB}{cesta(k, s)}">\n'
+    if s == 'news': alt += f'<link rel="alternate" type="application/rss+xml" title="Sync OtuTom" href="{WEB}/news/feed.xml">\n'
+    jaz = ''.join(f'<li><a href="{cesta(x, s)}" hreflang="{x}" lang="{x}"{" aria-current=page" if x == k and not rob and not clanek else ""}>{n}</a></li>' for x, n in JAZYKY)
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Sync OtuTom', 'description': t['desc'], 'url': WEB + cesta(k), 'applicationCategory': 'UtilitiesApplication',
                      'operatingSystem': 'Android 11+, Windows 10+, Linux', 'softwareVersion': verze, 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
                      'author': {'@type': 'Organization', 'name': 'OtuTom', 'url': 'https://otutom.com/'}, 'license': 'https://www.apache.org/licenses/LICENSE-2.0'}, ensure_ascii=False)
@@ -91,14 +135,14 @@ def stranka(k, t, telo, titul, rob=''):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(titul)}</title>
-{rob or f'<meta name="description" content="{e(t["desc"])}">'}
-{alt}<meta property="og:title" content="{e(titul)}"><meta property="og:description" content="{e(t['desc'])}"><meta property="og:type" content="website"><meta property="og:url" content="{WEB}{cesta(k)}">
+{rob or f'<meta name="description" content="{e(popis)}">'}
+{alt}<meta property="og:title" content="{e(titul)}"><meta property="og:description" content="{e(popis)}"><meta property="og:type" content="{"article" if clanek else "website"}"><meta property="og:url" content="{WEB}{adr}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>{CSS}</style>
-{'' if rob else f'<script type="application/ld+json">{ld}</script>'}
+{'' if rob or s not in ('', 'download') else f'<script type="application/ld+json">{ld}</script>'}
 </head>
 <body>
-<header class="w top"><a href="{cesta(k)}"><img src="/favicon.svg" alt="" width="32" height="32">Sync OtuTom</a></header>
+<header class="w top"><a href="{cesta(k)}"><img src="/favicon.svg" alt="" width="32" height="32">Sync OtuTom</a><nav aria-label="{e(t['nav'])}"><ul>{menu}</ul></nav></header>
 <main>{telo}</main>
 <footer><div class="w"><ul aria-label="{e(t['lang'])}">{jaz}</ul><p class="dim"><a href="https://otutom.com/">{e(t['foot'])}</a></p></div></footer>
 <script src="https://admin.otutom.com/oznameni.js" defer></script>
@@ -114,23 +158,47 @@ def uvod(k, t):
         return f"""<article><h3>{e(t[s])}</h3><p class="dim">{e(t[s + '_d'])} · {mb(x['velikost'])}</p><a class="btn" href="{x['soubor']}" download>{e(t['get'].replace('{system}', t[s]))}</a><p>{pozn}</p>
 <details><summary>{e(t['sha'])}</summary><code>{x['sha256']}</code></details></article>"""
     kod = f'<section class="on"><div class="w"><h2>{e(t["open_h"])}</h2><p>{e(t["open_t"])}</p><p><a class="btn" href="{e(REPO)}">{e(t["open_a"])}</a></p></div></section>' if REPO else ''
-    return f"""
-<div class="w hero"><div><h1>{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p><p><a class="btn" href="#stahnout">{e(t['cta'])}</a></p><p class="dim">{e(t['free'])}</p></div>{obrazek(t)}</div>
-<section><div class="w"><h2>{e(t['why_h'])}</h2><div class="f">{''.join(f'<div><h3>{e(t[f"w{i}_h"])}</h3><p>{e(t[f"w{i}"])}</p></div>' for i in range(1, 5))}</div></div></section>
-<section class="on"><div class="w"><h2>{e(t['how_h'])}</h2><ol class="k">{''.join(f'<li><h3>{e(t[f"how{i}_h"])}</h3><p>{e(t[f"how{i}"])}</p></li>' for i in (1, 2, 3))}</ol></div></section>
-<section><div class="w"><h2>{e(t['feat_h'])}</h2><div class="f">{''.join(f'<div><h3>{e(t[f"f{i}_h"])}</h3><p>{e(t[f"f{i}"])}</p></div>' for i in range(1, 11))}</div></div></section>
-<section class="on" id="stahnout"><div class="w"><h2>{e(t['dl_h'])}</h2><p class="note">{e(t['dl_test'])}</p><p class="dim">{e(t['dl_ver'].replace('{verze}', verze))}</p>
+    obr = lambda i: f'<figure><picture><source srcset="/obr/{k}-{i}-tma.webp" media="(prefers-color-scheme:dark)"><img src="/obr/{k}-{i}.webp" width="780" height="1380" loading="lazy" alt="{e(t[f"s{i}"])}"></picture><figcaption>{e(t[f"s{i}"])}</figcaption></figure>'
+    prog = (('o', 'Sync OtuTom'), ('s', 'Syncthing'), ('r', 'Resilio Sync'))
+    radek = lambda i: f'<tr><th scope="row">{e(t[f"c{i}_h"])}</th>' + ''.join(f'<td data-p="{n}"{" class=my" if p == "o" else ""}>{e(t[f"c{i}_{p}"])}</td>' for p, n in prog) + '</tr>'
+    f = lambda p, n: ''.join(f'<div><h3>{e(t[f"{p}{i}_h"])}</h3><p>{e(t[f"{p}{i}"])}</p></div>' for i in range(1, n + 1))
+    oddil = lambda telo, on=False, x='': f'<section{" class=on" if on else ""}{x}><div class="w">{telo}</div></section>'
+    h1 = lambda n, uvod='': f'<div class="w uv"><h1 class="s">{e(t[n])}</h1>{uvod and f"""<p class="lead">{e(uvod)}</p>"""}</div>'
+    stah = f'<a class="btn" href="{cesta(k, "download")}">{e(t["cta"])}</a>'
+    return {
+        '': f"""<div class="w hero"><div><h1>{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p><p>{stah}</p><p class="dim">{e(t['free'])}</p></div>{obrazek(t)}</div>"""
+            + oddil(f"""<h2>{e(t['shot_h'])}</h2><div class="obr" tabindex="0">{''.join(map(obr, range(1, 5)))}</div><p class="dim">{e(t['shot_t'])}</p>""", True)
+            + oddil(f"""<h2>{e(t['why_h'])}</h2><div class="f">{f('w', 4)}</div><p class="dal"><a href="{cesta(k, 'features')}">{e(t['more'])}</a></p>""", x=' id="stahnout"'),
+        'features': h1('feat_h') + oddil(f'<div class="f">{f("f", 10)}</div>', True) + oddil(f'<h2>{e(t["use_h"])}</h2><div class="f">{f("u", 4)}</div><p class="dal">{stah}</p>'),
+        'download': h1('dl_h') + oddil(f"""<p class="note">{e(t['dl_test'])}</p><p class="dim">{e(t['dl_ver'].replace('{verze}', verze))}</p>
 <div class="d">{''.join(map(karta, ('and', 'win', 'lin', 'arm')))}</div>
 <details><summary>{e(t['sha_h'])}</summary><p>{e(t['sha_t'])}</p><pre><code>certutil -hashfile Sync-OtuTom-{usek}.exe SHA256
-sha256sum Sync-OtuTom-{usek}-amd64.linux</code></pre><p>{e(t['sig_t'])}</p><p><code>{PODPIS}</code></p></details></div></section>
-{kod}<section><div class="w"><h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 6))}</div></section>"""
+sha256sum Sync-OtuTom-{usek}-amd64.linux</code></pre><p>{e(t['sig_t'])}</p><p><code>{PODPIS}</code></p></details>""", True) + kod.replace('<section class="on">', '<section>'),
+        'compare': h1('cmp_h', t['cmp_t']) + oddil(f"""<table><thead><tr><td></td>{''.join(f'<th scope="col">{n}</th>' for _, n in prog)}</tr></thead><tbody>{''.join(map(radek, range(1, 10)))}</tbody></table>
+<p>{e(t['cmp_e'])}</p><p class="dim">{e(t['cmp_d'].replace('{datum}', datum(k, OVERENO)))}</p><ul class="zdr">{''.join(f'<li><a href="{u}">{n}</a></li>' for n, u in ZDROJE)}</ul>""", True),
+        'help': h1('nav_help') + oddil(f"""<h2>{e(t['how_h'])}</h2><ol class="k">{''.join(f'<li><h3>{e(t[f"how{i}_h"])}</h3><p>{e(t[f"how{i}"])}</p></li>' for i in (1, 2, 3))}</ol><p class="dal">{stah}</p>""", True)
+            + oddil(f"""<h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 6))}"""),
+        'news': h1('news_h') + oddil(f"""<dl class="nov">{''.join(f'<div><dt>{datum(k, d)}</dt><dd>{e(t[n])}<br><a href="/news/{c["id"]}/"{"" if k == "en" else " hreflang=en lang=en"}>{e(c["title"])}</a></dd></div>' for (d, n), c in zip(NOVINKY, CLANKY))}</dl>""", True),
+    }
 
 for k, _ in JAZYKY:
     t = json.load(open(f'{D}/texty/{k}.json'))
-    os.makedirs(KAM + cesta(k), exist_ok=True)
-    open(f'{KAM}{cesta(k)}index.html', 'w').write(stranka(k, t, uvod(k, t), t['title']))
+    chybi = [x for x in json.load(open(f'{D}/texty/en.json')) if x not in t]
+    if chybi: sys.exit(f'{k}: nepřeložené texty: {len(chybi)}, např. {chybi[:4]}')
+    for s, telo in uvod(k, t).items():
+        os.makedirs(KAM + cesta(k, s), exist_ok=True)
+        nadpis = t[{'features': 'feat_h', 'download': 'dl_h', 'compare': 'cmp_h', 'help': 'nav_help', 'news': 'news_h'}[s]] + ' – Sync OtuTom' if s else t['title']
+        open(f'{KAM}{cesta(k, s)}index.html', 'w').write(stranka(k, t, telo, nadpis, s))
     if k == 'en':
-        open(f'{KAM}/404.html', 'w').write(stranka(k, t, f'<div class="w hero"><div><h1>{e(t["nf"])}</h1><p><a class="btn" href="/">{e(t["nf_a"])}</a></p></div></div>', t['nf'], '<meta name="robots" content="noindex">'))
+        for c in CLANKY:
+            navod = f'<h2>How to</h2><ol class="n">{"".join(f"<li>{e(x)}</li>" for x in c["navod"])}</ol>' if c.get('navod') else ''
+            tip = f'<p class="note"><strong>Tip:</strong> {e(c["tip"])}</p>' if c.get('tip') else ''
+            telo = f'<article><div class="w uv"><h1 class="s">{e(c["title"])}</h1><p class="lead dim"><time datetime="{c["den"]}">{c["den"]}</time></p></div><section class="on"><div class="w cl">{"".join(f"<p>{e(x)}</p>" for x in c["popis"])}{navod}{tip}<p class="dal"><a href="/news/">{e(t["news_h"])}</a></p></div></section></article>'
+            os.makedirs(f'{KAM}/news/{c["id"]}', exist_ok=True)
+            open(f'{KAM}/news/{c["id"]}/index.html', 'w').write(stranka(k, t, telo, c['title'] + ' – Sync OtuTom', 'news', clanek=c))
+        polozky = ''.join(f'<item><title>{e(c["title"])}</title><link>{WEB}/news/{c["id"]}/</link><guid>{WEB}/news/{c["id"]}/</guid><pubDate>{datetime.datetime.fromisoformat(c["den"]).strftime("%a, %d %b %Y 12:00:00 +0000")}</pubDate><description>{e(c["popis"][0])}</description></item>\n' for c in CLANKY)
+        open(f'{KAM}/news/feed.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Sync OtuTom</title><link>{WEB}/news/</link><description>{e(t["news_d"])}</description><language>en</language><atom:link href="{WEB}/news/feed.xml" rel="self" type="application/rss+xml"/>\n{polozky}</channel></rss>\n')
+        open(f'{KAM}/404.html', 'w').write(stranka(k, t, f'<div class="w hero"><div><h1>{e(t["nf"])}</h1><p><a class="btn" href="/">{e(t["nf_a"])}</a></p></div></div>', t['nf'], rob='<meta name="robots" content="noindex">'))
 den = verze[:10]
-open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY) + '</urlset>\n')
+open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k, s)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY for s in STRANKY) + ''.join(f'<url><loc>{WEB}/news/{c["id"]}/</loc><lastmod>{c["den"]}</lastmod></url>\n' for c in CLANKY) + '</urlset>\n')
 print(verze, 'jazyky', *[k for k, _ in JAZYKY], 'kód', REPO or 'zatím ne')

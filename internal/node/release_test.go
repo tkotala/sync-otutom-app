@@ -6,25 +6,27 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
 // vydavatel podepisuje zkušebním klíčem a hraje web s instalačkami.
-func vydavatel(t *testing.T) (sign func(v string, data []byte) *release, serve func(r *release, data []byte), hits func() int) {
+func vydavatel(t *testing.T) (sign func(v string, data []byte, navic ...string) *release, serve func(r *release, data []byte), hits func() int) {
 	pub, key, _ := ed25519.GenerateKey(nil)
 	oldKey, oldSites := releaseKey, updateSites
 	t.Cleanup(func() { releaseKey, updateSites = oldKey, oldSites })
 	releaseKey = pub
-	sign = func(v string, data []byte) *release {
+	sign = func(v string, data []byte, navic ...string) *release {
 		h := sha256.Sum256(data)
 		r := &release{V: v, Files: map[string]relFile{}}
-		for plat := range relExt {
+		for _, plat := range append(slices.Collect(maps.Keys(relExt)), navic...) {
 			r.Files[plat] = relFile{Path: "/stahnout/x", Size: int64(len(data)), SHA: hex.EncodeToString(h[:])}
 		}
 		r.Sig = ed25519.Sign(key, r.signed())
@@ -38,6 +40,10 @@ func vydavatel(t *testing.T) (sign func(v string, data []byte) *release, serve f
 				json.NewEncoder(w).Encode(r)
 				return
 			}
+			if q.URL.Path == "/news/feed.xml" {
+				w.Write([]byte(kanal))
+				return
+			}
 			n <- <-n + 1
 			http.ServeContent(w, q, "x", time.Time{}, bytes.NewReader(data))
 		}))
@@ -47,14 +53,16 @@ func vydavatel(t *testing.T) (sign func(v string, data []byte) *release, serve f
 	return sign, serve, func() int { x := <-n; n <- x; return x }
 }
 
-func startVer(t *testing.T, name string, noWeb bool) *Node {
+func startVer(t *testing.T, name string, noWeb bool) *Node { return startOpt(t, name, noWeb, false) }
+
+func startOpt(t *testing.T, name string, noWeb, store bool) *Node {
 	d := t.TempDir()
 	os.MkdirAll(filepath.Join(d, "cfg"), 0o700)
 	if noWeb {
 		os.WriteFile(filepath.Join(d, "cfg", "nastaveni.json"), []byte(`{"noWeb":true}`), 0o600)
 	}
 	n, err := Start(Options{Dir: filepath.Join(d, "cfg"), Name: name, Received: filepath.Join(d, "in"), LogDir: filepath.Join(d, "log"),
-		Port: -1, Platform: fakePlatform{}, NoMDNS: true, Version: v1})
+		Port: -1, Platform: fakePlatform{}, NoMDNS: true, Version: v1, Store: store})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,5 +140,59 @@ func TestVydanySeznam(t *testing.T) {
 	var r *release
 	if err != nil || json.Unmarshal(b, &r) != nil || !r.valid() {
 		t.Fatal("podpis neplatí", err)
+	}
+}
+
+// Verze z obchodu nové verze nehledá, nepřebírá od druhého zařízení a sama se k předání nenabízí.
+func TestVerzeZObchodu(t *testing.T) {
+	sign, serve, hits := vydavatel(t)
+	_, data := file(t, relChunk+5)
+	r := sign(v3, data)
+	serve(r, data)
+	a, b := startVer(t, "A", true), startOpt(t, "Obchod", false, true)
+	pair(t, a, b)
+	if err := a.CheckUpdate(); err != nil {
+		t.Fatal(err)
+	}
+	until(t, "instalačka na A", 20*time.Second, func() bool { return a.State().Update.Ready })
+	a.relTellAll()
+	if err := b.CheckUpdate(); err != nil {
+		t.Fatal(err)
+	}
+	b.updateTick()
+	time.Sleep(time.Second)
+	if n := hits(); n != 1 {
+		t.Errorf("z webu se stahovalo %d×", n)
+	}
+	u := b.State().Update
+	if !u.Store || u.New != "" || u.Ready || u.Loading {
+		t.Errorf("verze z obchodu nabízí novou verzi: %+v", u)
+	}
+	// Až když je verze i v obchodě, řekne o ní; instalačku ale dál nestahuje.
+	serve(sign(v3, data, "play"), data)
+	if err := b.CheckUpdate(); err != nil {
+		t.Fatal(err)
+	}
+	if u = b.State().Update; u.New != v3 || !u.Dot || u.Ready || u.Loading {
+		t.Errorf("verze z obchodu neví o nové verzi v obchodě: %+v", u)
+	}
+	b.News()
+	if u = b.State().Update; u.New != v3 || u.Dot {
+		t.Errorf("puntík po otevření seznamu nezhasl: %+v", u)
+	}
+	if n := hits(); n != 1 {
+		t.Errorf("verze z obchodu stahovala instalačku, %d×", n)
+	}
+	if _, err := b.Installer(); err == nil {
+		t.Error("verze z obchodu má instalačku")
+	}
+	if l, _ := filepath.Glob(filepath.Join(b.dir, "instalacky", "*")); len(l) != 0 {
+		t.Errorf("verze z obchodu uložila %v", l)
+	}
+	a.mu.Lock()
+	plat := a.peerCfg(b.ID()).Plat
+	a.mu.Unlock()
+	if plat != "" {
+		t.Errorf("verze z obchodu se hlásí o instalačku pro %q", plat)
 	}
 }

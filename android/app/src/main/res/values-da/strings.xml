@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Appens kørsel</string>
+    <string name="spoustim">Starter</string>
+    <string name="uvod">Før vi starter, skal du tillade:</string>
+    <string name="soubory">1. Filadgang</string>
+    <string name="soubory_proc">Appen synkroniserer kun de mapper, du selv tilføjer. Modtagne filer gemmes i mappen “Sync OtuTom”, og logfiler gemmes i Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notifikationer</string>
+    <string name="oznameni_proc">Viser, at appen kører, og hvad den laver.</string>
+    <string name="baterie">3. Kørsel med slukket skærm</string>
+    <string name="baterie_proc">Uden en undtagelse fra batterioptimering afbryder systemet forbindelsen, når skærmen slukkes.</string>
+    <string name="povoleno">tilladt</string>
+    <string name="pokracovat">Fortsæt</string>
+    <string name="chyba">Appen kunne ikke starte: %1$s</string>
+    <string name="qr_chyba">Appen har ikke adgang til kameraet. Tillad det i telefonens indstillinger, eller skriv koden i stedet.</string>
+    <string name="qr">Peg mod QR-koden på den anden enhed</string>
+    <string name="sparovat_nadpis">Par enhed?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nBekræft kun en kode, du selv lige har scannet.</string>
+    <string name="sparovat">Par</string>
+    <string name="zrusit">Annuller</string>
+    <string name="baterie_navod">Der åbnes en liste over apps: vælg »Alle apps«, find Sync OtuTom, og vælg »Undlad at optimere«.</string>
+</resources>

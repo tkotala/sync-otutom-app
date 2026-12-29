@@ -7,6 +7,7 @@ import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -31,7 +33,6 @@ import android.widget.TextView
 import com.google.zxing.client.android.Intents
 import com.google.zxing.integration.android.IntentIntegrator
 import org.json.JSONObject
-import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
@@ -52,10 +53,29 @@ class MainActivity : Activity() {
             WindowInsets.CONSUMED
         }
         setContentView(obal)
+        ikonyListy()
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { zpet() }
         }
-        if (b == null) prijmiOdkaz(intent)
+        if (b == null) {
+            prijmiOdkaz(intent)
+        }
+    }
+
+    /** Lišta má barvu stránky a na světlém pozadí tmavé ikony, i když se vzhled telefonu přepne za běhu. Dolní lišta je do Androidu 14 černá. */
+    @Suppress("DEPRECATION")
+    private fun ikonyListy() {
+        window.setBackgroundDrawableResource(R.color.pozadi)
+        window.statusBarColor = getColor(R.color.pozadi) // od Androidu 15 bez účinku, tam je vidět pozadí okna
+        val tmavy = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        var co = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+        if (Build.VERSION.SDK_INT >= 35) co = co or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(if (tmavy) 0 else co, co)
+    }
+
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        ikonyListy()
     }
 
     override fun onNewIntent(i: Intent) {
@@ -119,7 +139,8 @@ class MainActivity : Activity() {
         val ozn = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         krok(R.string.oznameni, R.string.oznameni_proc, ozn) { if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
         val bat = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        krok(R.string.baterie, R.string.baterie_proc, bat) { zadostBaterie() }
+        krok(R.string.baterie, R.string.baterie_proc, bat) { baterie() }
+        if (!bat) text(getString(R.string.baterie_navod))
         tlacitko(getString(R.string.pokracovat), soubory) {
             getPreferences(MODE_PRIVATE).edit().putBoolean("uvod", true).apply()
             uvodHotov = true
@@ -128,15 +149,15 @@ class MainActivity : Activity() {
         ukaz(ScrollView(this).apply { addView(l) })
     }
 
-    @SuppressLint("BatteryLife")
-    private fun zadostBaterie() = startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         super.onRequestPermissionsResult(c, p, r)
         if (!uvodHotov) return uvod()
         if (c == BLUETOOTH && r.isNotEmpty() && r.any { it != PackageManager.PERMISSION_GRANTED } && p.none { shouldShowRequestPermissionRationale(it) })
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     }
+
+    /** Výjimku nastaví uživatel sám v seznamu telefonu, aplikace o ni přímo nežádá. */
+    private fun baterie() = startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 
     private fun ukaz(v: View) { obal.removeAllViews(); obal.addView(v) }
 
@@ -175,7 +196,7 @@ class MainActivity : Activity() {
             // Mimo vlastní stránku se nikam nechodí; most níže tak nikdo cizí nedostane.
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
                 if (a.startsWith(r.url.scheme + "://" + r.url.authority + "/")) return false
-                if (r.url.scheme == "https" && r.url.host == "sync.otutom.com") // stažení nové verze otevře prohlížeč
+                if (r.url.scheme == "https" && r.url.host in ODKAZY) // aktuality a nové verze otevře prohlížeč nebo obchod
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, r.url)) }
                 return true
             }
@@ -215,18 +236,11 @@ class MainActivity : Activity() {
 
         /** Nainstaluje staženou novou verzi; false = uživatel to téhle aplikaci musí napřed povolit. */
         @JavascriptInterface
-        fun instaluj(): Boolean {
-            if (!packageManager.canRequestPackageInstalls()) {
-                runOnUiThread { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
-                return false
-            }
-            val hlas = { t: String -> runOnUiThread { web?.evaluateJavascript("msg(${JSONObject.quote(t)})", null) } }
-            thread { runCatching { Instalace.spust(applicationContext, SyncService.instalacka(), hlas) }.onFailure { hlas(it.message ?: "$it") } }
-            return true
-        }
+        fun instaluj(): Boolean =
+            Varianta.instaluj(this@MainActivity) { t -> runOnUiThread { web?.evaluateJavascript("msg(${JSONObject.quote(t)})", null) } }
 
         @JavascriptInterface
-        fun baterie() = runOnUiThread { zadostBaterie() }
+        fun baterie() = runOnUiThread { this@MainActivity.baterie() }
 
         /** Hlídání přes Shizuku; výsledek stránka uvidí po překreslení. */
         @JavascriptInterface
@@ -272,5 +286,9 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private companion object { const val VYBER = 7; const val BLUETOOTH = 8 }
+    private companion object {
+        const val VYBER = 7
+        const val BLUETOOTH = 8
+        val ODKAZY = setOf("sync.otutom.com", "otutom.com", "github.com", "play.google.com") // jen to, na co stránka sama odkazuje
+    }
 }

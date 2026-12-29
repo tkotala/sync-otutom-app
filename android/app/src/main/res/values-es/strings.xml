@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Ejecución de la aplicación</string>
+    <string name="spoustim">Iniciando</string>
+    <string name="uvod">Antes de empezar, permite:</string>
+    <string name="soubory">1. Acceso a archivos</string>
+    <string name="soubory_proc">La aplicación solo sincroniza las carpetas que añades. Los archivos recibidos se guardan en la carpeta «Sync OtuTom» y los registros en Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notificaciones</string>
+    <string name="oznameni_proc">Muestra que la aplicación está en ejecución y qué está haciendo.</string>
+    <string name="baterie">3. Funcionamiento con la pantalla apagada</string>
+    <string name="baterie_proc">Sin una exención de la optimización de batería, el sistema corta la conexión cuando se apaga la pantalla.</string>
+    <string name="povoleno">permitido</string>
+    <string name="pokracovat">Continuar</string>
+    <string name="chyba">La aplicación no se pudo iniciar: %1$s</string>
+    <string name="qr_chyba">La aplicación no tiene acceso a la cámara. Permítelo en los ajustes del teléfono o escribe el código.</string>
+    <string name="qr">Apunta al código QR del otro dispositivo</string>
+    <string name="sparovat_nadpis">¿Emparejar el dispositivo?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirma solo un código que acabas de escanear tú.</string>
+    <string name="sparovat">Emparejar</string>
+    <string name="zrusit">Cancelar</string>
+    <string name="baterie_navod">Se abre una lista de aplicaciones: elige «Todas las aplicaciones», busca Sync OtuTom y selecciona «No optimizar».</string>
+</resources>

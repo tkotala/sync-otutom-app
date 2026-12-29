@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Exécution de l’application</string>
+    <string name="spoustim">Démarrage</string>
+    <string name="uvod">Avant de commencer, veuillez autoriser :</string>
+    <string name="soubory">1. Accès aux fichiers</string>
+    <string name="soubory_proc">L’application synchronise uniquement les dossiers que vous ajoutez. Les fichiers reçus sont enregistrés dans le dossier « Sync OtuTom » et les journaux dans Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notifications</string>
+    <string name="oznameni_proc">Indique que l’application fonctionne et ce qu’elle fait.</string>
+    <string name="baterie">3. Fonctionnement avec l’écran éteint</string>
+    <string name="baterie_proc">Sans exemption d’optimisation de la batterie, le système coupe la connexion quand l’écran s’éteint.</string>
+    <string name="povoleno">autorisé</string>
+    <string name="pokracovat">Continuer</string>
+    <string name="chyba">L’application n’a pas pu démarrer : %1$s</string>
+    <string name="qr_chyba">L’application n’a pas accès à l’appareil photo. Autorisez-le dans les paramètres du téléphone ou saisissez le code à la place.</string>
+    <string name="qr">Visez le QR code sur l’autre appareil</string>
+    <string name="sparovat_nadpis">Associer l’appareil ?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirmez uniquement un code que vous venez de scanner vous-même.</string>
+    <string name="sparovat">Associer</string>
+    <string name="zrusit">Annuler</string>
+    <string name="baterie_navod">Une liste d’applications s’ouvre : choisissez « Toutes les applis », trouvez Sync OtuTom et sélectionnez « Ne pas optimiser ».</string>
+</resources>

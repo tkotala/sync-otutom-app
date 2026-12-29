@@ -23,6 +23,7 @@ import (
 	"github.com/tkotala/sync-otutom-app/internal/identity"
 	"github.com/tkotala/sync-otutom-app/internal/netpath"
 	"github.com/tkotala/sync-otutom-app/internal/pairing"
+	"github.com/tkotala/sync-otutom-app/internal/texts"
 	"github.com/tkotala/sync-otutom-app/internal/wire"
 )
 
@@ -37,6 +38,7 @@ type Options struct {
 	Vault    Vault // nil = co nabízí systém
 	Version  string
 	NoMDNS   bool
+	Store    bool // z obchodu s aplikacemi: nové verze dodává obchod, instalačky se nestahují ani nepředávají
 }
 
 type peer struct {
@@ -81,6 +83,7 @@ type Node struct {
 	wake    chan bool // změna sítě; true = i bez rozdílu v rozhraních
 	seq     atomic.Uint64
 	version string
+	store   bool
 	netDesc string // jen vlákno monitor
 
 	ifs atomic.Pointer[[]netpath.Iface]
@@ -115,6 +118,9 @@ type Node struct {
 
 	upd     updateInfo // pod mu
 	btRadio *string    // pod mu; nil = zařízení Bluetooth neumí, jinak proč neběží
+
+	langMu sync.Mutex  // stahování a soubory jazyků
+	pack   *texts.Lang // vybraný stažený jazyk, pod mu
 
 	vault Vault
 	keyMu sync.Mutex
@@ -153,7 +159,7 @@ func Start(o Options) (*Node, error) {
 			return err == nil && ip.IsLoopback() && !a.Manual && a.Source != "párování"
 		})
 	}
-	n := &Node{id: id, version: o.Version, dir: o.Dir, plat: o.Platform, cfg: cfg, log: newLogger(cfg.Name, o.Version, filepath.Join(o.Dir, "logy"), cfg.Log, logEvery),
+	n := &Node{id: id, version: o.Version, store: o.Store, dir: o.Dir, plat: o.Platform, cfg: cfg, log: newLogger(cfg.Name, o.Version, filepath.Join(o.Dir, "logy"), cfg.Log, logEvery),
 		wake: make(chan bool, 1), peers: map[identity.ID]*peer{}, near: map[identity.ID]nearby{},
 		servers: map[string]*server{}, vault: o.Vault, folders: map[string]*folder.Folder{}, big: make(chan struct{}, 1), folderErr: map[string]string{}, offers: map[identity.ID][]offered{}, gets: map[string]*fget{},
 		attempts: map[string]Attempt{}, out: map[string]*outgoing{}, in: map[string]*incoming{}}
@@ -178,6 +184,7 @@ func Start(o Options) (*Node, error) {
 		}
 	}
 	n.loadRelease()
+	n.pack = n.loadPack(n.langStored(), n.cfg.Lang)
 	n.loadInterfaces()
 	n.checkLimits()
 	n.listenIfaces()

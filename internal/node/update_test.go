@@ -3,6 +3,7 @@ package node
 import (
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -46,6 +47,10 @@ func TestUpdate(t *testing.T) {
 func TestCheckUpdate(t *testing.T) {
 	hits := 0
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/news/feed.xml") {
+			http.NotFound(w, r)
+			return
+		}
 		hits++
 		if r.URL.Path == "/web" {
 			http.NotFound(w, r)

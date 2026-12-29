@@ -1,0 +1,64 @@
+[
+ {
+  "id": "language-choice",
+  "n": "n4",
+  "title": "Use Sync OtuTom in your own language, with 15 to choose from",
+  "popis": [
+   "Sync OtuTom is available in 15 languages, and you can choose the one you want to use. Czech and English are already in the app.",
+   "If you choose any other language, it downloads only after you make that choice. That download is about 40 kB, and it needs you to allow internet access. You can also choose Same as the device."
+  ],
+  "navod": [
+   "Open Settings → Language.",
+   "Pick the language you want.",
+   "Or choose Same as the device."
+  ],
+  "tip": "If you want a language other than Czech or English, allow internet access before you choose it."
+ },
+ {
+  "id": "new-interface",
+  "n": "n3",
+  "title": "A new layout and a stop when many files disappear",
+  "popis": [
+   "The app has a new interface. Folders, Devices, and Settings are at the bottom.",
+   "If many files disappear from one folder at once, the app stops and asks you. It shows what disappeared, where it disappeared from, and how old the files are. Nothing is deleted on other devices until you decide.",
+   "Restore them here brings the files back on this device. Delete everywhere deletes them on the other devices too."
+  ],
+  "navod": [
+   "When the app stops, read what disappeared, where it disappeared from, and how old the files are.",
+   "Choose Restore them here to bring the files back on this device.",
+   "Or choose Delete everywhere to delete them on the other devices too."
+  ],
+  "tip": "You can open the pairing QR code with your phone camera."
+ },
+ {
+  "id": "remote-control",
+  "n": "n2",
+  "title": "Control Sync OtuTom from other devices",
+  "popis": [
+   "You can control Sync OtuTom on another device from your device, on the local network and over Tailscale. It works after you turn it on and set a password on the device you want to control.",
+   "On Linux, new versions can install themselves when the device is idle. If a new version does not start, the previous version comes back."
+  ],
+  "navod": [
+   "On the device you want to control, open Settings → Control from other devices, turn it on and set a password.",
+   "On your own device, open Devices and tap the paired device, then Control from here.",
+   "For a server or computer that is not paired, tap Control a server remotely at the bottom of Devices.",
+   "Enter its address and password, then tap Save."
+  ],
+  "tip": "Away from home, use its Tailscale address. The password stays encrypted on your device."
+ },
+ {
+  "id": "folder-overlap",
+  "n": "n1",
+  "title": "Share a subfolder and open the app before sign-in on Windows",
+  "popis": [
+   "Folders in Sync OtuTom can overlap. A folder inside a synced folder can also be a separate folder that syncs with other devices at the same time.",
+   "On Windows, the app runs even before you sign in. On Windows, you can also open it from another device with the password."
+  ],
+  "navod": [
+   "Open Folders and tap Add folder.",
+   "Tap Choose folder and pick a subfolder of a folder that already syncs.",
+   "Select the devices that should have only this subfolder."
+  ],
+  "tip": "To open the app on a Windows computer from another device, first set a password in Settings → Control from other devices."
+ }
+]

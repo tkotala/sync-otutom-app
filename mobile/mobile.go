@@ -62,12 +62,12 @@ type App struct {
 	s *api.Server
 }
 
-// Start spustí jádro. dir je soukromá složka aplikace, base složka pro Přijaté; logy jsou vedle ní v Download/Quick Share/Logy.
-func Start(dir, base, name, version, zone string, p Platform) (*App, error) {
+// Start spustí jádro. store = verze z Obchodu Play, bez vlastních aktualizací. dir je soukromá složka aplikace, base složka pro Přijaté; logy jsou vedle ní v Download/Quick Share/Logy.
+func Start(dir, base, name, version, zone string, store bool, p Platform) (*App, error) {
 	if l, err := time.LoadLocation(zone); err == nil {
 		time.Local = l
 	}
-	n, err := node.Start(node.Options{Dir: dir, Name: name, Version: version, Platform: bridge{p}, Vault: vault{p},
+	n, err := node.Start(node.Options{Dir: dir, Name: name, Version: version, Store: store, Platform: bridge{p}, Vault: vault{p},
 		Received: filepath.Join(base, "Přijaté"), LogDir: filepath.Join(filepath.Dir(base), "Download", "Quick Share", "Logy")})
 	if err != nil {
 		return nil, err
@@ -140,8 +140,10 @@ func (a *App) Bluetooth(fd int32, dial bool) string {
 	return ""
 }
 
-// Status je krátký text do oznámení.
-func (a *App) Status() string {
+// Status je krátký text do oznámení v jazyce telefonu.
+func (a *App) Status(lang string) string { return a.n.Lang(lang).Say(a.status()) }
+
+func (a *App) status() string {
 	s := a.n.State()
 	up := 0
 	for _, p := range s.Peers {
@@ -192,9 +194,6 @@ func (a *App) Status() string {
 		return "Zatím žádné spárované zařízení"
 	case up == 0:
 		return "Čekám na zařízení"
-	}
-	if s.Update.Ready {
-		return fmt.Sprintf("Spojeno: %d z %d · nová verze je připravená", up, len(s.Peers))
 	}
 	if s.Internet.By != "" {
 		return fmt.Sprintf("Spojeno: %d z %d · internet zakázal %s", up, len(s.Peers), s.Internet.By)

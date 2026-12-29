@@ -6,6 +6,10 @@ Website and downloads: **https://sync.otutom.com** · Author: [OtuTom](https://o
 
 The app is new and still being tested. Start with a test folder and keep important files backed up elsewhere.
 
+<p><img src="docs/obr/en-1.webp" width="240" alt="Overview"> <img src="docs/obr/en-2.webp" width="240" alt="Asks before a mass deletion"> <img src="docs/obr/en-3.webp" width="240" alt="Devices and network drives"></p>
+
+An honest [comparison with Syncthing and Resilio Sync](https://sync.otutom.com/compare/) is on the website. The pictures use sample data.
+
 ## Why
 - **No cloud, no account, no ads.** Files travel encrypted (TLS 1.3) only between devices you have paired.
 - **Works without the internet.** Shared Wi‑Fi, a cable or a phone hotspot is enough. Away from home it can use Tailscale, and between two Android devices Bluetooth.
@@ -21,7 +25,7 @@ The app is new and still being tested. Start with a test folder and keep importa
 - **Windows 10 and 11:** run the downloaded `.exe`.
 - **Linux (x86-64, ARM64):** `curl -fsSL https://sync.otutom.com/instalace.sh | bash`. No administrator rights needed. To control it from other devices, set a password with `sync-otutom -pristup`.
 
-Checksums and signatures are on the [website](https://sync.otutom.com/#stahnout).
+Checksums and signatures are on the [website](https://sync.otutom.com/download/).
 
 ## Code
 - `internal/` core in Go, `cmd/sync-otutom` the program for Windows and Linux, `mobile` + `android/` the Android app, `web/` the website.

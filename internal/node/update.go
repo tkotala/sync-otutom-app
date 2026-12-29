@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -45,11 +46,15 @@ type UpdateState struct {
 	Auto    bool      `json:"auto"`
 	Checked time.Time `json:"checked,omitzero"`
 	Err     string    `json:"err,omitempty"`
+	Store   bool      `json:"store,omitempty"` // nové verze dodává obchod s aplikacemi
+	Quiet   bool      `json:"quiet,omitempty"` // telefon: na úvodní obrazovce se o nové verzi nemluví, jen v Co je nového
+	Dot     bool      `json:"dot,omitempty"`   // v Co je nového je něco nepřečteného
 }
 
 // updateInfo je pod Node.mu.
 type updateInfo struct {
 	web   string
+	shop  string // nejnovější verze, která už je v Obchodu Play; jen pro verzi z obchodu
 	site  string
 	tried time.Time
 	busy  bool
@@ -61,22 +66,25 @@ type updateInfo struct {
 	told   map[identity.ID]peerRel
 	load   *relLoad
 	webTry time.Time
+	newsAt time.Time
 	asked  bool // uživatel klepl na Zjistit teď, stáhnout i s vypnutým hlídáním
 }
 
-func (n *Node) updateState() UpdateState { // volat s n.mu
-	u := UpdateState{Mine: n.version, Auto: !n.cfg.NoWeb, Checked: n.cfg.Checked, Err: n.upd.err}
+func (n *Node) updateState() (u UpdateState) { // volat s n.mu
+	u = UpdateState{Mine: n.version, Auto: !n.cfg.NoWeb, Checked: n.cfg.Checked, Err: n.upd.err, Store: n.store, Quiet: runtime.GOOS == "android"}
+	defer func() { u.Dot = n.newsDot(u.New) }()
 	if !versionForm.MatchString(n.version) { // vývojová kopie
 		return u
 	}
 	u.Newest = n.version
 	take := func(v, from string, peer bool) {
 		u.Newest = max(u.Newest, v)
-		if v > n.version && v > u.New && v > n.cfg.SkipVersion {
+		if (!n.store || v == n.upd.shop) && v > n.version && v > u.New && v > n.cfg.SkipVersion {
 			u.New, u.From, u.Peer = v, from, peer
 		}
 	}
 	take(n.upd.web, n.upd.site, false)
+	take(n.upd.shop, "", false)
 	for _, p := range n.cfg.Peers {
 		take(p.Ver, p.Name, true)
 	}
@@ -128,7 +136,9 @@ func (n *Node) updateTick() {
 	if due && versionForm.MatchString(n.version) && n.internetOK() && !n.net.Load().checking {
 		go n.checkWeb()
 	}
-	n.relStep()
+	if !n.store {
+		n.relStep()
+	}
 }
 
 // Self: smí se nová verze nainstalovat sama. Umí to jen služba na Linuxu, viz internal/api/self.go.
@@ -199,7 +209,11 @@ func (n *Node) checkWeb() error {
 		err = errors.New("internet je vypnutý")
 	} else {
 		var errs []string
-		for _, s := range updateSites {
+		sites := updateSites
+		if n.store { // co už je v obchodě, říká jen podepsaný seznam na webu
+			sites = sites[:1]
+		}
+		for _, s := range sites {
 			var e error
 			if v, rel, e = n.askVersion(s.url); e == nil {
 				site = s.name
@@ -217,6 +231,9 @@ func (n *Node) checkWeb() error {
 		n.upd.err = err.Error()
 	} else {
 		n.upd.web, n.upd.site, n.cfg.Checked = v, site, time.Now()
+		if n.store && rel.play() {
+			n.upd.shop = v
+		}
 	}
 	n.mu.Unlock()
 	if err != nil {
@@ -225,8 +242,14 @@ func (n *Node) checkWeb() error {
 	}
 	n.log.Log("nová verze: na %s je %s, tady %s", site, v, n.version)
 	n.save()
-	n.adopt(rel)
-	n.relStep()
+	if !n.store {
+		n.adopt(rel)
+		n.relStep()
+	}
+	n.langRefresh()
+	if err := n.newsRefresh(); err != nil {
+		n.log.Log("novinky: nejde stáhnout: %v", err)
+	}
 	return nil
 }
 

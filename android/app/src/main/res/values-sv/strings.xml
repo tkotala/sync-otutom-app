@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Appens körning</string>
+    <string name="spoustim">Startar</string>
+    <string name="uvod">Innan vi börjar, tillåt:</string>
+    <string name="soubory">1. Filåtkomst</string>
+    <string name="soubory_proc">Appen synkroniserar bara mappar som du lägger till. Mottagna filer sparas i mappen ”Sync OtuTom” och loggarna i Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Aviseringar</string>
+    <string name="oznameni_proc">Visar att appen körs och vad den gör.</string>
+    <string name="baterie">3. Körning med skärmen avstängd</string>
+    <string name="baterie_proc">Utan undantag från batterioptimeringen bryter systemet anslutningen när skärmen stängs av.</string>
+    <string name="povoleno">tillåtet</string>
+    <string name="pokracovat">Fortsätt</string>
+    <string name="chyba">Appen kunde inte starta: %1$s</string>
+    <string name="qr_chyba">Appen har ingen åtkomst till kameran. Tillåt det i telefonens inställningar, eller skriv in koden i stället.</string>
+    <string name="qr">Rikta mot QR-koden på den andra enheten</string>
+    <string name="sparovat_nadpis">Parkoppla enhet?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nBekräfta bara en kod som du själv precis har skannat.</string>
+    <string name="sparovat">Parkoppla</string>
+    <string name="zrusit">Avbryt</string>
+    <string name="baterie_navod">En lista över appar öppnas: välj ”Alla appar”, hitta Sync OtuTom och välj ”Optimera inte”.</string>
+</resources>

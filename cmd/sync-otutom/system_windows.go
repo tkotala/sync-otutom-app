@@ -15,6 +15,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/tkotala/sync-otutom-app/internal/texts"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
@@ -33,7 +34,7 @@ func alert(text string) {
 	if silent {
 		return
 	}
-	t, _ := windows.UTF16PtrFromString(text)
+	t, _ := windows.UTF16PtrFromString(say(text))
 	c, _ := windows.UTF16PtrFromString("Sync OtuTom")
 	windows.MessageBox(0, t, c, windows.MB_OK|windows.MB_ICONERROR)
 }
@@ -43,7 +44,7 @@ func installApp() error { return errors.New("ve Windows stačí program spustit"
 // removeApp spouští seznam aplikací ve Windows. Nastavení, složky a přijaté soubory nechá být.
 func removeApp(r running) error {
 	to := target()
-	t, _ := windows.UTF16PtrFromString("Odebrat Sync OtuTom z tohoto počítače?\n\nNastavení, synchronizované složky a přijaté soubory zůstanou.")
+	t, _ := windows.UTF16PtrFromString(say("Odebrat Sync OtuTom z tohoto počítače?\n\nNastavení, synchronizované složky a přijaté soubory zůstanou."))
 	c, _ := windows.UTF16PtrFromString("Sync OtuTom")
 	if yes, _ := windows.MessageBox(0, t, c, windows.MB_YESNO|windows.MB_ICONQUESTION); yes != 6 { // IDYES
 		return nil
@@ -314,6 +315,15 @@ type notifyIcon struct {
 	Balloon         uintptr
 }
 
+// say přeloží text do jazyka Windows.
+var say = func() func(string) string {
+	code := "cs"
+	if l, err := windows.GetUserPreferredUILanguages(windows.MUI_LANGUAGE_NAME); err == nil && len(l) > 0 {
+		code = l[0]
+	}
+	return texts.For(code).Say
+}()
+
 // tray drží ikonu u hodin, dokud se nezavře quit.
 func tray(i *icon) {
 	runtime.LockOSThread()
@@ -325,7 +335,7 @@ func tray(i *icon) {
 	text.Store("spouští se")
 	tip := func() {
 		clear(d.Tip[:])
-		t, _ := windows.UTF16FromString("Sync OtuTom · " + text.Load().(string))
+		t, _ := windows.UTF16FromString("Sync OtuTom · " + say(text.Load().(string)))
 		copy(d.Tip[:len(d.Tip)-1], t)
 	}
 	name, _ := windows.UTF16PtrFromString("SyncOtuTomIkona")
@@ -400,7 +410,7 @@ func menu(i *icon, w uintptr) {
 	m, _, _ := pCreateMenu.Call()
 	defer pDestroyMenu.Call(m)
 	add := func(id, flags uintptr, text string) {
-		t, _ := windows.UTF16PtrFromString(text)
+		t, _ := windows.UTF16PtrFromString(say(text))
 		pAppendMenu.Call(m, flags, id, uintptr(unsafe.Pointer(t)))
 	}
 	l := i.r.look()

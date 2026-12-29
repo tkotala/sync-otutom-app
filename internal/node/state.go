@@ -78,6 +78,7 @@ type State struct {
 	Offers    []OfferState     `json:"offers"` // složky nabídnuté ostatními
 	Limits    Limits           `json:"limits"`
 	Keep      int              `json:"keep"`
+	Lang      string           `json:"lang"`     // vybraný jazyk, prázdný = podle systému
 	Networks  []string         `json:"networks"` // místní sítě, ve kterých zařízení právě je
 	Hold      string           `json:"hold"`
 	Power     string           `json:"power"`
@@ -94,7 +95,7 @@ func (n *Node) State() State {
 	x := n.net.Load()
 	s.Internet = InternetState{Allowed: n.internetOK(), By: x.by, Checking: x.checking, Behind: n.inetBehind()}
 	n.mu.Lock()
-	s.Limits, s.Keep, s.Update = n.cfg.Limits, n.cfg.Keep, n.updateState()
+	s.Limits, s.Keep, s.Lang, s.Update = n.cfg.Limits, n.cfg.Keep, n.cfg.Lang, n.updateState()
 	s.Limits.Networks = append([]string{}, s.Limits.Networks...)
 	if n.btRadio != nil {
 		s.Bluetooth = &BTState{n.btMax(), *n.btRadio}

@@ -1,6 +1,7 @@
 package folder
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -86,6 +87,27 @@ func (f *Folder) twins(p string) (out []*record) {
 		})
 	}
 	return
+}
+
+// doubtful: Windows nevydají systémový čas změny, takže dvě podoby stejné velikosti a stáří od sebe podle časů nejdou
+// poznat. Zná-li překrývající se složka na téhle cestě takovou jinou podobu, rozhodne až obsah. Nevolat uvnitř transakce.
+func (f *Folder) doubtful(p string, rec *record, st fs.FileInfo) bool {
+	if changeTime(st) != 0 {
+		return false
+	}
+	known := f.twins(p)
+	if len(known) == 0 {
+		return false
+	}
+	f.st.db.View(func(tx *bolt.Tx) error {
+		if r := get(tx, p); r != nil { // rec může být záznam druhé složky
+			known = append(known, r)
+		}
+		return nil
+	})
+	return slices.ContainsFunc(known, func(r *record) bool {
+		return r.file() && r.key() != rec.key() && r.Size == st.Size() && (r.DMod == 0 || r.DMod == st.ModTime().UnixNano())
+	})
 }
 
 // abroad: smazání sem přinesla jiná složka z jiného zařízení.
