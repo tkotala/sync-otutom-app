@@ -16,7 +16,10 @@ const tmpDir = ctlDir + "/tmp"
 func partName(key string) string { return hex.EncodeToString([]byte(key)[:16]) + ".part" }
 
 // spaceError: soubor se do zařízení nevejde.
-type spaceError struct{ missing int64 }
+type spaceError struct {
+	missing int64
+	rescans int // Folder.rescans v době zjištění
+}
 
 func (e *spaceError) Error() string { return "v zařízení je málo volného místa" }
 
@@ -25,6 +28,9 @@ func reserve(total int64) int64 { return min(2<<30, total/20) }
 
 // room vyhradí souboru místo. Počítá i s tím, co si už vzaly jiné rozdělané soubory.
 func (f *Folder) room(j *job, size int64) error {
+	f.mu.Lock()
+	was := f.rescans
+	f.mu.Unlock()
 	avail, total, err := f.o.space(f.cfg().Path)
 	if err != nil || total <= 0 { // systém to neřekne, plný disk pozná až zápis
 		return nil
@@ -37,7 +43,7 @@ func (f *Folder) room(j *job, size int64) error {
 		}
 	}
 	if left := avail - size - reserve(total); left < 0 {
-		return &spaceError{-left}
+		return &spaceError{-left, was}
 	}
 	j.granted = true
 	return nil

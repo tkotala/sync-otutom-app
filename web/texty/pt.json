@@ -217,7 +217,7 @@
 "pr2_h": "Com o que trabalha a aplicação",
 "pr2": "Ficheiros nas pastas que adicionas, nomes de dispositivos e os endereços, nomes de utilizador e palavras-passe do armazenamento e de outros dispositivos que guardas. Estes dados ficam nos teus dispositivos. Uma palavra-passe só é enviada para o local a que pertence.",
 "pr3_h": "Para onde vão os ficheiros",
-"pr3": "Para os dispositivos que emparelhas, encriptados com TLS 1.3, e para o armazenamento que adicionas. As transferências também decorrem em segundo plano. FTP e WebDAV sobre http não são encriptados, e uma pasta de rede SMB só é encriptada se o respetivo servidor o exigir. Usa-os apenas numa rede em que confies. O mesmo se aplica ao controlo de outro dispositivo com uma palavra-passe, a menos que passe por Tailscale.",
+"pr3": "Para os dispositivos que emparelhas, encriptados com TLS 1.3, e para o armazenamento que adicionas. As transferências também decorrem em segundo plano. FTP e WebDAV sobre http não são encriptados, e uma pasta de rede SMB só é encriptada se o respetivo servidor o exigir. FTP e WebDAV sobre http servem para discos NAS e routers mais antigos que não suportam mais nada. Usa os três apenas numa rede em que confies. O controlo de outro dispositivo com uma palavra-passe só é encriptado quando passa pelo Tailscale. Por isso, a versão do Google Play só controla outros dispositivos dessa forma.",
 "pr4_h": "Pedidos à internet",
 "pr4": "A aplicação pede ao sync.otutom.com, ou ao GitHub como reserva, uma nova versão, novidades e os textos do idioma que escolheres. Não envia nada sobre ti nem sobre o teu dispositivo. No entanto, o servidor vê um endereço IP, como em qualquer página web.",
 "pr5_h": "Câmara e Bluetooth",

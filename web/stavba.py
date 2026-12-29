@@ -40,8 +40,8 @@ verze = re.search(r'\((\d{4}-\d\d-\d\d \d\d\.\d\d [0-9a-f]{7})\)', os.path.basen
 usek = verze.replace(' ', '-')
 shutil.copytree(f'{D}/pevne', KAM, dirs_exist_ok=True)
 shutil.copy(f'{D}/../instalace.sh', KAM)
-shutil.copytree(f'{D}/formular', f'{KAM}/formular', dirs_exist_ok=True, ignore=shutil.ignore_patterns('nastaveni*.php', 'limit.json', '.gitignore', '*.md'))  # společný základ z webu Notes OtuTom, neupravovat tady
-FORMJS = '/formular/formular.js?' + hashlib.sha256(open(f'{D}/formular/formular.js', 'rb').read()).hexdigest()[:8]
+if os.path.isdir(f'{D}/formular'): shutil.copytree(f'{D}/formular', f'{KAM}/formular', dirs_exist_ok=True, ignore=shutil.ignore_patterns('nastaveni*.php', 'limit.json', '.gitignore', '*.md'))  # společný základ z webu Notes OtuTom, neupravovat tady
+FORMJS = '/formular/formular.js?' + hashlib.sha256(open(f'{D}/formular/formular.js', 'rb').read()).hexdigest()[:8] if os.path.isdir(f'{D}/formular') else ''  # ve veřejném kódu formulář není
 os.makedirs(f'{KAM}/stahnout', exist_ok=True)
 subprocess.run(['node', f'{D}/snimky.cjs', f'{KAM}/obr', *[k for k, _ in JAZYKY]], check=True)
 soubory = {}

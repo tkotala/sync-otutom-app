@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/netip"
 	"sync"
@@ -22,6 +23,7 @@ import (
 const (
 	pingEvery   = 5 * time.Second
 	deadAfter   = 15 * time.Second
+	checkWait   = 5 * time.Second // méně než čekání protějšku na odpověď
 	dialTimeout = 5 * time.Second
 	lanTimeout  = 3 * time.Second
 	helloMax    = 64 << 10
@@ -247,6 +249,9 @@ func (n *Node) handshake(ctx context.Context, raw net.Conn, server bool) (*tls.C
 	}
 	if err := t.HandshakeContext(ctx); err != nil {
 		raw.Close()
+		if errors.Is(err, io.EOF) || isErrno(err, eReset...) { // druhá strana nás odmítla, o jiný program jít nemusí
+			return nil, "", attemptError{"druhá strana spojení ukončila", err}
+		}
 		return nil, "", attemptError{"port odpovídá, ale není to Sync OtuTom", err}
 	}
 	id, err := identity.PeerID(t.ConnectionState())
@@ -332,7 +337,7 @@ func (n *Node) acceptLoop(ln net.Listener) {
 func (n *Node) accept(raw net.Conn) {
 	from := addrOf(raw.RemoteAddr())
 	kind, ifc := n.classify(from.Addr())
-	if why := n.allowed(kind, from.Addr()); why != "" {
+	if why := n.allowedSoon(n.ctx, kind, from.Addr()); why != "" {
 		raw.Close()
 		n.log.Log("příchozí spojení z %s odmítnuto: %s", from.Addr(), why)
 		return

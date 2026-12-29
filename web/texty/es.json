@@ -217,7 +217,7 @@
 "pr2_h": "Con qué trabaja la aplicación",
 "pr2": "Con los archivos de las carpetas que añades, los nombres de los dispositivos y las direcciones, nombres de usuario y contraseñas del almacenamiento y de otros dispositivos que guardas. Estos datos se quedan en tus dispositivos. Una contraseña se envía solo al lugar al que pertenece.",
 "pr3_h": "Adónde van los archivos",
-"pr3": "A los dispositivos que emparejas, con cifrado TLS 1.3, y al almacenamiento que añades. Las transferencias también se ejecutan en segundo plano. FTP y WebDAV sobre http no están cifrados, y una carpeta de red SMB solo está cifrada si su servidor lo exige. Úsalos solo en una red de confianza. Lo mismo vale para controlar otro dispositivo con contraseña, a menos que vaya por Tailscale.",
+"pr3": "A los dispositivos que emparejas, con cifrado TLS 1.3, y al almacenamiento que añades. Las transferencias también se ejecutan en segundo plano. FTP y WebDAV sobre http no están cifrados, y una carpeta de red SMB solo está cifrada si su servidor lo exige. FTP y WebDAV sobre http sirven para discos NAS y routers antiguos que no admiten nada más. Usa los tres solo en una red de confianza. El control de otro dispositivo con contraseña está cifrado solo cuando va por Tailscale, así que la versión de Google Play controla otros dispositivos solo de esa forma.",
 "pr4_h": "Peticiones a internet",
 "pr4": "La aplicación pide a sync.otutom.com, o a GitHub como respaldo, una nueva versión, novedades y los textos del idioma que eliges. No envía nada sobre ti ni sobre tu dispositivo. El servidor sí ve una dirección IP, como con cualquier página web.",
 "pr5_h": "Cámara y Bluetooth",

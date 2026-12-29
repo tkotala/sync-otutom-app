@@ -296,6 +296,16 @@ func (n *Node) allowed(k netpath.Kind, a netip.Addr) string {
 	return why
 }
 
+// allowedSoon jako allowed, ale chvíli počká, než se zjistí, zda hotspot dovoluje internet.
+// Bez čekání by párování v prvních sekundách po startu skončilo chybou.
+func (n *Node) allowedSoon(ctx context.Context, k netpath.Kind, a netip.Addr) string {
+	end := time.Now().Add(checkWait)
+	for n.net.Load().checking && n.forbidden(k, a) == "" && n.allowed(k, a) != "" && time.Now().Before(end) && ctx.Err() == nil {
+		time.Sleep(50 * time.Millisecond)
+	}
+	return n.allowed(k, a)
+}
+
 // forbidden jako allowed, ale zjišťování běžící spojení ještě neruší.
 func (n *Node) forbidden(k netpath.Kind, a netip.Addr) string {
 	sw, by := *n.sw.Load(), n.net.Load().by

@@ -707,10 +707,11 @@ function editFar(f) {
   go('ctl');
   const inp = (id, label, val, x) => [el('label', { htmlFor: id }, label), el('input', { type: 'text', id, value: val, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, ...x })];
   $('ctl').replaceChildren(f.id ? el('div', { className: 'btns' }, el('button', { className: 'main', id: 'bCtlGo', on: () => control(f.id) }, T('Ovládat {0}', 'Control {0}', f.name))) : '', f.err ? el('div', { className: 'card bad' }, f.err) : '', el('div', { className: 'card' },
-    ...inp('cAddr', T('Adresa', 'Address'), (f.addr || '').replace(/:28482$/, ''), { placeholder: '192.168.1.10', inputMode: 'url' }),
+    ...inp('cAddr', T('Adresa', 'Address'), (f.addr || '').replace(/:28482$/, ''), { placeholder: state.update.store ? '100.101.102.103' : '192.168.1.10', inputMode: 'url' }),
     ...inp('cPass', T('Heslo toho zařízení', 'Password of that device'), '', { type: 'password', autocomplete: 'new-password', placeholder: f.id ? T('beze změny', 'unchanged') : '' }),
     ...inp('cName', T('Název (nemusíš vyplnit)', 'Name (optional)'), f.name || ''),
-    el('small', { style: 'display:block;margin-top:10px' }, T('Heslo se na tom zařízení zapíná v Nastavení → Ovládání z jiných zařízení. Tady zůstane zašifrované. Funguje v místní síti a přes Tailscale.', 'Turn the password on in that device under Settings → Control from other devices. Here it is stored encrypted. Works on the local network and over Tailscale.')),
+    el('small', { style: 'display:block;margin-top:10px' }, state.update.store ? T('Heslo se na tom zařízení zapíná v Nastavení → Ovládání z jiných zařízení. Tady zůstane zašifrované. Verze z Obchodu Play se připojuje jen přes Tailscale, který spojení šifruje. Zadej adresu, kterou má to zařízení v Tailscale.', 'Turn the password on in that device under Settings → Control from other devices. Here it is stored encrypted. The Google Play version connects only over Tailscale, which encrypts the connection. Enter the address the device has in Tailscale.')
+      : T('Heslo se na tom zařízení zapíná v Nastavení → Ovládání z jiných zařízení. Tady zůstane zašifrované. Funguje v místní síti a přes Tailscale.', 'Turn the password on in that device under Settings → Control from other devices. Here it is stored encrypted. Works on the local network and over Tailscale.')),
     el('div', { className: 'row', style: 'margin-top:12px' },
       el('button', { className: 'main', id: 'cSave', on: act(async () => { const b = $('cSave'); b.disabled = true; msg(T('Připojuji se', 'Connecting'));
         try { await api('far/set', { id: f.id || '', addr: $('cAddr').value, password: $('cPass').value, name: $('cName').value }); msg(T('Uloženo', 'Saved')); go('dev'); } finally { b.disabled = false; } }) }, T('Uložit', 'Save')),
@@ -759,6 +760,10 @@ function readSrv() { for (const k of ['folder', 'type', 'addr', 'path', 'user', 
 function drawSrv() {
   const f = (k, label, ph, extra) => [el('label', { htmlFor: 'v' + k }, label), el('input', { type: 'text', id: 'v' + k, value: es[k], placeholder: ph || '', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, ...extra })];
   const smb = es.type === 'smb', dav = es.type === 'webdav';
+  // co nejde šifrovaně, kdy se to hodí a kde to používat; u WebDAV rozhoduje adresa
+  const plain = () => smb ? T('Soubory jdou šifrovaně, jen když to vyžaduje server. Heslo se čitelně neposílá. Hodí se pro domácí disk nebo sdílenou složku v počítači. Používej to jen v síti, které věříš.', 'Files are encrypted only if the server requires it. The password is not sent in readable form. Good for a home NAS or a folder shared from a computer. Use it only on a network you trust.')
+    : es.type === 'ftp' || dav && /^\s*http:/i.test($('vaddr')?.value ?? es.addr) ? T('Spojení není šifrované: soubory, jméno i heslo může v síti kdokoli přečíst. Hodí se jen pro starší disky a routery, které nic jiného neumějí. Používej ho jen v síti, které věříš. Umí-li server SFTP, FTPS nebo https, vyber to.', 'The connection is not encrypted: anyone on the network can read the files, user name and password. Use it only for older NAS drives and routers that support nothing else, and only on a network you trust. If the server supports SFTP, FTPS or https, choose that.') : '';
+  const warn = () => { const t = plain(), w = $('vPlain'); w.textContent = t; w.hidden = !t; w.className = smb ? 'dim' : 'warn'; };
   const save = act(async () => {
     readSrv();
     const b = $('vSave'); b.disabled = true; msg(T('Připojuji se', 'Connecting'));
@@ -777,7 +782,8 @@ function drawSrv() {
     es.id ? null : el('select', { id: 'vfolder', onchange: () => { readSrv(); if (!es.folder) serverFolder(); } }, ...state.folders.map(f => el('option', { value: f.id, selected: f.id === es.folder }, f.name)), el('option', { value: '' }, T('Jiná složka…', 'Another folder…'))),
     el('label', { htmlFor: 'vtype', style: es.id ? 'margin-top:0' : '' }, T('Druh', 'Type')),
     el('select', { id: 'vtype', onchange: () => { readSrv(); drawSrv(); } }, ...Object.entries(KIND).map(([k, v]) => el('option', { value: k, selected: k === es.type }, v))),
-    ...f('addr', T('Adresa', 'Address'), dav ? 'https://cloud.example.com/remote.php/dav/files/…' : smb ? '192.168.1.10' : 'server.example.com', { inputMode: 'url' }),
+    ...f('addr', T('Adresa', 'Address'), dav ? 'https://cloud.example.com/remote.php/dav/files/…' : smb ? '192.168.1.10' : 'server.example.com', { inputMode: 'url', oninput: warn }),
+    el('div', { id: 'vPlain', role: 'note', style: 'margin-top:8px' }),
     ...f('path', smb ? T('Sdílená složka, případně i adresář v ní', 'Share, optionally with a directory in it') : T('Adresář na serveru', 'Directory on the server'), smb ? T('data/zaloha', 'data/backup') : T('zaloha', 'backup')),
     ...f('user', T('Jméno', 'User name')),
     ...f('pass', T('Heslo', 'Password'), es.id && !es.withKey ? T('beze změny', 'unchanged') : '', { type: 'password', autocomplete: 'new-password' }),
@@ -789,7 +795,7 @@ function drawSrv() {
     el('div', { className: 'row', style: 'margin-top:12px' }, el('button', { className: 'main', id: 'vSave', on: save }, es.id ? T('Uložit', 'Save') : T('Připojit server', 'Connect server')),
       es.id ? el('button', { on: act(async () => { await api('server/act', { id: es.id, act: es.paused ? 'resume' : 'pause' }); back(); }) }, es.paused ? T('Pokračovat', 'Resume') : T('Pozastavit', 'Pause')) : null,
       es.id ? el('button', { className: 'bad', on: act(async () => { if (!confirm(T('Odpojit server? Soubory na něm i tady zůstanou.', 'Disconnect the server? Files stay both there and here.'))) return; await api('server/remove', { id: es.id }); await refresh(); go('dev'); }) }, T('Odpojit server', 'Disconnect')) : null)));
-  scrollTo(0, 0);
+  warn(); scrollTo(0, 0);
 }
 
 const pickCfg = f => ({ id: f.id, name: f.name, path: f.path, mode: f.mode || '', peers: f.peers || [], ignore: f.ignore || [], paused: !!f.paused, keep: f.keep || 0, bt: !!f.bt });

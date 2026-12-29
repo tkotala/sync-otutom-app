@@ -217,7 +217,7 @@
 "pr2_h": "Waarmee de app werkt",
 "pr2": "Bestanden in de mappen die je toevoegt, apparaatnamen en de adressen, gebruikersnamen en wachtwoorden van opslag en andere apparaten die je opslaat. Deze gegevens blijven op je apparaten. Een wachtwoord wordt alleen verstuurd naar de plek waar het hoort.",
 "pr3_h": "Waar bestanden naartoe gaan",
-"pr3": "Naar de apparaten die je koppelt, versleuteld met TLS 1.3, en naar de opslag die je toevoegt. Overdrachten lopen ook op de achtergrond. FTP en WebDAV via http zijn niet versleuteld, en een SMB-netwerkmap is alleen versleuteld als de server dat vereist. Gebruik ze alleen op een netwerk dat je vertrouwt. Hetzelfde geldt voor het bedienen van een ander apparaat met een wachtwoord, tenzij dat via Tailscale verloopt.",
+"pr3": "Naar de apparaten die je koppelt, versleuteld met TLS 1.3, en naar de opslag die je toevoegt. Overdrachten lopen ook op de achtergrond. FTP en WebDAV via http zijn niet versleuteld, en een SMB-netwerkmap is alleen versleuteld als de server dat vereist. FTP en WebDAV via http zijn er voor oudere NAS-schijven en routers die niets anders ondersteunen. Gebruik alle drie alleen op een netwerk dat je vertrouwt. Het bedienen van een ander apparaat met een wachtwoord is alleen versleuteld als het via Tailscale verloopt, dus de Google Play-versie bedient andere apparaten alleen op die manier.",
 "pr4_h": "Verzoeken aan het internet",
 "pr4": "De app vraagt sync.otutom.com, of GitHub als back-up, om een nieuwe versie, nieuws en de teksten van de taal die je kiest. Hij verstuurt niets over jou of je apparaat. De server ziet wel een IP-adres, zoals bij elke webpagina.",
 "pr5_h": "Camera en Bluetooth",

@@ -12,6 +12,10 @@
   "en": "failed to remove the startup task: {0}"
  },
  {
+  "cs": "verze z Obchodu Play ovládá jiná zařízení jen přes Tailscale, spojení v místní síti není šifrované",
+  "en": "the Google Play version controls other devices only over Tailscale; the local network connection is not encrypted"
+ },
+ {
   "cs": "vadný uživatel",
   "en": "invalid user"
  },

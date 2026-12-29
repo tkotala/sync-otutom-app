@@ -141,6 +141,8 @@ func (n *Node) pairWith(want identity.ID, list []netip.AddrPort, code string) er
 	}
 	err := errors.New("zařízení nemá žádnou použitelnou adresu")
 	for _, ap := range list {
+		kind, _ := n.classify(ap.Addr())
+		n.allowedSoon(n.ctx, kind, ap.Addr())
 		ctx, cancel := context.WithTimeout(n.ctx, dialTimeout+2*time.Second)
 		t, id, _, _, e := n.dialRaw(ctx, ap)
 		cancel()

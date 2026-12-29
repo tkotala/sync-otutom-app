@@ -217,7 +217,7 @@
 "pr2_h": "Vad appen arbetar med",
 "pr2": "Filer i mapparna som du lägger till, enhetsnamn och adresser, användarnamn och lösenord till lagring och andra enheter som du sparar. De här uppgifterna stannar på dina enheter. Ett lösenord skickas bara till stället där det hör hemma.",
 "pr3_h": "Vart filerna går",
-"pr3": "Till de enheter som du parkopplar, krypterat med TLS 1.3, och till den lagring som du lägger till. Överföringar pågår även i bakgrunden. FTP och WebDAV över http är inte krypterade, och en SMB-nätverksmapp är krypterad bara om servern kräver det. Använd dem bara i ett nätverk som du litar på. Samma sak gäller för att styra en annan enhet med lösenord, om det inte går över Tailscale.",
+"pr3": "Till de enheter som du parkopplar, krypterat med TLS 1.3, och till den lagring som du lägger till. Överföringar pågår även i bakgrunden. FTP och WebDAV över http är inte krypterade, och en SMB-nätverksmapp är krypterad bara om servern kräver det. FTP och WebDAV över http finns för äldre NAS-diskar och routrar som inte stöder något annat. Använd alla tre bara i ett nätverk som du litar på. Att styra en annan enhet med lösenord är krypterat bara när det går via Tailscale, så Google Play-versionen styr andra enheter bara på det sättet.",
 "pr4_h": "Förfrågningar till internet",
 "pr4": "Appen ber sync.otutom.com, eller GitHub som reserv, om en ny version, nyheter och texterna på det språk du väljer. Den skickar inget om dig eller din enhet. Servern ser dock en IP-adress, precis som med vilken webbsida som helst.",
 "pr5_h": "Kamera och Bluetooth",

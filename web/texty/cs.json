@@ -217,7 +217,7 @@
 "pr2_h": "S čím aplikace pracuje",
 "pr2": "Se soubory ve složkách, které přidáš, s názvy zařízení a s adresami, jmény a hesly úložišť a dalších zařízení, která si uložíš. Tyhle údaje zůstávají ve tvých zařízeních. Heslo se posílá jen tam, kam patří.",
 "pr3_h": "Kam soubory jdou",
-"pr3": "Na zařízení, která spáruješ, šifrovaně přes TLS 1.3, a na úložiště, která si přidáš. Přenos běží i na pozadí. FTP a WebDAV přes http nejsou šifrované a síťová složka SMB je šifrovaná jen tehdy, když to její server vyžaduje. Používej je jen v síti, které věříš. Totéž platí pro ovládání jiného zařízení heslem, pokud nejde přes Tailscale.",
+"pr3": "Na zařízení, která spáruješ, šifrovaně přes TLS 1.3, a na úložiště, která si přidáš. Přenos běží i na pozadí. FTP a WebDAV přes http nejsou šifrované a síťová složka SMB je šifrovaná jen tehdy, když to její server vyžaduje. FTP a WebDAV přes http jsou pro starší domácí disky a routery, které nic jiného neumějí. Všechny tři používej jen v síti, které věříš. Ovládání jiného zařízení heslem je šifrované, jen když jde přes Tailscale. Verze z Obchodu Play proto ovládá jiná zařízení jen přes něj.",
 "pr4_h": "Dotazy na internet",
 "pr4": "Aplikace se ptá webu sync.otutom.com, případně GitHubu, na novou verzi, novinky a texty zvoleného jazyka. O tobě ani o zařízení při tom nic neposílá. Server ale vidí IP adresu, stejně jako u každé webové stránky.",
 "pr5_h": "Fotoaparát a Bluetooth",

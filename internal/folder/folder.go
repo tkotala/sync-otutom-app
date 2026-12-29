@@ -166,6 +166,7 @@ type Folder struct {
 	scanned  map[string]bool   // z nich ty, které našlo procházení
 	inflight map[string]*job
 	back     map[string]*backoff
+	rescans  int // kolikrát uživatel nechal porovnat znovu; starší pokus pak nic neodkládá
 	need     need
 	remote   map[string]Msg  // poslední stat od zařízení
 	folds    map[string]bool // která zařízení nerozlišují velikost písmen
@@ -385,6 +386,7 @@ func poke(ch chan struct{}) {
 // Rescan projde celou složku a znovu zkusí všechno, co stálo.
 func (f *Folder) Rescan() {
 	f.mu.Lock()
+	f.rescans++
 	clear(f.back)
 	clear(f.hot)
 	f.mu.Unlock()

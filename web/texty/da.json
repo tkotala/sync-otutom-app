@@ -217,7 +217,7 @@
 "pr2_h": "Hvad appen arbejder med",
 "pr2": "Filer i de mapper, du tilføjer, enhedsnavne og de adresser, brugernavne og adgangskoder til lager og andre enheder, som du gemmer. Disse oplysninger bliver på dine enheder. En adgangskode sendes kun til det sted, den hører til.",
 "pr3_h": "Hvor filerne går hen",
-"pr3": "Til de enheder, du parrer, krypteret med TLS 1.3, og til det lager, du tilføjer. Overførsler kører også i baggrunden. FTP og WebDAV over http er ikke krypterede, og en SMB-netværksmappe er kun krypteret, hvis dens server kræver det. Brug dem kun på et netværk, du stoler på. Det samme gælder for styring af en anden enhed med en adgangskode, medmindre det går over Tailscale.",
+"pr3": "Til de enheder, du parrer, krypteret med TLS 1.3, og til det lager, du tilføjer. Overførsler kører også i baggrunden. FTP og WebDAV over http er ikke krypterede, og en SMB-netværksmappe er kun krypteret, hvis dens server kræver det. FTP og WebDAV over http er til ældre NAS-drev og routere, der ikke understøtter andet. Brug alle tre kun på et netværk, du stoler på. Styring af en anden enhed med en adgangskode er kun krypteret, når det går over Tailscale, så Google Play-versionen styrer andre enheder kun på den måde.",
 "pr4_h": "Forespørgsler til internettet",
 "pr4": "Appen beder sync.otutom.com, eller GitHub som backup, om en ny version, nyheder og teksterne på det sprog, du vælger. Den sender intet om dig eller din enhed. Serveren ser dog en IP-adresse, som på enhver webside.",
 "pr5_h": "Kamera og Bluetooth",

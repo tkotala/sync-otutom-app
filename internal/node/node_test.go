@@ -67,6 +67,44 @@ func pair(t *testing.T, a, b *Node) {
 	connected(t, a, b)
 }
 
+// Bez rozhraní platí loopback za Tailscale, jako když zařízení není ve společné síti.
+type noIfaces struct{ fakePlatform }
+
+func (noIfaces) Interfaces() ([]netpath.Iface, error) { return nil, nil }
+
+// Těsně po startu se zjišťuje, zda hotspot dovoluje internet; párování na výsledek počká na obou stranách.
+func TestParovaniPoStartu(t *testing.T) {
+	for _, kdo := range []string{"zobrazuje", "zadává"} {
+		t.Run(kdo, func(t *testing.T) {
+			a, b := startOn(t, t.TempDir(), "A", noIfaces{}), startOn(t, t.TempDir(), "B", noIfaces{})
+			n := a
+			if kdo == "zadává" {
+				n = b
+			}
+			time.Sleep(300 * time.Millisecond) // první zjištění sítě po startu by stav přepsalo
+			n.net.Store(&inetState{checking: true})
+			from := time.Now()
+			time.AfterFunc(700*time.Millisecond, func() { n.net.Store(&inetState{}) })
+			pair(t, a, b)
+			if d := time.Since(from); d < 700*time.Millisecond {
+				t.Fatalf("na zjištění se nečekalo, hotovo za %v", d)
+			}
+		})
+	}
+	t.Run("zákaz", func(t *testing.T) { // zákaz hotspotu platí hned, na nic se nečeká
+		a, b := startOn(t, t.TempDir(), "A", noIfaces{}), startOn(t, t.TempDir(), "B", noIfaces{})
+		time.Sleep(300 * time.Millisecond)
+		a.net.Store(&inetState{checking: true, by: "Mobil"})
+		code, _, _, err := a.ShowCode()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := b.PairAddr(fmt.Sprintf("127.0.0.1:%d", a.port), code); err == nil || err.Error() != "druhá strana spojení ukončila" {
+			t.Fatal(err)
+		}
+	})
+}
+
 func connected(t *testing.T, a, b *Node) {
 	t.Helper()
 	until(t, "spojení", 10*time.Second, func() bool { return isUp(a) && isUp(b) })

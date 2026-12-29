@@ -217,7 +217,7 @@
 "pr2_h": "What the app works with",
 "pr2": "Files in the folders you add, device names, and the addresses, user names and passwords of storage and other devices you save. These details stay on your devices. A password is sent only to the place it belongs to.",
 "pr3_h": "Where files go",
-"pr3": "To the devices you pair, encrypted with TLS 1.3, and to the storage you add. Transfers also run in the background. FTP and WebDAV over http are not encrypted, and an SMB network folder is encrypted only if its server requires it. Use them only on a network you trust. The same goes for controlling another device with a password, unless it runs over Tailscale.",
+"pr3": "To the devices you pair, encrypted with TLS 1.3, and to the storage you add. Transfers also run in the background. FTP and WebDAV over http are not encrypted, and an SMB network folder is encrypted only if its server requires it. FTP and WebDAV over http are there for older NAS drives and routers that support nothing else. Use all three only on a network you trust. Controlling another device with a password is encrypted only when it runs over Tailscale, so the Google Play version controls other devices only that way.",
 "pr4_h": "Requests to the internet",
 "pr4": "The app asks sync.otutom.com, or GitHub as a backup, for a new version, news and the texts of the language you choose. It sends nothing about you or your device. The server does see an IP address, as with any web page.",
 "pr5_h": "Camera and Bluetooth",

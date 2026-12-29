@@ -398,6 +398,10 @@ func (f *Folder) after(t task, err error) bool {
 	var full *spaceError
 	if errors.As(err, &full) {
 		b.short, wait = full.missing, time.Minute
+		if full.rescans != f.rescans { // mezitím uživatel nechal porovnat znovu, místo už být může
+			wait = 0
+			poke(f.wakePull)
+		}
 	}
 	b.until = time.Now().Add(wait)
 	if err == errNoPeer {

@@ -11,16 +11,22 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/tkotala/sync-otutom-app/internal/netpath"
 )
 
 // Ovládání jiného zařízení z téhle aplikace: přihlásí se k jeho rozhraní (internal/api/access.go) uloženým heslem
 // a předává mu příkazy. Spojení není šifrované, proto jen po místní síti a Tailscale, stejně jako z prohlížeče.
+// Verze z obchodu jen přes Tailscale, který šifruje sám: heslo by jinak šlo sítí čitelně.
+
+var errFarStore = errors.New("verze z Obchodu Play ovládá jiná zařízení jen přes Tailscale, spojení v místní síti není šifrované")
 
 const (
 	farPort   = 28482 // api.AccessPort
@@ -86,9 +92,39 @@ func (n *Node) farClient() *http.Client {
 			DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
 				ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 				defer cancel()
+				if n.store {
+					var err error
+					if addr, err = n.farOverTailscale(ctx, addr); err != nil {
+						return nil, err
+					}
+				}
 				return dial(ctx, addr)
 			}},
 	}
+}
+
+// farOverTailscale přeloží název a vrátí jen adresu, ke které se jde tunelem Tailscale. Rozsah 100.64.0.0/10
+// sám nestačí, používají ho i mobilní operátoři. Loopback zařízení neopouští.
+func (n *Node) farOverTailscale(ctx context.Context, addr string) (string, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "", err
+	}
+	ips, err := resolve(ctx, host)
+	if err != nil {
+		return "", err
+	}
+	tunnel := slices.ContainsFunc(n.interfaces(), func(i netpath.Iface) bool {
+		return i.Tunnel && slices.ContainsFunc(i.Addrs, func(p netip.Prefix) bool { return netpath.IsTailscale(p.Addr()) })
+	})
+	for _, ip := range ips {
+		ip = ip.Unmap()
+		k, _ := n.classify(ip)
+		if ip.IsLoopback() || tunnel && k == netpath.Tailscale && netpath.IsTailscale(ip) {
+			return net.JoinHostPort(ip.String(), port), nil
+		}
+	}
+	return "", errFarStore
 }
 
 func (n *Node) farStates() []FarState { // volat s n.mu
@@ -156,6 +192,9 @@ func farErr(err error) error {
 	}
 	if errors.Is(err, errPlain) {
 		return errors.New("ovládat jde jen zařízení v místní síti nebo přes Tailscale")
+	}
+	if errors.Is(err, errFarStore) {
+		return errFarStore
 	}
 	return errors.New("zařízení neodpovídá: " + human(err))
 }

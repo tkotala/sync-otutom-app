@@ -217,7 +217,7 @@
 "pr2_h": "Mitä sovellus käsittelee",
 "pr2": "Tiedostot lisäämissäsi kansioissa, laitteiden nimet sekä tallentamiesi tallennustilojen ja muiden laitteiden osoitteet, käyttäjätunnukset ja salasanat. Nämä tiedot pysyvät laitteillasi. Salasana lähetetään vain sinne, minne se kuuluu.",
 "pr3_h": "Minne tiedostot menevät",
-"pr3": "Pariliittämiisi laitteisiin TLS 1.3:lla salattuina ja lisäämiisi tallennustiloihin. Siirrot toimivat myös taustalla. FTP ja WebDAV http:n kautta eivät ole salattuja, ja SMB-verkkokansio on salattu vain, jos sen palvelin vaatii sitä. Käytä niitä vain verkossa, johon luotat. Sama koskee toisen laitteen ohjaamista salasanalla, ellei se kulje Tailscalen kautta.",
+"pr3": "Pariliittämiisi laitteisiin TLS 1.3:lla salattuina ja lisäämiisi tallennustiloihin. Siirrot toimivat myös taustalla. FTP ja WebDAV http:n kautta eivät ole salattuja, ja SMB-verkkokansio on salattu vain, jos sen palvelin vaatii sitä. FTP ja WebDAV http:n kautta ovat vanhempia NAS-laitteita ja reitittimiä varten, jotka eivät tue mitään muuta. Käytä kaikkia kolmea vain verkossa, johon luotat. Toisen laitteen ohjaaminen salasanalla on salattu vain, kun se kulkee Tailscalen kautta, joten Google Play -versio ohjaa muita laitteita vain sitä kautta.",
 "pr4_h": "Pyynnöt internetiin",
 "pr4": "Sovellus kysyy sync.otutom.comilta tai varalla GitHubilta uutta versiota, uutisia ja valitsemasi kielen tekstejä. Se ei lähetä mitään sinusta tai laitteestasi. Palvelin kuitenkin näkee IP-osoitteen, kuten millä tahansa verkkosivulla.",
 "pr5_h": "Kamera ja Bluetooth",

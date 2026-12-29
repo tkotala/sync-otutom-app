@@ -10,6 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	bolt "go.etcd.io/bbolt"
 )
 
 // trio jsou tři zařízení s vlákny jako naostro, každé spojené s oběma ostatními.
@@ -202,6 +204,41 @@ func TestMaloMista(t *testing.T) {
 	avail.Store(20 << 30)
 	g.f["B"].Rescan()
 	g.until("B po uvolnění", func() bool { return g.f["B"].Status().State == Done && !g.none("B/velký") })
+}
+
+// Místo se uvolní a uživatel dá porovnat právě ve chvíli, kdy běžící pokus zjistil ještě starý stav disku:
+// pokus nesmí odložit soubor o minutu.
+func TestMaloMistaUvolnenoBehemPokusu(t *testing.T) {
+	var avail atomic.Int64
+	var arm atomic.Bool
+	avail.Store(2<<30 + 1<<20)
+	var g *trio
+	g = newTrio(t, func(o *Options) {
+		if o.Name() == "B" {
+			o.space = func(string) (int64, int64, error) {
+				old := avail.Load()
+				if arm.CompareAndSwap(true, false) {
+					avail.Store(20 << 30)
+					g.f["B"].Rescan()
+				}
+				return old, 60 << 30, nil
+			}
+		}
+	})
+	g.write("A/velký", noise(1, 9<<20))
+	g.run()
+	g.until("B zná nabídku od C a hlásí málo místa", func() bool { // pozdější index by odložený soubor uvolnil sám
+		var known bool
+		g.f["B"].st.db.View(func(tx *bolt.Tx) error { known = tx.Bucket(bNeed).Get(needKey("velký", "C")) != nil; return nil })
+		return known && g.f["B"].Status().State == Full
+	})
+	time.Sleep(300 * time.Millisecond)
+	arm.Store(true)
+	g.f["B"].Rescan()
+	g.until("B po uvolnění", func() bool { return g.f["B"].Status().State == Done && !g.none("B/velký") })
+	if arm.Load() {
+		t.Fatal("souběh nenastal")
+	}
 }
 
 // Zbytky po starší verzi a po složce, která se už nesynchronizuje, se uklidí. Cizí soubory a koš ne.
