@@ -719,7 +719,15 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 	defer cancel()
 	var mu sync.Mutex
 	var first error
-	bad := map[string]int{}
+	bad, ups := map[string]int{}, map[string]int{}
+	up := func(p string) int {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		return f.ups[p]
+	}
+	for _, p := range peers {
+		ups[p] = up(p)
+	}
 	fail := func(err error) {
 		mu.Lock()
 		if first == nil {
@@ -747,6 +755,9 @@ func (f *Folder) download(j *job, e *Entry, peers []string, file *os.File, todo 
 				peer := ""
 				mu.Lock()
 				for _, p := range peers {
+					if n := up(p); n != ups[p] { // pokračuje po pozastavení
+						ups[p], bad[p] = n, 0
+					}
 					if bad[p] < 3 && f.reach(p, f.weight(e)) {
 						peer = p
 						break

@@ -261,3 +261,48 @@ func TestUklidRozdelanych(t *testing.T) {
 		t.Fatal("po odebrání složky zbylo rozdělané stahování")
 	}
 }
+
+// Odesílající zařízení uživatel uprostřed souboru pozastaví a pak pustí dál: příjemce pokračuje hned, a ne až po čekání jako na vypnuté zařízení.
+func TestPokracovaniPoPozastaveni(t *testing.T) {
+	var held atomic.Bool
+	g := newTrio(t, func(o *Options) {
+		switch o.Name() {
+		case "A":
+			o.Hold = func() string {
+				if held.Load() {
+					return "pauza"
+				}
+				return ""
+			}
+		case "B":
+			o.Net = &before{direct: o.Net.(*direct), do: func() { held.Store(true) }}
+		}
+	})
+	g.write("A/velký", noise(1, 30<<20))
+	g.run()
+	g.until("pozastavení", held.Load)
+	time.Sleep(1500 * time.Millisecond)
+	if !g.none("B/velký") {
+		t.Fatal("soubor dorazil i z pozastaveného zařízení")
+	}
+	held.Store(false)
+	start := time.Now()
+	g.f["A"].Rescan()
+	g.until("dokončení", func() bool { return !g.none("B/velký") })
+	if d := time.Since(start); d > 6*time.Second {
+		t.Errorf("po obnovení se čekalo %v", d)
+	}
+	b := g.f["B"]
+	b.mu.Lock()
+	b.back["jiný"] = &backoff{why: waitPeer, until: time.Now().Add(time.Hour)}
+	b.mu.Unlock()
+	waits := func() bool { b.mu.Lock(); defer b.mu.Unlock(); return b.back["jiný"] != nil }
+	b.handle("A", Msg{T: "sub"})
+	if !waits() {
+		t.Error("běžná žádost o index zrušila čekání")
+	}
+	b.handle("A", Msg{T: "sub", Up: true})
+	if waits() {
+		t.Error("po obnovení se dál čeká")
+	}
+}

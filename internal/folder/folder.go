@@ -47,6 +47,7 @@ type Msg struct {
 	Files   int64   `json:"files,omitempty"` // stat: kolik zbývá
 	Bytes   int64   `json:"bytes,omitempty"`
 	Fold    bool    `json:"fold,omitempty"` // sub: odesílatel nerozlišuje velikost písmen
+	Up      bool    `json:"up,omitempty"`   // sub: odesílatel se právě připojil nebo pokračuje po pozastavení, co předtím nevydal, už vydá
 }
 
 // BlockReq žádá jeden blok souboru s daným obsahem.
@@ -169,6 +170,7 @@ type Folder struct {
 	rescans  int // kolikrát uživatel nechal porovnat znovu; starší pokus pak nic neodkládá
 	need     need
 	remote   map[string]Msg  // poslední stat od zařízení
+	ups      map[string]int  // kolikrát zařízení začalo znovu vydávat
 	folds    map[string]bool // která zařízení nerozlišují velikost písmen
 	asked    map[string]time.Time
 	told     string
@@ -238,7 +240,7 @@ func Open(c Config, o Options) (*Folder, error) {
 		o.Big = make(chan struct{}, 1)
 	}
 	f := &Folder{o: o, win: newWindow(12 << 20), in: make(chan inMsg, 64), wakeScan: make(chan struct{}, 1), wakePull: make(chan struct{}, 1), idle: make(chan struct{}, 1),
-		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, lateLogs: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
+		toScan: map[string]bool{}, must: map[string]bool{}, hot: map[string]*hot{}, lateLogs: map[string]bool{}, inflight: map[string]*job{}, back: map[string]*backoff{}, probs: map[string]string{}, remote: map[string]Msg{}, ups: map[string]int{}, folds: map[string]bool{}, asked: map[string]time.Time{}}
 	f.real = realPath(c.Path)
 	f.lock = pathLock{o.Locks, fold(filepath.ToSlash(f.real)) + "/"}
 	f.c.Store(&c)
@@ -641,21 +643,24 @@ func (f *Folder) handle(peer string, m Msg) {
 	case "up":
 		if f.o.Net.Up(peer) {
 			f.mu.Lock()
-			for p, b := range f.back { // co čekalo na zařízení, zkusit hned
-				if b.why == waitPeer {
-					delete(f.back, p)
-				}
-			}
+			f.again()
 			f.told = ""
 			f.mu.Unlock()
-			f.ask(peer)
+			f.askUp(peer, true)
 			f.tell()
 			poke(f.wakePull)
 		}
 	case "sub":
 		f.mu.Lock()
 		f.folds[peer] = m.Fold
+		if m.Up {
+			f.ups[peer]++
+			f.again()
+		}
 		f.mu.Unlock()
+		if m.Up {
+			poke(f.wakePull)
+		}
 		f.sendIndex(peer, m)
 	case "new":
 		var t tracker
@@ -680,13 +685,24 @@ func (f *Folder) handle(peer string, m Msg) {
 	}
 }
 
-func (f *Folder) ask(peer string) {
+// again: co čekalo na zařízení, zkusit hned. Volá se s f.mu.
+func (f *Folder) again() {
+	for p, b := range f.back {
+		if b.why == waitPeer {
+			delete(f.back, p)
+		}
+	}
+}
+
+func (f *Folder) ask(peer string) { f.askUp(peer, false) }
+
+func (f *Folder) askUp(peer string, up bool) {
 	var t tracker
 	f.st.db.View(func(tx *bolt.Tx) error { t = getTracker(tx, peer); return nil })
 	f.mu.Lock()
 	f.asked[peer] = time.Now()
 	f.mu.Unlock()
-	f.o.Net.Send(peer, Msg{T: "sub", Replica: t.Replica, Since: t.Seq, Fold: f.fold})
+	f.o.Net.Send(peer, Msg{T: "sub", Replica: t.Replica, Since: t.Seq, Fold: f.fold, Up: up})
 }
 
 func (f *Folder) sendIndex(peer string, m Msg) {
