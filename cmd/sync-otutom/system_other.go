@@ -12,6 +12,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/tkotala/sync-otutom-app/internal/node"
@@ -124,6 +125,15 @@ WantedBy=default.target
 		fmt.Println("Spustí se hned po zapnutí počítače, i bez přihlášení.")
 	}
 	return nil
+}
+
+// respawn vymění tenhle proces za nový se stejnými parametry; při úspěchu se nevrátí.
+func respawn() error {
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	return syscall.Exec(self, os.Args, os.Environ())
 }
 
 // ---- výměna za novou verzi ----

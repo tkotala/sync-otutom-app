@@ -150,6 +150,7 @@
 "cmp_d": "Verificato il {datum} nella documentazione di entrambi i programmi. Fonti:",
 "news_h": "Cosa c’è di nuovo",
 "n4": "L’app parla 15 lingue. Scegli la tua nelle Impostazioni e si scarica solo quella.",
+"n5": "L’app parla 32 lingue (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Una nuova interfaccia più chiara. Prima di un’eliminazione di massa puoi vedere quali file sono spariti, da dove e quanto sono vecchi. Il codice di associazione si può leggere anche con la fotocamera del telefono.",
 "n2": "Puoi controllare un server o un altro computer dall’app. Su Linux le nuove versioni si installano da sole e, se una non si avvia, torna quella precedente.",
 "n1": "Le cartelle possono sovrapporsi. Su Windows l’app funziona anche senza che nessuno abbia effettuato l’accesso, e puoi aprirla da un altro dispositivo con una password.",
@@ -225,12 +226,18 @@
 "pr6_h": "Log",
 "pr6": "I log contengono nomi di file e di dispositivi. Restano sul tuo dispositivo; per impostazione predefinita si conservano quelli degli ultimi 7 giorni in cui l’app ha funzionato. Se sono in una cartella che sincronizzi, vengono trasferiti con essa.",
 "pr7_h": "Conservazione ed eliminazione",
-"pr7": "I file sostituiti ed eliminati restano nel cestino in base alle tue impostazioni. Disinstallare l’app da un telefono cancella le sue impostazioni e le chiavi, mentre i tuoi file e i log restano lì. Noi non abbiamo i tuoi file né le tue impostazioni, quindi non c’è nulla che possiamo eliminare.",
+"pr7": "I file eliminati e sostituiti restano nel cestino in base alle tue impostazioni. Disinstallare l’app da un telefono elimina le impostazioni e le chiavi dell’app. I tuoi file, i log e gli eventuali backup delle impostazioni che hai salvato restano lì finché non li elimini. Il backup delle impostazioni è cifrato con la tua password. Non abbiamo i tuoi file né le tue impostazioni, quindi non abbiamo nulla da eliminare.",
 "pr8_h": "Bambini",
 "pr8": "L’app non è destinata ai bambini.",
 "pr9_h": "Modifiche",
 "pr9": "Se questa informativa cambia, troverai il nuovo testo su questa pagina con la sua data.",
 "pr_con_h": "Domande sulla privacy",
 "pr_con": "Scrivi all’autore tramite il modulo. La pagina dice anche cosa succede al tuo messaggio:",
-"pr_date": "In vigore dal {datum}."
+"pr_date": "In vigore dal {datum}.",
+"f11_h": "Le tue impostazioni sopravvivono a una nuova installazione",
+"f11": "Salva i tuoi dispositivi, le tue cartelle e le tue opzioni in un backup protetto da password. Su un nuovo telefono non devi associare di nuovo nulla.",
+"q6": "Come passo a un nuovo telefono o alla versione di Google Play?",
+"a6": "Nell’app apri Impostazioni, poi Backup delle impostazioni e salva un backup protetto da password. Copia il file di backup sul nuovo telefono, poi disinstalla l’app da quello vecchio. Prima di passare alla versione di Google Play, disinstalla la versione dal sito web; il backup e i tuoi file restano sul telefono. Nella nuova app scegli Ripristina da un backup e inserisci la password. I tuoi file non fanno parte del backup.",
+"n6": "Puoi salvare le tue impostazioni in un backup protetto da password e ripristinarle dopo una nuova installazione o su un nuovo telefono, senza associare di nuovo.",
+"n7": "L’app parla 48 lingue (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

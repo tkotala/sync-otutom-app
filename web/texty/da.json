@@ -150,6 +150,7 @@
 "cmp_d": "Kontrolleret {datum} i dokumentationen for begge programmer. Kilder:",
 "news_h": "Hvad er nyt",
 "n4": "Appen taler 15 sprog. Vælg dit i Indstillinger, og kun det ene bliver downloadet.",
+"n5": "Appen taler 32 sprog (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "En ny og mere overskuelig grænseflade. Før en massesletning kan du se, hvilke filer der forsvandt, hvor de forsvandt fra, og hvor gamle de er. Parringskoden kan også åbnes med telefonens kamera.",
 "n2": "Du kan styre en server eller en anden computer fra appen. På Linux installerer nye versioner sig selv, og hvis en ikke starter, kommer den forrige tilbage.",
 "n1": "Mapper må overlappe hinanden. På Windows kører appen, selv før nogen logger ind, og du kan åbne den fra en anden enhed med en adgangskode.",
@@ -225,12 +226,18 @@
 "pr6_h": "Logge",
 "pr6": "Logge indeholder navne på filer og enheder. De bliver på din enhed, som standard for de sidste 7 dage, hvor appen har kørt. Hvis de ligger i en mappe, du synkroniserer, overføres de med den.",
 "pr7_h": "Opbevaring og sletning",
-"pr7": "Erstattede og slettede filer venter i papirkurven afhængigt af dine indstillinger. Når du afinstallerer appen fra en telefon, slettes dens indstillinger og nøgler, mens dine filer og logge bliver liggende. Vi har ikke dine filer eller indstillinger, så der er intet for os at slette.",
+"pr7": "Erstattede og slettede filer venter i papirkurven efter dine indstillinger. Afinstallation af appen fra en telefon sletter indstillingerne og nøglerne. Dine filer, logge og eventuelle sikkerhedskopier af indstillinger, som du har gemt, bliver der, indtil du sletter dem. En sikkerhedskopi af indstillinger er krypteret med din adgangskode. Vi har ikke dine filer eller indstillinger, så der er intet for os at slette.",
 "pr8_h": "Børn",
 "pr8": "Appen er ikke beregnet til børn.",
 "pr9_h": "Ændringer",
 "pr9": "Hvis denne privatlivspolitik ændres, finder du den nye tekst på denne side med datoen.",
 "pr_con_h": "Spørgsmål om privatliv",
 "pr_con": "Skriv til forfatteren via formularen. På siden står der også, hvad der sker med din besked:",
-"pr_date": "Gælder fra {datum}."
+"pr_date": "Gælder fra {datum}.",
+"f11_h": "Dine indstillinger overlever en ny installation",
+"f11": "Gem dine enheder, mapper og valgmuligheder i en adgangskodebeskyttet sikkerhedskopi. På en ny telefon skal du ikke parre noget igen.",
+"q6": "Hvordan flytter jeg til en ny telefon eller til versionen fra Google Play?",
+"a6": "I appen skal du åbne Indstillinger, Sikkerhedskopi af indstillinger og gemme en adgangskodebeskyttet sikkerhedskopi. Kopier sikkerhedskopifilen til den nye telefon, og afinstaller derefter appen fra den gamle. Før du skifter til versionen fra Google Play, skal du afinstallere versionen fra webstedet; sikkerhedskopien og dine filer bliver på telefonen. I den nye app skal du vælge Gendan fra en sikkerhedskopi og indtaste adgangskoden. Dine filer er ikke en del af sikkerhedskopien.",
+"n6": "Du kan gemme dine indstillinger i en adgangskodebeskyttet sikkerhedskopi og gendanne dem efter en ny installation eller på en ny telefon uden at parre igen.",
+"n7": "Appen taler 48 sprog (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

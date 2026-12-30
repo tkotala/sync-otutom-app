@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">ایپ چل رہی ہے</string>
+    <string name="spoustim">شروع ہو رہا ہے</string>
+    <string name="uvod">شروع کرنے سے پہلے، براہ کرم اجازت دیں:</string>
+    <string name="soubory">1. فائلوں تک رسائی</string>
+    <string name="soubory_proc">ایپ ان فولڈرز کی فائلیں پڑھتی ہے جنہیں آپ شامل کرتے ہیں اور انہیں آپ کی پیئر شدہ ڈیوائسز اور اسٹوریج پر بھیجتی ہے، چاہے ایپ بند ہو۔ فائلیں کبھی ہم تک نہیں پہنچتیں۔ موصولہ فائلیں “Sync OtuTom” فولڈر میں محفوظ ہوتی ہیں اور لاگ Download/Quick Share/Logy میں رکھے جاتے ہیں۔</string>
+    <string name="oznameni">2. اطلاعات</string>
+    <string name="oznameni_proc">دکھاتا ہے کہ ایپ چل رہی ہے اور کیا کر رہی ہے۔</string>
+    <string name="baterie">3. اسکرین بند رہنے پر چلنا</string>
+    <string name="baterie_proc">بیٹری آپٹیمائزیشن سے استثنیٰ کے بغیر سسٹم اسکرین بند ہونے پر کنکشن کاٹ دیتا ہے۔</string>
+    <string name="baterie_navod">ایپس کی فہرست کھلے گی: تمام ایپس چنیں، Sync OtuTom تلاش کریں اور آپٹیمائز نہ کریں منتخب کریں۔</string>
+    <string name="povoleno">اجازت ہے</string>
+    <string name="pokracovat">جاری رکھیں</string>
+    <string name="chyba">ایپ شروع نہیں ہو سکی: %1$s</string>
+    <string name="qr_chyba">ایپ کو کیمرے تک رسائی نہیں ہے۔ فون کی ترتیبات میں اسے اجازت دیں، یا اس کے بجائے کوڈ ٹائپ کریں۔</string>
+    <string name="qr">دوسری ڈیوائس کے QR کوڈ کی طرف کیمرہ رکھیں</string>
+    <string name="sparovat_nadpis">ڈیوائس پیئر کریں؟</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nصرف وہی کوڈ تصدیق کریں جو آپ نے ابھی خود اسکین کیا ہے۔</string>
+    <string name="sparovat">پیئر کریں</string>
+    <string name="zrusit">منسوخ کریں</string>
+</resources>

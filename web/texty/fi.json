@@ -150,6 +150,7 @@
 "cmp_d": "Tarkistettu {datum} molempien ohjelmien ohjeista. Lähteet:",
 "news_h": "Mitä uutta",
 "n4": "Sovellus puhuu 15 kieltä. Valitse omasi kohdasta Asetukset, niin vain se ladataan.",
+"n5": "Sovellus puhuu 32 kieltä (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Uusi, selkeämpi käyttöliittymä. Ennen massapoistoa näet, mitkä tiedostot katosivat, mistä ja minkä ikäisiä ne ovat. Pariliittämiskoodin voi avata myös puhelimen kameralla.",
 "n2": "Voit hallita palvelinta tai toista tietokonetta sovelluksesta. Linuxissa uudet versiot asentuvat itsestään, ja jos uusi versio ei käynnisty, edellinen palaa.",
 "n1": "Kansiot voivat olla päällekkäisiä. Windowsissa sovellus toimii jo ennen kuin kukaan kirjautuu sisään, ja voit avata sen toisesta laitteesta salasanalla.",
@@ -225,12 +226,18 @@
 "pr6_h": "Lokit",
 "pr6": "Lokit sisältävät tiedostojen ja laitteiden nimiä. Ne pysyvät laitteellasi, oletuksena viimeisten 7 päivän ajalta, joina sovellus oli käynnissä. Jos ne ovat kansiossa, jonka synkronoit, ne siirretään sen mukana.",
 "pr7_h": "Säilyttäminen ja poistaminen",
-"pr7": "Ylikirjoitetut ja poistetut tiedostot odottavat roskakorissa asetustesi mukaan. Sovelluksen poistaminen puhelimesta poistaa sen asetukset ja avaimet, mutta tiedostosi ja lokisi jäävät sinne. Meillä ei ole tiedostojasi tai asetuksiasi, joten meillä ei ole mitään poistettavaa.",
+"pr7": "Korvatut ja poistetut tiedostot odottavat roskakorissa asetustesi mukaan. Sovelluksen poistaminen puhelimesta poistaa sen omat asetukset ja avaimet. Tiedostosi, lokisi ja kaikki tallentamasi asetusten varmuuskopiot jäävät puhelimeen, kunnes poistat ne. Asetusten varmuuskopio on salattu salasanallasi. Meillä ei ole tiedostojasi eikä asetuksiasi, joten meillä ei ole mitään poistettavaa.",
 "pr8_h": "Lapset",
 "pr8": "Sovellusta ei ole tarkoitettu lapsille.",
 "pr9_h": "Muutokset",
 "pr9": "Jos tämä käytäntö muuttuu, löydät uuden tekstin tältä sivulta päivämäärineen.",
 "pr_con_h": "Kysymyksiä tietosuojasta",
 "pr_con": "Kirjoita tekijälle lomakkeella. Sivulla kerrotaan myös, mitä viestillesi tapahtuu:",
-"pr_date": "Voimassa {datum} alkaen."
+"pr_date": "Voimassa {datum} alkaen.",
+"f11_h": "Asetuksesi säilyvät uuden asennuksen yli",
+"f11": "Tallenna laitteesi, kansiosi ja valintasi salasanalla suojattuun varmuuskopioon. Uudessa puhelimessa sinun ei tarvitse pariliittää mitään uudelleen.",
+"q6": "Miten siirryn uuteen puhelimeen tai Google Play -versioon?",
+"a6": "Avaa sovelluksessa Asetukset › Asetusten varmuuskopio ja tallenna salasanalla suojattu varmuuskopio. Kopioi varmuuskopiotiedosto uuteen puhelimeen ja poista sitten sovellus vanhasta puhelimesta. Ennen kuin siirryt Google Play -versioon, poista verkkosivustolta ladattu versio; varmuuskopio ja tiedostosi jäävät puhelimeen. Valitse uudessa sovelluksessa Palauta varmuuskopiosta ja anna salasana. Tiedostosi eivät kuulu varmuuskopioon.",
+"n6": "Voit tallentaa asetuksesi salasanalla suojattuun varmuuskopioon ja palauttaa ne uuden asennuksen jälkeen tai uudessa puhelimessa ilman uutta pariliittämistä.",
+"n7": "Sovellus puhuu 48 kieltä (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

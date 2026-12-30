@@ -150,6 +150,7 @@
 "cmp_d": "Kontrollerat {datum} i dokumentationen för båda programmen. Källor:",
 "news_h": "Vad är nytt",
 "n4": "Appen talar 15 språk. Välj ditt i Inställningar, så laddas bara det ner.",
+"n5": "Appen talar 32 språk (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Ett nytt, tydligare gränssnitt. Före en massradering kan du se vilka filer som försvann, varifrån och hur gamla de är. Parkopplingskoden kan också öppnas med telefonens kamera.",
 "n2": "Du kan styra en server eller en annan dator från appen. På Linux installerar nya versioner sig själva, och om en inte startar kommer den föregående tillbaka.",
 "n1": "Mappar får överlappa varandra. På Windows körs appen även innan någon har loggat in, och du kan öppna den från en annan enhet med ett lösenord.",
@@ -225,12 +226,18 @@
 "pr6_h": "Loggar",
 "pr6": "Loggar innehåller namn på filer och enheter. De stannar på din enhet, som standard för de senaste 7 dagarna då appen kördes. Om de ligger i en mapp som du synkroniserar överförs de med den.",
 "pr7_h": "Behålla och radera",
-"pr7": "Ersatta och raderade filer väntar i papperskorgen enligt dina inställningar. När du avinstallerar appen från en telefon raderas appens inställningar och nycklar, medan dina filer och loggar stannar kvar där. Vi har inte dina filer eller inställningar, så det finns inget för oss att radera.",
+"pr7": "Ersatta och raderade filer väntar i papperskorgen enligt dina inställningar. När du avinstallerar appen från en telefon raderas appens inställningar och nycklar. Dina filer, loggar och eventuella säkerhetskopior av inställningar som du har sparat ligger kvar där tills du raderar dem. En säkerhetskopia av inställningar är krypterad med ditt lösenord. Vi har inte dina filer eller inställningar, så det finns inget för oss att radera.",
 "pr8_h": "Barn",
 "pr8": "Appen är inte avsedd för barn.",
 "pr9_h": "Ändringar",
 "pr9": "Om den här policyn ändras hittar du den nya texten på den här sidan med dess datum.",
 "pr_con_h": "Frågor om integritet",
 "pr_con": "Skriv till skaparen via formuläret. På sidan står det också vad som händer med ditt meddelande:",
-"pr_date": "Gäller från {datum}."
+"pr_date": "Gäller från {datum}.",
+"f11_h": "Dina inställningar överlever en ny installation",
+"f11": "Spara dina enheter, mappar och alternativ i en lösenordsskyddad säkerhetskopia. På en ny telefon behöver du inte parkoppla något igen.",
+"q6": "Hur flyttar jag över till en ny telefon eller till Google Play-versionen?",
+"a6": "I appen öppnar du Inställningar, Säkerhetskopia av inställningar och sparar en lösenordsskyddad säkerhetskopia. Kopiera säkerhetskopian till den nya telefonen och avinstallera sedan appen från den gamla. Innan du byter till Google Play-versionen avinstallerar du versionen från webbplatsen; säkerhetskopian och dina filer stannar i telefonen. I den nya appen väljer du Återställ från säkerhetskopia och anger lösenordet. Dina filer ingår inte i säkerhetskopian.",
+"n6": "Du kan spara dina inställningar i en lösenordsskyddad säkerhetskopia och återställa dem efter en ny installation eller på en ny telefon, utan att parkoppla igen.",
+"n7": "Appen talar 48 språk (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

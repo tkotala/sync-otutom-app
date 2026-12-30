@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Работење на апликацијата</string>
+    <string name="spoustim">Се стартува</string>
+    <string name="uvod">Пред да започнеме, дозволете:</string>
+    <string name="soubory">1. Пристап до датотеки</string>
+    <string name="soubory_proc">Апликацијата ги чита датотеките во папките што ги додавате и ги испраќа до вашите спарени уреди и вашето складиште, дури и кога е затворена. Тие никогаш не стигнуваат до нас. Примените датотеки се зачувуваат во папката „Sync OtuTom“, а дневниците во Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Известувања</string>
+    <string name="oznameni_proc">Покажува дека апликацијата работи и што прави.</string>
+    <string name="baterie">3. Работење со исклучен екран</string>
+    <string name="baterie_proc">Без изземање од оптимизацијата на батеријата, системот ја прекинува врската кога екранот ќе се исклучи.</string>
+    <string name="baterie_navod">Се отвора список на апликации: изберете „Сите апликации“, најдете го Sync OtuTom и изберете „Не оптимизирај“.</string>
+    <string name="povoleno">дозволено</string>
+    <string name="pokracovat">Продолжи</string>
+    <string name="chyba">Апликацијата не успеа да се стартува: %1$s</string>
+    <string name="qr_chyba">Апликацијата нема пристап до камерата. Дозволете го во поставките на телефонот или наместо тоа внесете го кодот.</string>
+    <string name="qr">Насочете ја камерата кон QR-кодот на другиот уред</string>
+    <string name="sparovat_nadpis">Да се спари уредот?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nПотврдете само код што самите штотуку сте го скенирале.</string>
+    <string name="sparovat">Спари</string>
+    <string name="zrusit">Откажи</string>
+</resources>

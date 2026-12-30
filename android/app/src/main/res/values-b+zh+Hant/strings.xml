@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">應用程式執行中</string>
+    <string name="spoustim">啟動中</string>
+    <string name="uvod">開始前，請先允許：</string>
+    <string name="soubory">1. 檔案存取權</string>
+    <string name="soubory_proc">即使應用程式已關閉，仍會讀取你加入的資料夾中的檔案，並傳送到你已配對的裝置和儲存空間。這些檔案絕不會傳到我們這裡。收到的檔案會儲存到「Sync OtuTom」資料夾，記錄則儲存到 Download/Quick Share/Logy。</string>
+    <string name="oznameni">2. 通知</string>
+    <string name="oznameni_proc">顯示應用程式正在執行及目前在做什麼。</string>
+    <string name="baterie">3. 螢幕關閉時執行</string>
+    <string name="baterie_proc">若沒有電池最佳化豁免，系統會在螢幕關閉時中斷連線。</string>
+    <string name="baterie_navod">會開啟應用程式清單：選擇「所有應用程式」，找到 Sync OtuTom，再選「不要最佳化」。</string>
+    <string name="povoleno">已允許</string>
+    <string name="pokracovat">繼續</string>
+    <string name="chyba">應用程式無法啟動：%1$s</string>
+    <string name="qr_chyba">應用程式沒有相機權限。請在手機設定中開啟權限，或改為輸入代碼。</string>
+    <string name="qr">對準對方裝置上的 QR 碼</string>
+    <string name="sparovat_nadpis">要配對裝置嗎？</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\n僅確認你剛剛親自掃描的代碼。</string>
+    <string name="sparovat">配對</string>
+    <string name="zrusit">取消</string>
+</resources>

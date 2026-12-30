@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Aplikasi sedang berjalan</string>
+    <string name="spoustim">Sedang bermula</string>
+    <string name="uvod">Sebelum kita bermula, sila benarkan:</string>
+    <string name="soubory">1. Akses fail</string>
+    <string name="soubory_proc">Aplikasi membaca fail dalam folder yang anda tambah dan menghantarnya ke peranti yang digandingkan dan storan anda, walaupun aplikasi ditutup. Fail itu tidak pernah sampai kepada kami. Fail yang diterima disimpan dalam folder “Sync OtuTom” dan log dalam Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Pemberitahuan</string>
+    <string name="oznameni_proc">Menunjukkan bahawa aplikasi sedang berjalan dan apa yang dilakukannya.</string>
+    <string name="baterie">3. Berjalan dengan skrin dimatikan</string>
+    <string name="baterie_proc">Tanpa pengecualian pengoptimuman bateri, sistem akan memutuskan sambungan apabila skrin dimatikan.</string>
+    <string name="baterie_navod">Senarai aplikasi akan dibuka: pilih Semua aplikasi, cari Sync OtuTom dan pilih Jangan optimumkan.</string>
+    <string name="povoleno">dibenarkan</string>
+    <string name="pokracovat">Teruskan</string>
+    <string name="chyba">Aplikasi tidak dapat dimulakan: %1$s</string>
+    <string name="qr_chyba">Aplikasi tiada akses kamera. Benarkannya dalam tetapan telefon, atau taip kod.</string>
+    <string name="qr">Halakan ke kod QR pada peranti lain</string>
+    <string name="sparovat_nadpis">Gandingkan peranti?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nSahkan hanya kod yang anda baru sahaja imbas sendiri.</string>
+    <string name="sparovat">Gandingkan</string>
+    <string name="zrusit">Batal</string>
+</resources>

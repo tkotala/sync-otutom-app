@@ -150,6 +150,7 @@
 "cmp_d": "Sprawdzono {datum} w dokumentacji obu programów. Źródła:",
 "news_h": "Co nowego",
 "n4": "Aplikacja mówi w 15 językach. Swój wybierzesz w Ustawieniach i pobierze się tylko ten.",
+"n5": "Aplikacja mówi w 32 językach (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Nowy, przejrzystszy interfejs. Przed masowym usunięciem zobaczysz, które pliki zniknęły, skąd i jak stare są. Kod parowania można też otworzyć aparatem telefonu.",
 "n2": "Serwerem lub innym komputerem możesz sterować z aplikacji. W systemie Linux nowe wersje instalują się same, a jeśli któraś się nie uruchomi, wraca poprzednia.",
 "n1": "Foldery mogą się nakładać. W systemie Windows aplikacja działa nawet zanim ktokolwiek zaloguje się na komputerze, a możesz ją otworzyć z innego urządzenia za pomocą hasła.",
@@ -225,12 +226,18 @@
 "pr6_h": "Dzienniki",
 "pr6": "Dzienniki zawierają nazwy plików i urządzeń. Zostają na twoim urządzeniu, domyślnie z ostatnich 7 dni, w których aplikacja działała. Jeśli są w folderze, który synchronizujesz, są przesyłane razem z nim.",
 "pr7_h": "Przechowywanie i usuwanie",
-"pr7": "Zastąpione i usunięte pliki czekają w koszu zgodnie z twoimi ustawieniami. Odinstalowanie aplikacji z telefonu usuwa jej ustawienia i klucze, a twoje pliki i dzienniki zostają w telefonie. My nie mamy twoich plików ani ustawień, więc nie mamy czego usuwać.",
+"pr7": "Zastąpione i usunięte pliki czekają w koszu zgodnie z twoimi ustawieniami. Odinstalowanie aplikacji z telefonu usuwa jej ustawienia i klucze. Twoje pliki, dzienniki i wszystkie zapisane przez ciebie kopie zapasowe ustawień zostaną w telefonie, dopóki ich nie usuniesz. Kopia zapasowa ustawień jest szyfrowana twoim hasłem. Nie mamy twoich plików ani ustawień, więc nie ma u nas czego usuwać.",
 "pr8_h": "Dzieci",
 "pr8": "Aplikacja nie jest przeznaczona dla dzieci.",
 "pr9_h": "Zmiany",
 "pr9": "Jeśli te zasady się zmienią, nowy tekst znajdziesz na tej stronie wraz z datą.",
 "pr_con_h": "Pytania o prywatność",
 "pr_con": "Napisz do autora przez formularz. Na stronie jest też napisane, co się stanie z twoją wiadomością:",
-"pr_date": "Obowiązuje od {datum}."
+"pr_date": "Obowiązuje od {datum}.",
+"f11_h": "Ustawienia przetrwają ponowną instalację",
+"f11": "Zapisz swoje urządzenia, foldery i opcje w kopii zapasowej chronionej hasłem. Na nowym telefonie nie musisz niczego parować od nowa.",
+"q6": "Jak przejść na nowy telefon lub na wersję z Google Play?",
+"a6": "W aplikacji otwórz „Ustawienia”, „Kopia zapasowa ustawień” i zapisz kopię zapasową chronioną hasłem. Skopiuj plik kopii zapasowej na nowy telefon, a potem odinstaluj aplikację ze starego. Przed przejściem na wersję z Google Play odinstaluj wersję ze strony internetowej; kopia zapasowa i twoje pliki zostaną w telefonie. W nowej aplikacji wybierz „Przywróć z kopii zapasowej” i wpisz hasło. Twoje pliki nie są częścią kopii zapasowej.",
+"n6": "Możesz zapisać swoje ustawienia w kopii zapasowej chronionej hasłem i przywrócić je po ponownej instalacji lub na nowym telefonie, bez ponownego parowania.",
+"n7": "Aplikacja mówi w 48 językach (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

@@ -42,6 +42,7 @@ class SyncService : Service() {
     private val tep = object : Runnable {
         override fun run() {
             val a = app ?: return
+            if (a.again()) return znovu()
             runCatching {
                 if (a.active()) bdeni?.acquire(15_000)
                 val t = a.status(java.util.Locale.getDefault().language)
@@ -76,26 +77,40 @@ class SyncService : Service() {
             addAction("android.net.wifi.WIFI_AP_STATE_CHANGED") // zapnutí a vypnutí vlastního hotspotu
         }, RECEIVER_EXPORTED)
         sit.start()
-        h.post {
-            try {
-                val zaklad = File(Environment.getExternalStorageDirectory(), "Sync OtuTom").path
-                val nazev = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
-                val verze = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-                app = mobile.Mobile.start(filesDir.path, zaklad, nazev, verze, java.util.TimeZone.getDefault().id, Varianta.OBCHOD, sit)
-                napajeni()
-                adresa = app!!.address()
-                app!!.log("Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}")
-                Pady.zapis(this) { app!!.log(it) }
-                log = app
-                Drzeni.start(applicationContext)
-                if (Build.VERSION.SDK_INT >= 31 && Radio.umi(this)) radio = Radio(this, app!!)
-                tep.run()
-            } catch (e: Exception) {
-                Log.e("SyncOtuTom", "start", e)
-                chyba = e.message ?: e.toString()
-                stopSelf()
-            }
+        h.post { jadro() }
+    }
+
+    private fun jadro() {
+        try {
+            val zaklad = File(Environment.getExternalStorageDirectory(), "Sync OtuTom").path
+            val nazev = Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
+            val verze = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+            app = mobile.Mobile.start(filesDir.path, zaklad, nazev, verze, java.util.TimeZone.getDefault().id, Varianta.OBCHOD, sit)
+            napajeni()
+            adresa = app!!.address()
+            app!!.log("Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}")
+            Pady.zapis(this) { app!!.log(it) }
+            log = app
+            Drzeni.start(applicationContext)
+            if (Build.VERSION.SDK_INT >= 31 && Radio.umi(this)) radio = Radio(this, app!!)
+            tep.run()
+        } catch (e: Exception) {
+            Log.e("SyncOtuTom", "start", e)
+            chyba = e.message ?: e.toString()
+            stopSelf()
         }
+    }
+
+    /** Obnova nastavení ze zálohy se provede při startu jádra; stránku si MainActivity načte z nové adresy. */
+    private fun znovu() {
+        adresa = null
+        log = null
+        if (Build.VERSION.SDK_INT >= 31) radio?.stop()
+        radio = null
+        app?.stop()
+        app = null
+        posledni = ""
+        jadro()
     }
 
     /** Připojená nabíječka, i když je baterie plná nebo se nabíjení šetří. */

@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"time"
 	_ "time/tzdata" // Go na Androidu časová pásma systému nenajde a psalo by UTC
 
@@ -58,8 +59,9 @@ func some(b []byte) ([]byte, error) {
 }
 
 type App struct {
-	n *node.Node
-	s *api.Server
+	n     *node.Node
+	s     *api.Server
+	again atomic.Bool
 }
 
 // Start spustí jádro. store = verze z Obchodu Play, bez vlastních aktualizací. dir je soukromá složka aplikace, base složka pro Přijaté; logy jsou vedle ní v Download/Quick Share/Logy.
@@ -82,8 +84,13 @@ func Start(dir, base, name, version, zone string, store bool, p Platform) (*App,
 		json.Unmarshal([]byte(p.Storages()), &out)
 		return
 	}
-	return &App{n, s}, nil
+	a := &App{n: n, s: s}
+	s.Restart = func() { a.again.Store(true) }
+	return a, nil
 }
+
+// Again: připravila se obnova nastavení, služba má jádro zastavit a pustit znovu.
+func (a *App) Again() bool { return a.again.Load() }
 
 // Installer vrátí cestu k ověřené instalačce nové verze, jinak chybu.
 func (a *App) Installer() (string, error) { return a.n.Installer() }

@@ -68,6 +68,7 @@ func (n *Node) trust(id identity.ID, h wire.Msg, from netip.AddrPort, incoming b
 	if h.Name != "" && len(h.Name) < 200 {
 		pc.Name = h.Name
 	}
+	pc.Gen = h.Gen // kód zadal člověk, platí i pro starší kopii obnoveného zařízení
 	if h.Port > 0 && h.Port < 65536 && !(incoming && from.Addr().IsLoopback()) {
 		pc.Addrs, _ = addAddr(pc.Addrs, Addr{Host: from.Addr().String(), Port: h.Port, Source: "párování", Verified: now, Seen: now})
 	}

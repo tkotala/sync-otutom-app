@@ -1254,5 +1254,41 @@
  {
   "cs": "jazyk nejde stáhnout: {0}",
   "en": "can't download the language: {0}"
+ },
+ {
+  "cs": "heslo nesouhlasí, nebo je soubor poškozený",
+  "en": "wrong password, or the file is damaged"
+ },
+ {
+  "cs": "tohle zařízení bylo ze zálohy obnoveno jinde",
+  "en": "this device has been restored from a backup elsewhere"
+ },
+ {
+  "cs": "zařízení bylo obnoveno jinde",
+  "en": "the device has been restored elsewhere"
+ },
+ {
+  "cs": "záloha je moc velká",
+  "en": "the backup is too large"
+ },
+ {
+  "cs": "tohle není záloha nastavení Sync OtuTom, nebo je z novější verze",
+  "en": "this is not a Sync OtuTom settings backup, or it is from a newer version"
+ },
+ {
+  "cs": "tohle není záloha nastavení",
+  "en": "this is not a settings backup"
+ },
+ {
+  "cs": "složka na místo nečeká",
+  "en": "the folder is not waiting for a location"
+ },
+ {
+  "cs": "obnovu ze zálohy nejde dokončit: {0}",
+  "en": "the restore from the backup can't be completed: {0}"
+ },
+ {
+  "cs": "zálohovat a obnovit nastavení jde jen přímo v aplikaci na tomhle zařízení",
+  "en": "settings can be backed up and restored only directly in the app on this device"
  }
 ]

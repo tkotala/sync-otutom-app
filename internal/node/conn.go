@@ -267,7 +267,7 @@ func (n *Node) handshake(ctx context.Context, raw net.Conn, server bool) (*tls.C
 func (n *Node) hello(pair bool) wire.Msg {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return wire.Msg{T: "hello", Name: n.cfg.Name, Port: n.port, Addrs: n.ownAddrs(), Pair: pair, Ver: n.version, Plat: n.relPlat()}
+	return wire.Msg{T: "hello", Name: n.cfg.Name, Port: n.port, Addrs: n.ownAddrs(), Pair: pair, Ver: n.version, Plat: n.relPlat(), Gen: n.cfg.Gen}
 }
 
 // connect ověří ID na adrese a vymění hello. Vrací hotové spojení.
@@ -286,9 +286,12 @@ func (n *Node) connect(ctx context.Context, p *peer, ap netip.AddrPort) (*conn, 
 		var m wire.Msg
 		if m, err = wire.ReadMsg(t, helloMax); err == nil {
 			if m.T == "error" {
+				n.genRefused(m.Gen)
 				err = errors.New("druhé zařízení odmítlo: " + m.Err)
 			} else if m.T != "hello" {
 				err = errors.New("neočekávaná odpověď")
+			} else if n.genOld(id, m.Gen) != 0 {
+				err = errReplaced
 			} else if c := n.newConn(p, t, kind, ifn, true); n.addConn(c, m) {
 				return c, nil
 			} else {
@@ -369,6 +372,12 @@ func (n *Node) accept(raw net.Conn) {
 	if p == nil {
 		n.log.Log("příchozí spojení z %s: neznámé zařízení %s", from.Addr(), id.Short())
 		wire.WriteMsg(t, wire.Msg{T: "error", Err: "zařízení nejsou spárovaná"})
+		raw.Close()
+		return
+	}
+	if g := n.genOld(id, m.Gen); g != 0 {
+		n.log.Log("příchozí spojení z %s: %s je starší kopie, zařízení bylo obnoveno jinde", from.Addr(), id.Short())
+		wire.WriteMsg(t, wire.Msg{T: "error", Err: errReplaced.Error(), Gen: g})
 		raw.Close()
 		return
 	}

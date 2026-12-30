@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">অ্যাপ চলছে</string>
+    <string name="spoustim">শুরু হচ্ছে</string>
+    <string name="uvod">শুরুর আগে অনুগ্রহ করে অনুমতি দিন:</string>
+    <string name="soubory">1. ফাইল অ্যাক্সেস</string>
+    <string name="soubory_proc">অ্যাপটি আপনার যোগ করা ফোল্ডারগুলোর ফাইল পড়ে এবং বন্ধ থাকলেও সেগুলো আপনার পেয়ার করা ডিভাইস ও স্টোরেজে পাঠায়। ফাইলগুলো কখনও আমাদের কাছে পৌঁছায় না। প্রাপ্ত ফাইলগুলো “Sync OtuTom” ফোল্ডারে, আর লগগুলো Download/Quick Share/Logy-তে সংরক্ষিত হয়।</string>
+    <string name="oznameni">2. বিজ্ঞপ্তি</string>
+    <string name="oznameni_proc">অ্যাপটি চলছে এবং কী করছে, তা দেখায়।</string>
+    <string name="baterie">3. স্ক্রিন বন্ধ অবস্থায় চলা</string>
+    <string name="baterie_proc">ব্যাটারি অপ্টিমাইজেশন থেকে ছাড় না থাকলে স্ক্রিন বন্ধ হলে সিস্টেম সংযোগ কেটে দেয়।</string>
+    <string name="baterie_navod">অ্যাপের তালিকা খুলবে: সব অ্যাপ বেছে নিন, Sync OtuTom খুঁজুন এবং “অপ্টিমাইজ করবেন না” নির্বাচন করুন।</string>
+    <string name="povoleno">অনুমোদিত</string>
+    <string name="pokracovat">চালিয়ে যান</string>
+    <string name="chyba">অ্যাপটি চালু করা যায়নি: %1$s</string>
+    <string name="qr_chyba">অ্যাপটির ক্যামেরায় অ্যাক্সেস নেই। ফোনের সেটিংসে অনুমতি দিন, অথবা এর বদলে কোডটি টাইপ করুন।</string>
+    <string name="qr">অন্য ডিভাইসের QR কোডের দিকে ক্যামেরা ধরুন</string>
+    <string name="sparovat_nadpis">ডিভাইস পেয়ার করবেন?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nশুধু এইমাত্র নিজে স্ক্যান করা কোডটিই নিশ্চিত করুন।</string>
+    <string name="sparovat">পেয়ার করুন</string>
+    <string name="zrusit">বাতিল করুন</string>
+</resources>

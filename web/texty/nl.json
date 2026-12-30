@@ -150,6 +150,7 @@
 "cmp_d": "Gecontroleerd op {datum} in de documentatie van beide programma's. Bronnen:",
 "news_h": "Wat is er nieuw",
 "n4": "De app spreekt 15 talen. Kies je taal in Instellingen en alleen die wordt gedownload.",
+"n5": "De app spreekt 32 talen (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Een nieuwe, overzichtelijkere interface. Voor een massale verwijdering zie je welke bestanden er verdwenen zijn, van welke locatie ze verdwenen zijn en hoe oud ze zijn. De koppelingscode kun je ook openen met de camera van je telefoon.",
 "n2": "Je kunt een server of een andere computer vanuit de app bedienen. Op Linux installeren nieuwe versies zichzelf, en als een versie niet start, komt de vorige terug.",
 "n1": "Mappen mogen elkaar overlappen. Op Windows draait de app ook zonder dat iemand is aangemeld, en je kunt hem vanaf een ander apparaat met een wachtwoord openen.",
@@ -225,12 +226,18 @@
 "pr6_h": "Logboeken",
 "pr6": "Logboeken bevatten namen van bestanden en apparaten. Ze blijven op je apparaat, standaard voor de laatste 7 dagen waarop de app heeft gedraaid. Als ze in een map staan die je synchroniseert, worden ze daarmee overgedragen.",
 "pr7_h": "Bewaren en verwijderen",
-"pr7": "Vervangen en verwijderde bestanden wachten in de prullenbak volgens je instellingen. Als je de app van een telefoon verwijdert, worden de instellingen en sleutels ervan verwijderd, terwijl je bestanden en logboeken daar blijven. Wij hebben je bestanden of instellingen niet, dus er is voor ons niets te verwijderen.",
+"pr7": "Vervangen en verwijderde bestanden wachten in de prullenbak, afhankelijk van je instellingen. Als je de app van een telefoon verwijdert, worden de instellingen en sleutels gewist. Je bestanden, logboeken en eventuele back-ups van instellingen die je hebt opgeslagen, blijven daar staan tot je ze verwijdert. Een back-up van instellingen is met je wachtwoord versleuteld. We hebben je bestanden en instellingen niet, dus er is voor ons niets te verwijderen.",
 "pr8_h": "Kinderen",
 "pr8": "De app is niet bedoeld voor kinderen.",
 "pr9_h": "Wijzigingen",
 "pr9": "Als dit beleid verandert, vind je de nieuwe tekst op deze pagina met de datum ervan.",
 "pr_con_h": "Vragen over privacy",
 "pr_con": "Schrijf de auteur via het formulier. Op de pagina staat ook wat er met je bericht gebeurt:",
-"pr_date": "Geldig vanaf {datum}."
+"pr_date": "Geldig vanaf {datum}.",
+"f11_h": "Je instellingen overleven een herinstallatie",
+"f11": "Sla je apparaten, mappen en opties op in een back-up die met een wachtwoord is beveiligd. Op een nieuwe telefoon hoef je niets opnieuw te koppelen.",
+"q6": "Hoe stap ik over op een nieuwe telefoon of op de versie uit Google Play?",
+"a6": "Open in de app Instellingen, Back-up van instellingen en sla een back-up op die met een wachtwoord is beveiligd. Kopieer het back-upbestand naar de nieuwe telefoon en verwijder de app daarna van de oude telefoon. Verwijder vóór de overstap naar de versie uit Google Play de versie van de website; de back-up en je bestanden blijven op de telefoon staan. Kies in de nieuwe app Herstellen uit een back-up en voer het wachtwoord in. Je bestanden maken geen deel uit van de back-up.",
+"n6": "Je kunt je instellingen opslaan in een back-up die met een wachtwoord is beveiligd en ze herstellen na een herinstallatie of op een nieuwe telefoon, zonder opnieuw te koppelen.",
+"n7": "De app spreekt 48 talen (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

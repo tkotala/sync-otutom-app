@@ -150,6 +150,7 @@
 "cmp_d": "Geprüft am {datum} in der Dokumentation beider Programme. Quellen:",
 "news_h": "Was ist neu",
 "n4": "Die App spricht 15 Sprachen. Wähle deine in den Einstellungen, und nur diese wird heruntergeladen.",
+"n5": "Die App spricht 32 Sprachen (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Eine neue, übersichtlichere Oberfläche. Vor einer Massenlöschung siehst du, welche Dateien verschwunden sind, woher und wie alt sie sind. Den Kopplungscode öffnest du auch mit der Handykamera.",
 "n2": "Einen Server oder einen anderen Computer kannst du aus der App steuern. Unter Linux installieren sich neue Versionen selbst, und wenn eine nicht startet, kommt die vorherige zurück.",
 "n1": "Ordner dürfen sich überschneiden. Unter Windows läuft die App schon, bevor sich jemand anmeldet, und du kannst sie von einem anderen Gerät mit einem Passwort öffnen.",
@@ -225,12 +226,18 @@
 "pr6_h": "Protokolle",
 "pr6": "Protokolle enthalten Namen von Dateien und Geräten. Sie bleiben auf deinem Gerät, standardmäßig für die letzten 7 Tage, an denen die App lief. Liegen sie in einem Ordner, den du synchronisierst, werden sie mit ihm übertragen.",
 "pr7_h": "Aufbewahren und Löschen",
-"pr7": "Ersetzte und gelöschte Dateien warten je nach deinen Einstellungen im Papierkorb. Wenn du die App von einem Handy deinstallierst, werden ihre Einstellungen und Schlüssel gelöscht, während deine Dateien und Protokolle dort bleiben. Wir haben deine Dateien und Einstellungen nicht, also gibt es für uns nichts zu löschen.",
+"pr7": "Ersetzte und gelöschte Dateien warten je nach deinen Einstellungen im Papierkorb. Die Deinstallation der App von einem Telefon löscht die Einstellungen und Schlüssel der App. Deine Dateien, Protokolle und alle Sicherungen der Einstellungen, die du gespeichert hast, bleiben dort, bis du sie löschst. Eine Sicherung der Einstellungen ist mit deinem Passwort verschlüsselt. Wir haben weder deine Dateien noch deine Einstellungen, deshalb gibt es bei uns nichts zu löschen.",
 "pr8_h": "Kinder",
 "pr8": "Die App ist nicht für Kinder bestimmt.",
 "pr9_h": "Änderungen",
 "pr9": "Wenn sich diese Richtlinie ändert, findest du den neuen Text auf dieser Seite samt Datum.",
 "pr_con_h": "Fragen zum Datenschutz",
 "pr_con": "Schreib dem Autor über das Formular. Auf der Seite steht auch, was mit deiner Nachricht passiert:",
-"pr_date": "Gültig ab {datum}."
+"pr_date": "Gültig ab {datum}.",
+"f11_h": "Deine Einstellungen überstehen eine Neuinstallation",
+"f11": "Speichere deine Geräte, Ordner und Optionen in einer passwortgeschützten Sicherung. Auf einem neuen Telefon musst du nichts erneut koppeln.",
+"q6": "Wie wechsle ich auf ein neues Telefon oder auf die Version aus Google Play?",
+"a6": "Öffne in der App „Einstellungen“, rufe „Sicherung der Einstellungen“ auf und speichere eine passwortgeschützte Sicherung. Kopiere die Sicherungsdatei auf das neue Telefon und deinstalliere dann die App auf dem alten. Bevor du auf die Version aus Google Play wechselst, deinstalliere die Version von der Website; die Sicherung und deine Dateien bleiben auf dem Telefon. Wähle in der neuen App „Aus einer Sicherung wiederherstellen“ und gib das Passwort ein. Deine Dateien sind nicht Teil der Sicherung.",
+"n6": "Du kannst deine Einstellungen in einer passwortgeschützten Sicherung speichern und sie nach einer Neuinstallation oder auf einem neuen Telefon wiederherstellen, ohne erneut zu koppeln.",
+"n7": "Die App spricht 48 Sprachen (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

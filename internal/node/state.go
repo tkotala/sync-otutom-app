@@ -83,6 +83,8 @@ type State struct {
 	Hold      string           `json:"hold"`
 	Power     string           `json:"power"`
 	Update    UpdateState      `json:"update"`
+	Unplaced  []string         `json:"unplaced"` // obnovené složky, které čekají na místo
+	Backup    BackupState      `json:"backup"`
 	Bluetooth *BTState         `json:"bluetooth,omitempty"` // jen kde ho zařízení umí
 }
 
@@ -96,6 +98,12 @@ func (n *Node) State() State {
 	s.Internet = InternetState{Allowed: n.internetOK(), By: x.by, Checking: x.checking, Behind: n.inetBehind()}
 	n.mu.Lock()
 	s.Limits, s.Keep, s.Lang, s.Update = n.cfg.Limits, n.cfg.Keep, n.cfg.Lang, n.updateState()
+	s.Unplaced, s.Backup = []string{}, BackupState{n.cfg.BackupAt, n.backupDir()}
+	for _, id := range n.cfg.Unplaced {
+		if f := n.folders[id]; f == nil || !f.Ready() { // co své místo už našlo, vyřadí při nejbližší příležitosti placed
+			s.Unplaced = append(s.Unplaced, id)
+		}
+	}
 	s.Limits.Networks = append([]string{}, s.Limits.Networks...)
 	if n.btRadio != nil {
 		s.Bluetooth = &BTState{n.btMax(), *n.btRadio}

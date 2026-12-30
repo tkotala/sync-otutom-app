@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">应用运行</string>
+    <string name="spoustim">正在启动</string>
+    <string name="uvod">开始前，请允许：</string>
+    <string name="soubory">1. 文件访问权限</string>
+    <string name="soubory_proc">应用会读取您添加的文件夹中的文件，并将它们发送到您已配对的设备和存储，即使应用已关闭。这些文件绝不会传给我们。接收的文件会保存到“Sync OtuTom”文件夹，日志会保存到 Download/Quick Share/Logy。</string>
+    <string name="oznameni">2. 通知</string>
+    <string name="oznameni_proc">显示应用正在运行及其当前操作。</string>
+    <string name="baterie">3. 息屏运行</string>
+    <string name="baterie_proc">没有电池优化豁免时，屏幕关闭后系统会断开连接。</string>
+    <string name="baterie_navod">系统会打开应用列表：选择“所有应用”，找到 Sync OtuTom，然后选择“不优化”。</string>
+    <string name="povoleno">已允许</string>
+    <string name="pokracovat">继续</string>
+    <string name="chyba">应用无法启动：%1$s</string>
+    <string name="qr_chyba">应用没有相机权限。请在手机设置中允许该权限，或改为输入代码。</string>
+    <string name="qr">对准对方设备上的 QR 码</string>
+    <string name="sparovat_nadpis">配对设备？</string>
+    <string name="sparovat_text">%1$s（%2$s）\n\n请仅确认您刚刚亲自扫描的代码。</string>
+    <string name="sparovat">配对</string>
+    <string name="zrusit">取消</string>
+</resources>

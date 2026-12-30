@@ -12,7 +12,7 @@ JAZYKY = [(k, n) for k, n in (('en', 'English'), ('cs', 'Čeština'), ('da', 'Da
           ('no', 'Norsk'), ('pl', 'Polski'), ('pt', 'Português'), ('ro', 'Română'), ('sk', 'Slovenčina'), ('fi', 'Suomi'), ('sv', 'Svenska')) if os.path.exists(f'{D}/texty/{k}.json') and k in os.environ.get('JAZYKY', k).split()]
 e = html.escape
 TURNSTILE = os.environ.get('TURNSTILE', '0x4AAAAAAFA4QCrO4rJiGOlE')  # společný widget hostingu; náhled: zkušební klíč Cloudflare
-SOUKROMI = '2026-12-29'  # poslední změna zásad soukromí
+SOUKROMI = '2026-12-30'  # poslední změna zásad soukromí
 OVERENO = '2026-12-28'  # kdy se naposledy ověřilo srovnání; při změně tvrzení ověřit u zdrojů znovu
 ZDROJE = (('Syncthing: FAQ', 'https://docs.syncthing.net/users/faq.html'), ('Syncthing: File Versioning', 'https://docs.syncthing.net/users/versioning.html'),
           ('Syncthing: Relaying', 'https://docs.syncthing.net/users/relaying.html'), ('Syncthing: Untrusted Devices', 'https://docs.syncthing.net/users/untrusted.html'),
@@ -20,7 +20,7 @@ ZDROJE = (('Syncthing: FAQ', 'https://docs.syncthing.net/users/faq.html'), ('Syn
           ('Resilio Sync: Encrypted folders', 'https://help.resilio.com/hc/en-us/articles/207370466-Encrypted-folders'),
           ('Resilio Sync: Relay Server', 'https://help.resilio.com/hc/en-us/articles/204754779-What-is-a-Relay-Server'), ('Resilio Sync: Nested folders', 'https://help.resilio.com/hc/en-us/articles/205506159-Is-it-possible-to-share-a-nested-folder-separately'),
           ('Resilio Sync: SMB file shares', 'https://help.resilio.com/hc/en-us/articles/207755736-Sync-and-SMB-file-shares'), ('Resilio Sync: Licensing', 'https://help.resilio.com/hc/en-us/articles/31116248751123-Licensing-in-Resilio-Sync-3-0'))
-NOVINKY = (('2026-12-29', 'n4'), ('2026-12-28', 'n3'), ('2026-12-27', 'n2'), ('2026-12-26', 'n1'))  # nejnovější první, text je v texty/<jazyk>.json
+NOVINKY = (('2026-12-30', 'n7'), ('2026-12-30', 'n6'), ('2026-12-30', 'n5'), ('2026-12-29', 'n4'), ('2026-12-28', 'n3'), ('2026-12-27', 'n2'), ('2026-12-26', 'n1'))  # nejnovější první, text je v texty/<jazyk>.json
 # Články k novinkám, jen anglicky; aplikace si jejich nadpisy bere z /news/feed.xml a adresu skládá z id (internal/node/news.go).
 CLANKY = json.load(open(os.environ.get('AKTUALITY', f'{D}/aktuality.json')))
 if [x['n'] for x in CLANKY] != [n for _, n in NOVINKY]: sys.exit('aktuality.json nesedí s NOVINKY')
@@ -33,6 +33,12 @@ def datum(k, d):
 cesta = lambda k, s='': ('/' if k == 'en' else f'/{k}/') + (s and s + '/')
 STRANKY = ('', 'features', 'download', 'compare', 'help', 'news')  # stejné adresy ve všech jazycích
 PILULKY = (*(('github',) if REPO else ()), 'contact')  # stránky mimo nabídku, v hlavičce vpravo
+# TESTERI=1 zapne kartu Obchodu Play a stránku /testers/. Zapnout, AŽ když Google test schválí a odkazy fungují; do té doby se na webu nesmí objevit.
+TESTERI = os.environ.get('TESTERI') == '1'
+if TESTERI:
+    sys.path.insert(0, f'{D}/testeri')
+    import testeri
+    TAPP = testeri.app('Sync OtuTom', 'com.otutom.sync')
 PATICKA = ('privacy',)  # odkaz jen v patičce; na adresu vede i aplikace, neměnit
 
 apk, = glob.glob(f'{ZDROJ}/*.apk')
@@ -42,6 +48,7 @@ shutil.copytree(f'{D}/pevne', KAM, dirs_exist_ok=True)
 shutil.copy(f'{D}/../instalace.sh', KAM)
 if os.path.isdir(f'{D}/formular'): shutil.copytree(f'{D}/formular', f'{KAM}/formular', dirs_exist_ok=True, ignore=shutil.ignore_patterns('nastaveni*.php', 'limit.json', '.gitignore', '*.md'))  # společný základ z webu Notes OtuTom, neupravovat tady
 FORMJS = '/formular/formular.js?' + hashlib.sha256(open(f'{D}/formular/formular.js', 'rb').read()).hexdigest()[:8] if os.path.isdir(f'{D}/formular') else ''  # ve veřejném kódu formulář není
+if TESTERI: shutil.copytree(f'{D}/testeri/tlacitka', f'{KAM}/obr/play', dirs_exist_ok=True)
 os.makedirs(f'{KAM}/stahnout', exist_ok=True)
 subprocess.run(['node', f'{D}/snimky.cjs', f'{KAM}/obr', *[k for k, _ in JAZYKY]], check=True)
 soubory = {}
@@ -120,6 +127,8 @@ footer li a{display:inline-block;padding:9px 0}[aria-current]{font-weight:700;co
 @media (min-width:760px){.hero{grid-template-columns:1.05fr 1fr;align-items:center;padding-top:36px;padding-bottom:64px}ol.k{grid-template-columns:repeat(3,1fr)}ol.k li{padding:52px 0 0}.obr{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible;margin:0;padding:0}.f,.d{grid-template-columns:1fr 1fr}section{padding:60px 0}}
 @media (prefers-reduced-motion:no-preference){.jde{stroke-dasharray:2 11;animation:jde 1.4s linear infinite}@keyframes jde{to{stroke-dashoffset:-26}}}
 """.strip()
+
+if TESTERI: CSS += '\n' + testeri.CSS
 
 def obrazek(t):
     slozka = lambda x, y, m: f'<g transform="translate({x} {y}) scale({m})"><path d="M0 8a5 5 0 0 1 5-5h13l6 7h27a5 5 0 0 1 5 5v25a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="var(--acc)"/><path d="M0 18h56v22a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z" fill="var(--on)" fill-opacity=".22"/></g>'
@@ -202,32 +211,35 @@ def uvod(k, t):
     f = lambda p, n: ''.join(f'<div><h3>{e(t[f"{p}{i}_h"])}</h3><p>{e(t[f"{p}{i}"])}</p></div>' for i in range(1, n + 1))
     oddil = lambda telo, on=False, x='': f'<section{" class=on" if on else ""}{x}><div class="w">{telo}</div></section>'
     h1 = lambda n, uvod='': f'<div class="w uv"><h1 class="s">{e(t[n])}</h1>{uvod and f"""<p class="lead">{e(uvod)}</p>"""}</div>'
+    tt = TESTERI and testeri.texty(k, TAPP)
     stah = f'<a class="btn" href="{cesta(k, "download")}">{e(t["cta"])}</a>'
     return {
         '': f"""<div class="w hero"><div><h1>{e(t['h1'])}</h1><p class="lead">{e(t['lead'])}</p><p>{stah}</p><p class="dim">{e(t['free'])}</p></div>{obrazek(t)}</div>"""
             + oddil(f"""<h2>{e(t['shot_h'])}</h2><div class="obr" tabindex="0">{''.join(map(obr, range(1, 5)))}</div><p class="dim">{e(t['shot_t'])}</p>""", True)
             + oddil(f"""<h2>{e(t['why_h'])}</h2><div class="f">{f('w', 4)}</div><p class="dal"><a href="{cesta(k, 'features')}">{e(t['more'])}</a></p>""", x=' id="stahnout"'),
-        'features': h1('feat_h') + oddil(f'<div class="f">{f("f", 10)}</div>', True) + oddil(f'<h2>{e(t["use_h"])}</h2><div class="f">{f("u", 4)}</div><p class="dal">{stah}</p>'),
+        'features': h1('feat_h') + oddil(f'<div class="f">{f("f", 11)}</div>', True) + oddil(f'<h2>{e(t["use_h"])}</h2><div class="f">{f("u", 4)}</div><p class="dal">{stah}</p>'),
         'download': h1('dl_h') + oddil(f"""<p class="note">{e(t['dl_test'])}</p><p class="dim">{e(t['dl_ver'].replace('{verze}', verze))}</p>
-<div class="d">{''.join(map(karta, ('and', 'win', 'lin', 'arm')))}</div>
+<div class="d">{karta('and')}{testeri.karta(tt, cesta(k, 'testers'), f'/obr/play/{k}.png') if TESTERI else ''}{''.join(map(karta, ('win', 'lin', 'arm')))}</div>
 <details><summary>{e(t['sha_h'])}</summary><p>{e(t['sha_t'])}</p><pre><code>certutil -hashfile Sync-OtuTom-{usek}.exe SHA256
 sha256sum Sync-OtuTom-{usek}-amd64.linux</code></pre><p>{e(t['sig_t'])}</p><p><code>{PODPIS}</code></p></details>""", True) + kod.replace('<section class="on">', '<section>'),
         'compare': h1('cmp_h', t['cmp_t']) + oddil(f"""<table><thead><tr><td></td>{''.join(f'<th scope="col">{n}</th>' for _, n in prog)}</tr></thead><tbody>{''.join(map(radek, range(1, 10)))}</tbody></table>
 <p>{e(t['cmp_e'])}</p><p class="dim">{e(t['cmp_d'].replace('{datum}', datum(k, OVERENO)))}</p><ul class="zdr">{''.join(f'<li><a href="{u}">{n}</a></li>' for n, u in ZDROJE)}</ul>""", True),
         'help': h1('nav_help') + oddil(f"""<h2>{e(t['how_h'])}</h2><ol class="k">{''.join(f'<li><h3>{e(t[f"how{i}_h"])}</h3><p>{e(t[f"how{i}"])}</p></li>' for i in (1, 2, 3))}</ol><p class="dal">{stah}</p>""", True)
-            + oddil(f"""<h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 6))}"""),
+            + oddil(f"""<h2>{e(t['faq_h'])}</h2>{''.join(f'<details><summary>{e(t[f"q{i}"])}</summary><p>{e(t[f"a{i}"])}</p></details>' for i in range(1, 7 if TESTERI else 6))}"""),  # q6 mluví o verzi z Obchodu Play
         'news': h1('news_h') + oddil(f"""<dl class="nov">{''.join(f'<div><dt>{datum(k, d)}</dt><dd>{e(t[n])}<br><a href="/news/{c["id"]}/"{"" if k == "en" else " hreflang=en lang=en"}>{e(c["title"])}</a></dd></div>' for (d, n), c in zip(NOVINKY, CLANKY))}</dl>""", True),
         'contact': kontakt(k, t), 'privacy': soukromi(k, t),
         **({'github': github(k, t)} if REPO else {}),
+        **({'testers': testeri.stranka(tt, TAPP, f'/obr/play/{k}.png', cesta(k, 'download'), cesta(k, 'contact'))} if TESTERI else {}),
     }
 
 for k, _ in JAZYKY:
     t = json.load(open(f'{D}/texty/{k}.json'))
     chybi = [x for x in json.load(open(f'{D}/texty/en.json')) if x not in t]
     if chybi: sys.exit(f'{k}: nepřeložené texty: {len(chybi)}, např. {chybi[:4]}')
+    if TESTERI: t |= {'testers_h': (tt := testeri.texty(k, TAPP))['h'], 'testers_d': tt['popis']}
     for s, telo in uvod(k, t).items():
         os.makedirs(KAM + cesta(k, s), exist_ok=True)
-        nadpis = t[{'features': 'feat_h', 'download': 'dl_h', 'compare': 'cmp_h', 'help': 'nav_help', 'news': 'news_h', 'github': 'gh_h', 'contact': 'nav_contact', 'privacy': 'pr_h'}[s]] + ' – Sync OtuTom' if s else t['title']
+        nadpis = t[{'features': 'feat_h', 'download': 'dl_h', 'compare': 'cmp_h', 'help': 'nav_help', 'news': 'news_h', 'github': 'gh_h', 'contact': 'nav_contact', 'privacy': 'pr_h', 'testers': 'testers_h'}[s]] + ' – Sync OtuTom' if s else t['title']
         open(f'{KAM}{cesta(k, s)}index.html', 'w').write(stranka(k, t, telo, nadpis, s))
     if k == 'en':
         for c in CLANKY:
@@ -240,5 +252,5 @@ for k, _ in JAZYKY:
         open(f'{KAM}/news/feed.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Sync OtuTom</title><link>{WEB}/news/</link><description>{e(t["news_d"])}</description><language>en</language><atom:link href="{WEB}/news/feed.xml" rel="self" type="application/rss+xml"/>\n{polozky}</channel></rss>\n')
         open(f'{KAM}/404.html', 'w').write(stranka(k, t, f'<div class="w hero"><div><h1>{e(t["nf"])}</h1><p><a class="btn" href="/">{e(t["nf_a"])}</a></p></div></div>', t['nf'], rob='<meta name="robots" content="noindex">'))
 den = verze[:10]
-open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k, s)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY for s in (*STRANKY, *PILULKY, *PATICKA)) + ''.join(f'<url><loc>{WEB}/news/{c["id"]}/</loc><lastmod>{c["den"]}</lastmod></url>\n' for c in CLANKY) + '</urlset>\n')
+open(f'{KAM}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{WEB}{cesta(k, s)}</loc><lastmod>{den}</lastmod></url>\n' for k, _ in JAZYKY for s in (*STRANKY, *PILULKY, *PATICKA, *(('testers',) if TESTERI else ()))) + ''.join(f'<url><loc>{WEB}/news/{c["id"]}/</loc><lastmod>{c["den"]}</lastmod></url>\n' for c in CLANKY) + '</urlset>\n')
 print(verze, 'jazyky', *[k for k, _ in JAZYKY], 'kód', REPO or 'zatím ne')

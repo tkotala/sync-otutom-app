@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">앱 실행 중</string>
+    <string name="spoustim">시작 중</string>
+    <string name="uvod">시작하기 전에 다음을 허용해 주세요:</string>
+    <string name="soubory">1. 파일 접근</string>
+    <string name="soubory_proc">앱은 추가한 폴더의 파일을 읽어 페어링된 기기와 저장소로 보내며, 앱이 닫혀 있어도 작동합니다. 파일은 저희에게 절대 전달되지 않습니다. 받은 파일은 “Sync OtuTom” 폴더에, 로그는 Download/Quick Share/Logy에 저장됩니다.</string>
+    <string name="oznameni">2. 알림</string>
+    <string name="oznameni_proc">앱이 실행 중이며 무엇을 하는지 표시합니다.</string>
+    <string name="baterie">3. 화면이 꺼진 상태에서 실행</string>
+    <string name="baterie_proc">배터리 최적화 예외가 없으면 화면이 꺼질 때 시스템이 연결을 끊습니다.</string>
+    <string name="baterie_navod">앱 목록이 열리면 모든 앱을 선택한 뒤 Sync OtuTom을 찾아 최적화하지 않음을 선택하세요.</string>
+    <string name="povoleno">허용됨</string>
+    <string name="pokracovat">계속</string>
+    <string name="chyba">앱을 시작할 수 없습니다: %1$s</string>
+    <string name="qr_chyba">앱에 카메라 접근 권한이 없습니다. 휴대전화 설정에서 권한을 허용하거나 대신 코드를 입력하세요.</string>
+    <string name="qr">상대 기기의 QR 코드를 비추세요</string>
+    <string name="sparovat_nadpis">기기를 페어링할까요?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\n본인이 방금 스캔한 코드만 확인하세요.</string>
+    <string name="sparovat">페어링</string>
+    <string name="zrusit">취소</string>
+</resources>

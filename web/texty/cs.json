@@ -150,6 +150,7 @@
 "cmp_d": "Ověřeno {datum} v návodech obou programů. Zdroje:",
 "news_h": "Co je nového",
 "n4": "Aplikace mluví 15 jazyky. Svůj si vybereš v Nastavení a stáhne se jen ten.",
+"n5": "Aplikace mluví 32 jazyky (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Nové přehlednější rozhraní. Před hromadným smazáním uvidíš, které soubory zmizely, odkud a z jaké doby. Párovací kód jde otevřít i foťákem telefonu.",
 "n2": "Server nebo druhý počítač jde ovládat z aplikace. Na Linuxu se nové verze instalují samy, a když se nespustí, vrátí se předchozí.",
 "n1": "Složky se smí překrývat. Ve Windows aplikace běží i bez přihlášení a jde otevřít z jiného zařízení pod heslem.",
@@ -225,12 +226,18 @@
 "pr6_h": "Logy",
 "pr6": "Logy obsahují názvy souborů a zařízení. Zůstávají ve tvém zařízení, ve výchozím nastavení za posledních 7 dnů, kdy aplikace běžela. Leží-li ve složce, kterou synchronizuješ, přenesou se s ní.",
 "pr7_h": "Uchování a smazání",
-"pr7": "Přepsané a smazané soubory čekají v koši podle tvého nastavení. Odinstalování z telefonu smaže nastavení a klíče, tvoje soubory a logy v něm zůstanou. My tvoje soubory ani nastavení nemáme, takže u nás není co mazat.",
+"pr7": "Přepsané a smazané soubory čekají v koši podle tvého nastavení. Odinstalování z telefonu smaže nastavení a klíče. Tvoje soubory, logy a zálohy nastavení, které sis uložil, v něm zůstanou, dokud je nesmažeš. Záloha nastavení je zašifrovaná tvým heslem. My tvoje soubory ani nastavení nemáme, takže u nás není co mazat.",
 "pr8_h": "Děti",
 "pr8": "Aplikace není určená dětem.",
 "pr9_h": "Změny",
 "pr9": "Když se zásady změní, najdeš nové znění na téhle stránce i s datem.",
 "pr_con_h": "Dotazy k soukromí",
 "pr_con": "Napiš autorovi přes formulář, na stránce je i to, co se se zprávou stane:",
-"pr_date": "Platí od {datum}."
+"pr_date": "Platí od {datum}.",
+"f11_h": "Nastavení přežije novou instalaci",
+"f11": "Ulož si zařízení, složky a volby do zálohy pod heslem. Na novém telefonu pak nemusíš nic párovat znovu.",
+"q6": "Jak přejdu na nový telefon nebo na verzi z Obchodu Play?",
+"a6": "V aplikaci otevři Nastavení, Záloha nastavení a ulož zálohu pod heslem. Na nový telefon soubor se zálohou zkopíruj a na starém pak aplikaci odinstaluj. Před přechodem na verzi z Obchodu Play odinstaluj verzi z webu, záloha i tvoje soubory v telefonu zůstanou. V nové aplikaci zvol Obnovit ze zálohy a zadej heslo. Tvoje soubory v záloze nejsou.",
+"n6": "Nastavení jde uložit do zálohy pod heslem a obnovit po nové instalaci nebo na novém telefonu, bez nového párování.",
+"n7": "Aplikace mluví 48 jazyky (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">యాప్ నడుస్తోంది</string>
+    <string name="spoustim">ప్రారంభమవుతోంది</string>
+    <string name="uvod">మనం ప్రారంభించే ముందు, దయచేసి అనుమతించండి:</string>
+    <string name="soubory">1. ఫైల్ యాక్సెస్</string>
+    <string name="soubory_proc">మీరు జోడించే ఫోల్డర్‌లలోని ఫైల్‌లను యాప్ చదివి, అది మూసి ఉన్నప్పటికీ మీ జత చేయబడిన పరికరాలకు మరియు నిల్వకు పంపుతుంది. అవి ఎప్పటికీ మా వద్దకు చేరవు. అందుకున్న ఫైల్‌లు “Sync OtuTom” ఫోల్డర్‌లో, లాగ్‌లు Download/Quick Share/Logyలో సేవ్ అవుతాయి.</string>
+    <string name="oznameni">2. నోటిఫికేషన్లు</string>
+    <string name="oznameni_proc">యాప్ నడుస్తోందని, అది ఏమి చేస్తోందని చూపిస్తుంది.</string>
+    <string name="baterie">3. స్క్రీన్ ఆఫ్ ఉన్నప్పుడు నడవడం</string>
+    <string name="baterie_proc">బ్యాటరీ ఆప్టిమైజేషన్ మినహాయింపు లేకుంటే, స్క్రీన్ ఆఫ్ అయినప్పుడు సిస్టమ్ కనెక్షన్‌ను కట్ చేస్తుంది.</string>
+    <string name="baterie_navod">యాప్‌ల జాబితా తెరుచుకుంటుంది: అన్ని యాప్‌లు ఎంచుకుని, Sync OtuTom కనుగొని, ఆప్టిమైజ్ చేయవద్దు ఎంచుకోండి.</string>
+    <string name="povoleno">అనుమతించబడింది</string>
+    <string name="pokracovat">కొనసాగించండి</string>
+    <string name="chyba">యాప్ ప్రారంభం కాలేకపోయింది: %1$s</string>
+    <string name="qr_chyba">యాప్‌కు కెమెరా అనుమతి లేదు. ఫోన్ సెట్టింగ్‌లలో దాన్ని అనుమతించండి, లేదా బదులుగా కోడ్‌ను నమోదు చేయండి.</string>
+    <string name="qr">ఆ పరికరంలోని QR కోడ్ వైపు చూపండి</string>
+    <string name="sparovat_nadpis">పరికరాన్ని జత చేయాలా?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nమీరే ఇప్పుడే స్కాన్ చేసిన కోడ్‌ను మాత్రమే నిర్ధారించండి.</string>
+    <string name="sparovat">జత చేయండి</string>
+    <string name="zrusit">రద్దు చేయండి</string>
+</resources>

@@ -73,9 +73,18 @@ func LoadOrCreate(dir string) (*Identity, error) {
 	} else if err != nil {
 		return nil, err
 	}
-	cert, err := tls.X509KeyPair(data, data)
+	id, err := FromPEM(data)
 	if err != nil {
 		return nil, fmt.Errorf("klíč zařízení %s nejde přečíst: %w", path, err)
+	}
+	return id, nil
+}
+
+// FromPEM přečte klíč z obsahu souboru klic.pem.
+func FromPEM(data []byte) (*Identity, error) {
+	cert, err := tls.X509KeyPair(data, data)
+	if err != nil {
+		return nil, err
 	}
 	leaf, err := x509.ParseCertificate(cert.Certificate[0])
 	if err != nil {

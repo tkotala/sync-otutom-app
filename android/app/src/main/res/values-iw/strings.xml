@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">האפליקציה פועלת</string>
+    <string name="spoustim">בהפעלה</string>
+    <string name="uvod">לפני שמתחילים, יש לאשר:</string>
+    <string name="soubory">1. גישה לקבצים</string>
+    <string name="soubory_proc">האפליקציה קוראת קבצים בתיקיות שמוסיפים לה ומעבירה אותם למכשירים המותאמים ולאחסון, גם כשהיא סגורה. הם לעולם לא מגיעים אלינו. קבצים שהתקבלו נשמרים בתיקייה \"Sync OtuTom\" והיומנים ב-Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. התראות</string>
+    <string name="oznameni_proc">מציג שהאפליקציה פועלת ומה היא עושה.</string>
+    <string name="baterie">3. פעולה כשהמסך כבוי</string>
+    <string name="baterie_proc">ללא פטור מאופטימיזציית סוללה, המערכת מנתקת את החיבור כשהמסך נכבה.</string>
+    <string name="baterie_navod">נפתחת רשימת אפליקציות: יש לבחור באפשרות \"כל האפליקציות\", למצוא את Sync OtuTom ולבחור באפשרות \"ללא אופטימיזציה\".</string>
+    <string name="povoleno">מותר</string>
+    <string name="pokracovat">המשך</string>
+    <string name="chyba">לא ניתן היה להפעיל את האפליקציה: %1$s</string>
+    <string name="qr_chyba">לאפליקציה אין גישה למצלמה. יש לאשר אותה בהגדרות הטלפון או להזין את הקוד במקום.</string>
+    <string name="qr">יש לכוון את המצלמה לקוד ה-QR במכשיר האחר</string>
+    <string name="sparovat_nadpis">להתאים מכשיר?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nיש לאשר רק קוד שנסרק זה עתה על ידך.</string>
+    <string name="sparovat">התאמה</string>
+    <string name="zrusit">ביטול</string>
+</resources>

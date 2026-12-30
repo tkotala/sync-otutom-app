@@ -150,6 +150,7 @@
 "cmp_d": "Checked on {datum} in the documentation of both programs. Sources:",
 "news_h": "What's new",
 "n4": "The app speaks 15 languages. Choose yours in Settings and only that one is downloaded.",
+"n5": "The app speaks 32 languages (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "A new, clearer interface. Before a mass deletion you can see which files disappeared, where from and how old they are. The pairing code also opens with the phone camera.",
 "n2": "You can control a server or another computer from the app. On Linux new versions install themselves, and if one does not start, the previous one comes back.",
 "n1": "Folders may overlap. On Windows the app runs even before anyone signs in, and you can open it from another device with a password.",
@@ -225,12 +226,18 @@
 "pr6_h": "Logs",
 "pr6": "Logs contain names of files and devices. They stay on your device, by default for the last 7 days on which the app ran. If they are in a folder you sync, they are transferred with it.",
 "pr7_h": "Keeping and deleting",
-"pr7": "Replaced and deleted files wait in the trash according to your settings. Uninstalling the app from a phone deletes its settings and keys, while your files and logs stay there. We do not have your files or settings, so there is nothing for us to delete.",
+"pr7": "Replaced and deleted files wait in the trash according to your settings. Uninstalling the app from a phone deletes its settings and keys. Your files, logs and any settings backups you saved stay there until you delete them. A settings backup is encrypted with your password. We do not have your files or settings, so there is nothing for us to delete.",
 "pr8_h": "Children",
 "pr8": "The app is not intended for children.",
 "pr9_h": "Changes",
 "pr9": "If this policy changes, you will find the new text on this page with its date.",
 "pr_con_h": "Questions about privacy",
 "pr_con": "Write to the author using the form. The page also says what happens to your message:",
-"pr_date": "In effect from {datum}."
+"pr_date": "In effect from {datum}.",
+"f11_h": "Your settings survive a reinstall",
+"f11": "Save your devices, folders and options to a password-protected backup. On a new phone you do not have to pair anything again.",
+"q6": "How do I move to a new phone or to the version from Google Play?",
+"a6": "In the app, open Settings, Settings backup and save a password-protected backup. Copy the backup file to the new phone, then uninstall the app from the old one. Before moving to the version from Google Play, uninstall the version from the website; the backup and your files stay on the phone. In the new app, choose Restore from a backup and enter the password. Your files are not part of the backup.",
+"n6": "You can save your settings to a password-protected backup and restore them after reinstalling or on a new phone, without pairing again.",
+"n7": "The app speaks 48 languages (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

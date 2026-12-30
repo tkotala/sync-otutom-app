@@ -38,7 +38,14 @@ var errAgain = errors.New("spustit znovu")
 func main() {
 	switch err := run(); {
 	case errors.Is(err, errAgain):
-		os.Exit(again)
+		if !silent { // jádro ve Windows pustí znovu jeho hlídač
+			err := respawn()
+			if err == nil {
+				os.Exit(0)
+			}
+			fmt.Fprintln(os.Stderr, err)
+		}
+		os.Exit(again) // službu na Linuxu pustí znovu systém
 	case err != nil:
 		alert(err.Error())
 		os.Exit(1)
@@ -124,9 +131,16 @@ func run() error {
 	defer n.Close()
 	n.Logf("verze %s, %s/%s", version, runtime.GOOS, runtime.GOARCH)
 	h := &program{r: r, core: *core, quit: make(chan struct{})}
-	s, err := api.Start(n, *ui, h)
+	old := r.resumed()
+	s, err := api.Resume(n, old, *ui, h)
 	if err != nil {
 		return err
+	}
+	s.Restart = func() {
+		if err := os.WriteFile(r.next(), []byte(s.URL()), 0o600); err != nil {
+			n.Logf("adresa rozhraní se po spuštění změní: %v", err)
+		}
+		go h.restart()
 	}
 	defer s.Close()
 	if err := os.WriteFile(r.file, []byte(s.URL()+"\n"), 0o600); err != nil {
@@ -134,7 +148,7 @@ func run() error {
 	}
 	defer os.Remove(r.file)
 	fmt.Println("Sync OtuTom", version, "běží. Rozhraní:", s.URL())
-	if !*quiet {
+	if !*quiet && s.URL() != old { // po obnově nastavení je stránka už otevřená
 		if err := open(s.URL()); err != nil {
 			fmt.Println("Prohlížeč se neotevřel, otevři adresu ručně.")
 		}
@@ -176,6 +190,22 @@ func (p *program) restart() {
 
 // running mluví s už běžící aplikací přes její místní rozhraní.
 type running struct{ file string }
+
+// next: adresa, na které má po novém spuštění pokračovat otevřená stránka. Přečte se jednou a hned zmizí.
+func (r running) next() string { return r.file + ".dal" }
+
+func (r running) resumed() string {
+	st, err := os.Stat(r.next())
+	if err != nil {
+		return ""
+	}
+	b, _ := os.ReadFile(r.next())
+	os.Remove(r.next())
+	if time.Since(st.ModTime()) > 5*time.Minute {
+		return ""
+	}
+	return string(b)
+}
 
 func (r running) url() (string, error) {
 	b, err := os.ReadFile(r.file)

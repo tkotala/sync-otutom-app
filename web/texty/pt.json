@@ -150,6 +150,7 @@
 "cmp_d": "Verificado em {datum} na documentação de ambos os programas. Fontes:",
 "news_h": "Novidades",
 "n4": "A aplicação fala 15 línguas. Escolhe a tua em Definições e só essa é transferida.",
+"n5": "A aplicação fala 32 línguas (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Uma interface nova e mais clara. Antes de uma eliminação em massa, podes ver que ficheiros desapareceram, de onde desapareceram e de que data são. Também podes abrir o código de emparelhamento com a câmara do telemóvel.",
 "n2": "Podes controlar um servidor ou outro computador a partir da aplicação. No Linux, as novas versões instalam-se sozinhas e, se uma não arrancar, a anterior volta.",
 "n1": "As pastas podem sobrepor-se. No Windows, a aplicação funciona mesmo antes de alguém iniciar sessão, e podes abri-la a partir de outro dispositivo com uma palavra-passe.",
@@ -225,12 +226,18 @@
 "pr6_h": "Registos",
 "pr6": "Os registos contêm nomes de ficheiros e de dispositivos. Ficam no teu dispositivo; por predefinição, são guardados os dos últimos 7 dias em que a aplicação esteve a funcionar. Se estiverem numa pasta que sincronizas, são transferidos com ela.",
 "pr7_h": "Conservar e apagar",
-"pr7": "Os ficheiros substituídos e apagados esperam na Reciclagem, de acordo com as tuas definições. Desinstalar a aplicação de um telemóvel apaga as definições e as chaves, mas os teus ficheiros e registos ficam lá. Não temos os teus ficheiros nem as tuas definições, por isso não há nada que possamos apagar.",
+"pr7": "Os ficheiros substituídos e apagados esperam na reciclagem, de acordo com as tuas definições. Desinstalar a aplicação de um telemóvel elimina as definições e as chaves da aplicação. Os teus ficheiros, registos e quaisquer cópias de segurança das Definições que guardaste ficam lá até os eliminares. A cópia de segurança das Definições é encriptada com a tua palavra-passe. Não temos os teus ficheiros nem as tuas definições, por isso não temos nada para eliminar.",
 "pr8_h": "Crianças",
 "pr8": "A aplicação não se destina a crianças.",
 "pr9_h": "Alterações",
 "pr9": "Se esta política mudar, encontras o novo texto nesta página com a respetiva data.",
 "pr_con_h": "Perguntas sobre privacidade",
 "pr_con": "Escreve ao autor através do formulário. A página também diz o que acontece à tua mensagem:",
-"pr_date": "Em vigor a partir de {datum}."
+"pr_date": "Em vigor a partir de {datum}.",
+"f11_h": "As tuas definições sobrevivem a uma nova instalação",
+"f11": "Guarda os teus dispositivos, pastas e opções numa cópia de segurança protegida por palavra-passe. Num telemóvel novo, não tens de emparelhar nada outra vez.",
+"q6": "Como passo para um telemóvel novo ou para a versão do Google Play?",
+"a6": "Na aplicação, abre Definições, Cópia de segurança das Definições e guarda uma cópia de segurança protegida por palavra-passe. Copia o ficheiro da cópia de segurança para o telemóvel novo e depois desinstala a aplicação do antigo. Antes de passares para a versão do Google Play, desinstala a versão do site; a cópia de segurança e os teus ficheiros ficam no telemóvel. Na nova aplicação, escolhe Restaurar a partir de uma cópia de segurança e introduz a palavra-passe. Os teus ficheiros não fazem parte da cópia de segurança.",
+"n6": "Podes guardar as tuas definições numa cópia de segurança protegida por palavra-passe e restaurá-las depois de reinstalar ou num telemóvel novo, sem voltar a emparelhar.",
+"n7": "A aplicação fala 48 línguas (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

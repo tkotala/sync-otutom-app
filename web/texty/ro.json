@@ -150,6 +150,7 @@
 "cmp_d": "Verificat pe {datum} în documentația ambelor programe. Surse:",
 "news_h": "Ce este nou",
 "n4": "Aplicația vorbește 15 limbi. Alege-o pe a ta în Setări și se descarcă doar aceea.",
+"n5": "Aplicația vorbește 32 de limbi (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "O interfață nouă și mai clară. Înainte de o ștergere în masă, poți vedea ce fișiere au dispărut, de unde și cât de vechi sunt. Codul de asociere poate fi deschis și cu camera telefonului.",
 "n2": "Poți controla un server sau un alt calculator din aplicație. Pe Linux, versiunile noi se instalează singure, iar dacă una nu pornește, revine cea anterioară.",
 "n1": "Dosarele se pot suprapune. Pe Windows, aplicația rulează chiar înainte ca cineva să se autentifice și o poți deschide de pe alt dispozitiv cu o parolă.",
@@ -225,12 +226,18 @@
 "pr6_h": "Jurnale",
 "pr6": "Jurnalele conțin numele fișierelor și ale dispozitivelor. Rămân pe dispozitivul tău; în mod implicit se păstrează cele din ultimele 7 zile în care aplicația a rulat. Dacă se află într-un dosar pe care îl sincronizezi, sunt transferate odată cu el.",
 "pr7_h": "Păstrare și ștergere",
-"pr7": "Fișierele înlocuite și șterse așteaptă în coșul de reciclare în funcție de setările tale. Dezinstalarea aplicației de pe un telefon șterge setările și cheile acesteia, în timp ce fișierele și jurnalele tale rămân acolo. Noi nu avem fișierele sau setările tale, așa că nu avem ce să ștergem.",
+"pr7": "Fișierele înlocuite și șterse așteaptă în coșul de reciclare conform setărilor tale. Dezinstalarea aplicației de pe un telefon șterge setările și cheile acesteia. Fișierele tale, jurnalele și orice copii de rezervă pentru setări pe care le-ai salvat rămân acolo până le ștergi. O copie de rezervă pentru setări este criptată cu parola ta. Noi nu avem fișierele sau setările tale, așa că nu avem ce să ștergem.",
 "pr8_h": "Copii",
 "pr8": "Aplicația nu este destinată copiilor.",
 "pr9_h": "Modificări",
 "pr9": "Dacă această politică se schimbă, vei găsi noul text pe această pagină, împreună cu data.",
 "pr_con_h": "Întrebări despre confidențialitate",
 "pr_con": "Scrie autorului folosind formularul. Pagina spune și ce se întâmplă cu mesajul tău:",
-"pr_date": "În vigoare de la {datum}."
+"pr_date": "În vigoare de la {datum}.",
+"f11_h": "Setările tale supraviețuiesc unei reinstalări",
+"f11": "Salvează-ți dispozitivele, dosarele și opțiunile într-o copie de rezervă protejată cu parolă. Pe un telefon nou nu mai trebuie să asociezi nimic.",
+"q6": "Cum trec pe un telefon nou sau la versiunea din Google Play?",
+"a6": "În aplicație, deschide Setări, Copie de rezervă pentru setări și salvează o copie de rezervă protejată cu parolă. Copiază fișierul cu copia de rezervă pe telefonul nou, apoi dezinstalează aplicația de pe telefonul vechi. Înainte de a trece la versiunea din Google Play, dezinstalează versiunea de pe site; copia de rezervă și fișierele tale rămân pe telefon. În aplicația nouă, alege Restabilește dintr-o copie de rezervă și introdu parola. Fișierele tale nu fac parte din copia de rezervă.",
+"n6": "Poți salva setările într-o copie de rezervă protejată cu parolă și le poți restabili după reinstalare sau pe un telefon nou, fără să asociezi din nou.",
+"n7": "Aplicația vorbește 48 de limbi (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

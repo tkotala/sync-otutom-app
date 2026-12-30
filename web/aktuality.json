@@ -1,5 +1,54 @@
 [
  {
+  "id": "16-more-languages",
+  "n": "n7",
+  "title": "16 more languages, 48 in total",
+  "popis": [
+   "Sync OtuTom is now available in 48 languages. The new ones are Albanian, Bengali, Chinese (Simplified and Traditional), Filipino, Hebrew, Hindi, Korean, Macedonian, Malay, Marathi, Persian, Tamil, Telugu, Thai and Urdu.",
+   "In Hebrew, Persian and Urdu, the whole app is laid out from right to left.",
+   "The new languages were translated with the help of AI. If you find a mistake, please write to us on the Contact page."
+  ],
+  "navod": [
+   "Update Sync OtuTom to the latest version.",
+   "Open Settings → Language.",
+   "Pick the language you want."
+  ],
+  "tip": "Allow internet access before you choose a language. Only the one you pick is downloaded."
+ },
+ {
+  "id": "settings-backup",
+  "n": "n6",
+  "title": "Back up your settings and restore them on a new phone",
+  "popis": [
+   "Sync OtuTom can now save your paired devices, folders, servers, passwords and options to one password-protected file. After reinstalling or on a new phone, you do not have to pair anything again.",
+   "Your files are not part of the backup. Restoring does not delete any files. Folders are compared once in full, and files deleted elsewhere since the backup was made may come back."
+  ],
+  "navod": [
+   "Open Settings → Settings backup, enter a password of at least 10 characters and tap Save backup.",
+   "Copy the backup file to the new phone.",
+   "On the new phone, open Settings → Settings backup, tap Choose a file and enter the password.",
+   "Check what is in the backup and tap Restore settings.",
+   "Stop using the app on the old phone. The new one takes its place."
+  ],
+  "tip": "Write the password down. Nobody can open the backup without it, not even the author of the app."
+ },
+ {
+  "id": "17-more-languages",
+  "n": "n5",
+  "title": "17 more languages, 32 in total",
+  "popis": [
+   "Sync OtuTom is now available in 32 languages. The new ones are Arabic, Bulgarian, Catalan, Croatian, Estonian, Greek, Hungarian, Indonesian, Japanese, Latvian, Lithuanian, Russian, Serbian, Slovenian, Turkish, Ukrainian and Vietnamese.",
+   "In Arabic, the whole app is laid out from right to left. File names, addresses and codes keep their own direction, so they stay readable.",
+   "The new languages were translated with the help of AI. If you find a mistake, please write to us on the Contact page."
+  ],
+  "navod": [
+   "Update Sync OtuTom to the latest version.",
+   "Open Settings → Language.",
+   "Pick the language you want."
+  ],
+  "tip": "Allow internet access before you choose a language. Only the one you pick is downloaded."
+ },
+ {
   "id": "language-choice",
   "n": "n4",
   "title": "Use Sync OtuTom in your own language, with 15 to choose from",

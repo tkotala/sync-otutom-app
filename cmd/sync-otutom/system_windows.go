@@ -180,6 +180,15 @@ func (p *program) installNew(path string) error {
 	return exec.Command(path).Start()
 }
 
+// respawn pustí program znovu se stejnými parametry; tenhle hned skončí.
+func respawn() error {
+	self, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	return exec.Command(self, os.Args[1:]...).Start()
+}
+
 func copyFile(from, to string) error {
 	a, err := os.Open(from)
 	if err != nil {

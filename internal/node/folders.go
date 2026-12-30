@@ -297,7 +297,8 @@ func real(p string) string {
 }
 
 // checkPath ověří, že se složka dá bezpečně synchronizovat.
-func (n *Node) checkPath(p string, force bool) (string, error) {
+// id = složka, které se místo hledá; sama sobě nepřekáží.
+func (n *Node) checkPath(id, p string, force bool) (string, error) {
 	if !filepath.IsAbs(p) {
 		return "", errors.New("vyber složku")
 	}
@@ -322,7 +323,7 @@ func (n *Node) checkPath(p string, force bool) (string, error) {
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	for _, f := range n.cfg.Folders {
-		if o := real(f.Path); inside(q, o) && inside(o, q) { // jedna v druhé být smí, viz folder/near.go
+		if o := real(f.Path); f.ID != id && inside(q, o) && inside(o, q) { // jedna v druhé být smí, viz folder/near.go
 			return "", fmt.Errorf("tohle místo už synchronizuje složka %s, přidej zařízení k ní", f.Name)
 		}
 	}
@@ -374,7 +375,7 @@ func (n *Node) AddFolder(c folder.Config, force bool) error {
 	}
 	n.folderMu.Lock()
 	defer n.folderMu.Unlock()
-	path, err := n.checkPath(c.Path, force)
+	path, err := n.checkPath("", c.Path, force)
 	if err != nil {
 		return err
 	}

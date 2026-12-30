@@ -165,7 +165,7 @@ func TestVelkePoJednom(t *testing.T) {
 
 // Rozdělaný velký soubor má po restartu přednost.
 func TestRozdelanyPrvni(t *testing.T) {
-	g := newTrio(t, func(o *Options) { o.big = 1 << 20 })
+	g := newTrio(t, func(o *Options) { o.big, o.partAge = 1<<20, time.Hour }) // běžící úklid by podstrčené stahování občas stihl smazat
 	os.MkdirAll(filepath.Join(g.dir, "A", tmpDir), 0o755)
 	g.run()
 	r, err := g.f["A"].open()

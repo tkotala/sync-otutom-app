@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">ॲप चालणे</string>
+    <string name="spoustim">सुरू करत आहे</string>
+    <string name="uvod">सुरू करण्यापूर्वी कृपया परवानगी द्या:</string>
+    <string name="soubory">1. फाइल्सवर प्रवेश</string>
+    <string name="soubory_proc">ॲप तुम्ही जोडलेल्या फोल्डरमधील फाइल्स वाचते आणि ॲप बंद असतानाही त्या तुमच्या पेअर केलेल्या डिव्हाइस आणि स्टोरेजवर पाठवते. त्या कधीही आमच्यापर्यंत पोहोचत नाहीत. प्राप्त फाइल्स “Sync OtuTom” फोल्डरमध्ये आणि लॉग Download/Quick Share/Logy मध्ये साठवल्या जातात.</string>
+    <string name="oznameni">2. सूचना</string>
+    <string name="oznameni_proc">ॲप चालू आहे आणि ते काय करत आहे हे दाखवते.</string>
+    <string name="baterie">3. स्क्रीन बंद असताना चालू ठेवणे</string>
+    <string name="baterie_proc">बॅटरी ऑप्टिमायझेशनची सूट नसेल तर स्क्रीन बंद झाल्यावर सिस्टम कनेक्शन तोडते.</string>
+    <string name="baterie_navod">ॲप्सची यादी उघडते: सर्व ॲप्स निवडा, Sync OtuTom शोधा आणि ऑप्टिमाइझ करू नका निवडा.</string>
+    <string name="povoleno">अनुमत</string>
+    <string name="pokracovat">सुरू ठेवा</string>
+    <string name="chyba">ॲप सुरू करता आले नाही: %1$s</string>
+    <string name="qr_chyba">ॲपला कॅमेरा प्रवेश नाही. फोनच्या सेटिंग्जमध्ये परवानगी द्या, किंवा त्याऐवजी कोड टाइप करा.</string>
+    <string name="qr">दुसऱ्या डिव्हाइसवरील QR कोडकडे कॅमेरा रोखा</string>
+    <string name="sparovat_nadpis">डिव्हाइस पेअर करायचे का?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nफक्त तुम्ही स्वतः नुकतेच स्कॅन केलेल्या कोडचीच पुष्टी करा.</string>
+    <string name="sparovat">पेअर करा</string>
+    <string name="zrusit">रद्द करा</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Pagpapatakbo ng app</string>
+    <string name="spoustim">Nagsisimula</string>
+    <string name="uvod">Bago tayo magsimula, pahintulutan mo muna ang sumusunod:</string>
+    <string name="soubory">1. Pag-access sa file</string>
+    <string name="soubory_proc">Binabasa ng app ang mga file sa mga folder na idinagdag mo at ipinapadala ang mga ito sa mga nakapares na device mo at storage, kahit nakasara ito. Hindi kailanman nakararating sa amin ang mga file. Naka-save ang mga natanggap na file sa folder na “Sync OtuTom” at ang mga log sa Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Mga notification</string>
+    <string name="oznameni_proc">Ipinapakita na tumatakbo ang app at kung ano ang ginagawa nito.</string>
+    <string name="baterie">3. Pagtakbo habang naka-off ang screen</string>
+    <string name="baterie_proc">Kung walang exemption sa pag-optimize ng baterya, pinuputol ng system ang koneksyon kapag naka-off ang screen.</string>
+    <string name="baterie_navod">Magbubukas ang listahan ng mga app: piliin ang Lahat ng app, hanapin ang Sync OtuTom at piliin ang Huwag i-optimize.</string>
+    <string name="povoleno">pinapayagan</string>
+    <string name="pokracovat">Magpatuloy</string>
+    <string name="chyba">Hindi masimulan ang app: %1$s</string>
+    <string name="qr_chyba">Walang access ang app sa camera. Pahintulutan ito sa mga setting ng telepono, o i-type na lang ang code.</string>
+    <string name="qr">Itutok ang camera sa QR code sa kabilang device</string>
+    <string name="sparovat_nadpis">Ipares ang device?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nKumpirmahin lang ang code na na-scan mo mismo ngayon lang.</string>
+    <string name="sparovat">Ipares</string>
+    <string name="zrusit">Kanselahin</string>
+</resources>

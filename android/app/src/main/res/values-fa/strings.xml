@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">برنامه در حال اجرا</string>
+    <string name="spoustim">در حال راه‌اندازی</string>
+    <string name="uvod">قبل از شروع، لطفاً اجازه دهید:</string>
+    <string name="soubory">1. دسترسی به فایل‌ها</string>
+    <string name="soubory_proc">برنامه فایل‌های پوشه‌هایی را که اضافه می‌کنید می‌خواند و آن‌ها را به دستگاه‌های جفت‌شده و فضای ذخیره‌سازی شما می‌فرستد، حتی وقتی بسته است. هرگز به دست ما نمی‌رسند. فایل‌های دریافت‌شده در پوشه «Sync OtuTom» و لاگ‌ها در Download/Quick Share/Logy ذخیره می‌شوند.</string>
+    <string name="oznameni">2. اعلان‌ها</string>
+    <string name="oznameni_proc">نشان می‌دهد که برنامه در حال اجراست و چه کاری انجام می‌دهد.</string>
+    <string name="baterie">3. اجرا در حالت صفحه‌نمایش خاموش</string>
+    <string name="baterie_proc">بدون معافیت از بهینه‌سازی باتری، سیستم هنگام خاموش شدن صفحه‌نمایش اتصال را قطع می‌کند.</string>
+    <string name="baterie_navod">فهرست برنامه‌ها باز می‌شود: «همه برنامه‌ها» را برگزینید، Sync OtuTom را پیدا کنید و «بهینه‌سازی نکن» را انتخاب کنید.</string>
+    <string name="povoleno">مجاز</string>
+    <string name="pokracovat">ادامه</string>
+    <string name="chyba">برنامه اجرا نشد: %1$s</string>
+    <string name="qr_chyba">برنامه به دوربین دسترسی ندارد. این دسترسی را در تنظیمات گوشی مجاز کنید، یا به‌جای آن کد را وارد کنید.</string>
+    <string name="qr">دوربین را به سمت کد QR روی دستگاه دیگر بگیرید</string>
+    <string name="sparovat_nadpis">دستگاه جفت شود؟</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nفقط کدی را تأیید کنید که خودتان همین حالا اسکن کرده‌اید.</string>
+    <string name="sparovat">جفت کردن</string>
+    <string name="zrusit">لغو</string>
+</resources>

@@ -150,6 +150,7 @@
 "cmp_d": "Vérifié le {datum} dans la documentation des deux programmes. Sources :",
 "news_h": "Quoi de neuf",
 "n4": "L’application parle 15 langues. Choisissez la vôtre dans Paramètres et seule celle-ci est téléchargée.",
+"n5": "L’application parle 32 langues (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Une nouvelle interface, plus claire. Avant une suppression massive, vous voyez quels fichiers ont disparu, d’où ils ont disparu et de quand ils datent. Vous pouvez aussi ouvrir le code d’association avec l’appareil photo du téléphone.",
 "n2": "Vous pouvez piloter un serveur ou un autre ordinateur depuis l’application. Sous Linux, les nouvelles versions s’installent toutes seules et, si l’une ne démarre pas, la version précédente revient.",
 "n1": "Les dossiers peuvent se chevaucher. Sous Windows, l’application fonctionne même avant qu’un utilisateur ne se connecte et vous pouvez l’ouvrir depuis un autre appareil avec un mot de passe.",
@@ -225,12 +226,18 @@
 "pr6_h": "Journaux",
 "pr6": "Les journaux contiennent des noms de fichiers et d’appareils. Ils restent sur votre appareil, par défaut pour les 7 derniers jours où l’application a fonctionné. S’ils se trouvent dans un dossier que vous synchronisez, ils sont transférés avec lui.",
 "pr7_h": "Conservation et suppression",
-"pr7": "Les fichiers écrasés et supprimés attendent dans la corbeille selon vos paramètres. La désinstallation de l’application d’un téléphone supprime ses paramètres et ses clés, tandis que vos fichiers et journaux y restent. Nous n’avons ni vos fichiers ni vos paramètres, il n’y a donc rien que nous puissions supprimer.",
+"pr7": "Les fichiers remplacés et supprimés attendent dans la corbeille selon vos paramètres. La désinstallation de l’application depuis un téléphone supprime ses paramètres et ses clés. Vos fichiers, journaux et toutes les sauvegardes des paramètres que vous avez enregistrées restent sur le téléphone jusqu’à ce que vous les supprimiez. Une sauvegarde des paramètres est chiffrée avec votre mot de passe. Nous n’avons ni vos fichiers ni vos paramètres, nous n’avons donc rien à supprimer.",
 "pr8_h": "Enfants",
 "pr8": "L’application n’est pas destinée aux enfants.",
 "pr9_h": "Changements",
 "pr9": "Si cette politique change, vous trouverez le nouveau texte sur cette page avec sa date.",
 "pr_con_h": "Questions sur la confidentialité",
 "pr_con": "Écrivez à l’auteur à l’aide du formulaire. La page indique aussi ce qui arrive à votre message :",
-"pr_date": "En vigueur à partir du {datum}."
+"pr_date": "En vigueur à partir du {datum}.",
+"f11_h": "Vos paramètres survivent à une réinstallation",
+"f11": "Enregistrez vos appareils, dossiers et options dans une sauvegarde protégée par mot de passe. Sur un nouveau téléphone, vous n’avez plus à associer quoi que ce soit.",
+"q6": "Comment passer à un nouveau téléphone ou à la version de Google Play ?",
+"a6": "Dans l’application, ouvrez Paramètres, puis Sauvegarde des paramètres, et enregistrez une sauvegarde protégée par mot de passe. Copiez le fichier de sauvegarde sur le nouveau téléphone, puis désinstallez l’application de l’ancien. Avant de passer à la version de Google Play, désinstallez la version du site web ; la sauvegarde et vos fichiers restent sur le téléphone. Dans la nouvelle application, choisissez Restaurer à partir d’une sauvegarde et saisissez le mot de passe. Vos fichiers ne font pas partie de la sauvegarde.",
+"n6": "Vous pouvez enregistrer vos paramètres dans une sauvegarde protégée par mot de passe et les restaurer après une réinstallation ou sur un nouveau téléphone, sans nouvelle association.",
+"n7": "L’application parle 48 langues (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

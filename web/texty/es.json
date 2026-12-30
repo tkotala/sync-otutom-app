@@ -150,6 +150,7 @@
 "cmp_d": "Comprobado el {datum} en la documentación de ambos programas. Fuentes:",
 "news_h": "Novedades",
 "n4": "La aplicación habla 15 idiomas. Elige el tuyo en Ajustes y solo se descarga ese.",
+"n5": "La aplicación habla 32 idiomas (+ Català, Eesti, Hrvatski, Indonesia, Latviešu, Lietuvių, Magyar, Slovenščina, Tiếng Việt, Türkçe, Ελληνικά, Български, Русский, Српски, Українська, العربية, 日本語).",
 "n3": "Una interfaz nueva y más clara. Antes de un borrado masivo puedes ver qué archivos han desaparecido, de dónde y de qué fecha son. El código de emparejamiento también se puede abrir con la cámara del móvil.",
 "n2": "Puedes controlar un servidor u otro ordenador desde la aplicación. En Linux, las versiones nuevas se instalan solas y, si una no arranca, vuelve la anterior.",
 "n1": "Las carpetas pueden solaparse. En Windows, la aplicación se ejecuta incluso antes de iniciar sesión y puedes abrirla desde otro dispositivo con contraseña.",
@@ -225,12 +226,18 @@
 "pr6_h": "Registros",
 "pr6": "Los registros contienen nombres de archivos y de dispositivos. Se quedan en tu dispositivo; de forma predeterminada se conservan los de los últimos 7 días en que la aplicación estuvo en funcionamiento. Si están en una carpeta que sincronizas, se transfieren con ella.",
 "pr7_h": "Conservación y eliminación",
-"pr7": "Los archivos sustituidos y eliminados esperan en la papelera según tus ajustes. Desinstalar la aplicación de un teléfono borra sus ajustes y claves, mientras que tus archivos y registros se quedan allí. Nosotros no tenemos tus archivos ni tus ajustes, así que no hay nada que podamos borrar.",
+"pr7": "Los archivos reemplazados y borrados esperan en la papelera según tus ajustes. Desinstalar la aplicación de un teléfono borra sus ajustes y claves. Tus archivos, registros y las copias de seguridad de los ajustes que hayas guardado se quedan allí hasta que los borres. La copia de seguridad de los ajustes está cifrada con tu contraseña. Nosotros no tenemos tus archivos ni tus ajustes, así que no hay nada que borrar por nuestra parte.",
 "pr8_h": "Niños",
 "pr8": "La aplicación no está pensada para niños.",
 "pr9_h": "Cambios",
 "pr9": "Si esta política cambia, encontrarás el nuevo texto en esta página con su fecha.",
 "pr_con_h": "Preguntas sobre privacidad",
 "pr_con": "Escribe al autor con el formulario. La página también dice qué ocurre con tu mensaje:",
-"pr_date": "En vigor desde el {datum}."
+"pr_date": "En vigor desde el {datum}.",
+"f11_h": "Tus ajustes sobreviven a una reinstalación",
+"f11": "Guarda tus dispositivos, carpetas y opciones en una copia de seguridad protegida con contraseña. En un teléfono nuevo no tienes que emparejar nada de nuevo.",
+"q6": "¿Cómo paso a un teléfono nuevo o a la versión de Google Play?",
+"a6": "En la aplicación, abre Ajustes, Copia de seguridad de los ajustes y guarda una copia de seguridad protegida con contraseña. Copia el archivo de la copia de seguridad al teléfono nuevo y luego desinstala la aplicación del antiguo. Antes de pasar a la versión de Google Play, desinstala la versión de la web; la copia de seguridad y tus archivos se quedan en el teléfono. En la nueva aplicación, elige Restaurar desde una copia de seguridad e introduce la contraseña. Tus archivos no están en la copia de seguridad.",
+"n6": "Puedes guardar tus ajustes en una copia de seguridad protegida con contraseña y restaurarlos tras reinstalar o en un teléfono nuevo, sin volver a emparejar.",
+"n7": "La aplicación habla 48 idiomas (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
 }

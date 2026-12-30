@@ -27,6 +27,7 @@ type Msg struct {
 	Pair  bool     `json:"pair,omitempty"`
 	Ver   string   `json:"ver,omitempty"`  // verze aplikace
 	Plat  string   `json:"plat,omitempty"` // druh instalačky, kterou zařízení potřebuje
+	Gen   int64    `json:"gen,omitempty"`  // pořadí obnovy ze zálohy; u error to, které druhá strana zná
 
 	// párování
 	Data []byte `json:"data,omitempty"`

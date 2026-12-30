@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Funksionimi i aplikacionit</string>
+    <string name="spoustim">Duke u nisur</string>
+    <string name="uvod">Para se të fillojmë, ju lutem lejoni:</string>
+    <string name="soubory">1. Qasje në skedarë</string>
+    <string name="soubory_proc">Aplikacioni lexon skedarët në dosjet që shtoni dhe i dërgon në pajisjet tuaja të çiftuara dhe në hapësirën ruajtëse, edhe kur është i mbyllur. Nuk arrijnë kurrë te ne. Skedarët e pranuar ruhen në dosjen “Sync OtuTom” dhe regjistrat në Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Njoftime</string>
+    <string name="oznameni_proc">Shfaq se aplikacioni po punon dhe çfarë po bën.</string>
+    <string name="baterie">3. Funksionimi me ekranin e fikur</string>
+    <string name="baterie_proc">Pa përjashtim nga optimizimi i baterisë, sistemi e ndërpret lidhjen kur fiket ekrani.</string>
+    <string name="baterie_navod">Hapet një listë aplikacionesh: zgjidhni Të gjitha aplikacionet, gjeni Sync OtuTom dhe zgjidhni Mos optimizo.</string>
+    <string name="povoleno">lejohet</string>
+    <string name="pokracovat">Vazhdo</string>
+    <string name="chyba">Aplikacioni nuk mundi të nisej: %1$s</string>
+    <string name="qr_chyba">Aplikacioni nuk ka qasje në kamerë. Lejojeni në cilësimet e telefonit ose shkruajeni kodin.</string>
+    <string name="qr">Drejtojeni te kodi QR në pajisjen tjetër</string>
+    <string name="sparovat_nadpis">Të çiftohet pajisja?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nKonfirmoni vetëm një kod që sapo e keni skanuar vetë.</string>
+    <string name="sparovat">Çifto</string>
+    <string name="zrusit">Anulo</string>
+</resources>

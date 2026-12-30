@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">แอปกำลังทำงาน</string>
+    <string name="spoustim">กำลังเริ่มต้น</string>
+    <string name="uvod">ก่อนเริ่ม โปรดอนุญาต:</string>
+    <string name="soubory">1. การเข้าถึงไฟล์</string>
+    <string name="soubory_proc">แม้แอปจะปิดอยู่ แอปก็ยังอ่านไฟล์ในโฟลเดอร์ที่คุณเพิ่มและส่งไปยังอุปกรณ์ที่จับคู่แล้วและที่เก็บข้อมูลของคุณ ไฟล์เหล่านั้นไม่มีวันถูกส่งถึงเรา ไฟล์ที่ได้รับจะบันทึกไว้ในโฟลเดอร์ “Sync OtuTom” และบันทึกการทำงานจะอยู่ใน Download/Quick Share/Logy</string>
+    <string name="oznameni">2. การแจ้งเตือน</string>
+    <string name="oznameni_proc">แสดงว่าแอปกำลังทำงานและกำลังทำอะไรอยู่</string>
+    <string name="baterie">3. การทำงานเมื่อหน้าจอดับ</string>
+    <string name="baterie_proc">หากไม่ได้รับการยกเว้นจากการเพิ่มประสิทธิภาพแบตเตอรี่ ระบบจะตัดการเชื่อมต่อเมื่อหน้าจอดับ</string>
+    <string name="baterie_navod">ระบบจะเปิดรายการแอป: เลือก “แอปทั้งหมด” ค้นหา Sync OtuTom แล้วเลือก “ไม่เพิ่มประสิทธิภาพ”</string>
+    <string name="povoleno">อนุญาตแล้ว</string>
+    <string name="pokracovat">ดำเนินการต่อ</string>
+    <string name="chyba">แอปไม่สามารถเริ่มทำงานได้: %1$s</string>
+    <string name="qr_chyba">แอปไม่มีสิทธิ์เข้าถึงกล้อง อนุญาตในการตั้งค่าโทรศัพท์ หรือพิมพ์โค้ดแทน</string>
+    <string name="qr">เล็งไปที่โค้ด QR บนอุปกรณ์อีกเครื่อง</string>
+    <string name="sparovat_nadpis">จับคู่อุปกรณ์หรือไม่</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nยืนยันเฉพาะโค้ดที่คุณเพิ่งสแกนด้วยตัวเองเท่านั้น</string>
+    <string name="sparovat">จับคู่</string>
+    <string name="zrusit">ยกเลิก</string>
+</resources>

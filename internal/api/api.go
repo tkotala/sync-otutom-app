@@ -12,6 +12,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -58,6 +59,8 @@ type Server struct {
 	Host Host
 	// Places dodá úložiště telefonu včetně karet; aplikace si je v Androidu sama vypsat nesmí.
 	Places func() []Place
+	// Restart pustí program znovu; obnova nastavení se provede až při startu.
+	Restart func()
 
 	n     *node.Node
 	token string
@@ -69,15 +72,32 @@ type Server struct {
 
 // Start naslouchá jen na 127.0.0.1; port 0 = libovolný volný.
 func Start(n *node.Node, port int, h Host) (*Server, error) {
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
-	if err != nil {
-		return nil, err
-	}
 	b := make([]byte, 24)
 	if _, err := rand.Read(b); err != nil {
 		return nil, err
 	}
-	s := &Server{Host: h, n: n, token: hex.EncodeToString(b), host: ln.Addr().String(), done: make(chan struct{})}
+	return start(n, port, hex.EncodeToString(b), h)
+}
+
+// Resume začne na stejné adrese jako předchozí běh, takže otevřená stránka pokračuje. Když to nejde, začne na nové.
+func Resume(n *node.Node, old string, port int, h Host) (*Server, error) {
+	if u, err := url.Parse(old); err == nil && u.Hostname() == "127.0.0.1" {
+		p, _ := strconv.Atoi(u.Port())
+		if b, err := hex.DecodeString(u.Fragment); err == nil && len(b) == 24 && p > 0 {
+			if s, err := start(n, p, u.Fragment, h); err == nil {
+				return s, nil
+			}
+		}
+	}
+	return Start(n, port, h)
+}
+
+func start(n *node.Node, port int, token string, h Host) (*Server, error) {
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		return nil, err
+	}
+	s := &Server{Host: h, n: n, token: token, host: ln.Addr().String(), done: make(chan struct{})}
 	s.http = &http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}
 	go s.http.Serve(ln)
 	if h != nil {
@@ -133,6 +153,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request, remote bool) {
 			return
 		}
 		s.farCall(w, r)
+		return
+	}
+	if remote && (strings.HasPrefix(r.URL.Path, "/api/backup/") || strings.HasPrefix(r.URL.Path, "/api/restore")) { // klíč zařízení a heslo by šly sítí
+		reply(w, nil, errors.New("zálohovat a obnovit nastavení jde jen přímo v aplikaci na tomhle zařízení"))
 		return
 	}
 	out, err := s.call(r)
@@ -218,6 +242,9 @@ func (s *Server) call(r *http.Request) (any, error) {
 		text, err := pairing.ReadPhoto(r.Body)
 		return map[string]string{"text": text}, err
 	}
+	if r.URL.Path == "/api/restore" || r.URL.Path == "/api/restore/read" {
+		return s.restore(r)
+	}
 	var b body
 	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<10)).Decode(&b); err != nil && err != io.EOF {
 		return nil, errors.New("vadný požadavek")
@@ -295,6 +322,19 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.n.DecideFolder(b.ID, b.Remove)
 	case "/api/folder/gone", "/api/server/gone":
 		return s.n.GoneFiles(b.ID, r.URL.Path == "/api/server/gone")
+	case "/api/folder/place":
+		err := s.n.PlaceFolder(b.ID, b.Path, b.Force)
+		if errors.Is(err, node.ErrOther) {
+			return map[string]string{"confirm": err.Error()}, nil
+		}
+		return nil, err
+	case "/api/backup/list":
+		return map[string]any{"files": s.n.Backups()}, nil
+	case "/api/backup/save":
+		path, lost, err := s.n.SaveBackup(b.Password)
+		return map[string]any{"path": path, "lost": lost}, err
+	case "/api/backup/send":
+		return nil, s.n.SendBackup(b.Peer, b.Path)
 	case "/api/folder/rescan":
 		s.n.RescanFolder(b.ID)
 		return nil, nil
@@ -382,6 +422,35 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return map[string]int{"count": n}, err
 	}
 	return nil, errors.New("neznámý příkaz")
+}
+
+// restore ukáže obsah zálohy (/read), nebo ji připraví a spustí program znovu.
+func (s *Server) restore(r *http.Request) (any, error) {
+	var b struct {
+		Path     string `json:"path"` // uložená záloha, jinak soubor v data
+		Data     []byte `json:"data"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&b); err != nil {
+		return nil, errors.New("tohle není záloha nastavení")
+	}
+	if b.Path != "" {
+		var err error
+		if b.Data, err = s.n.LoadBackup(b.Path); err != nil {
+			return nil, err
+		}
+	}
+	if r.URL.Path == "/api/restore/read" {
+		return s.n.ReadBackup(b.Data, b.Password)
+	}
+	if s.Restart == nil {
+		return nil, errors.New("tady to nejde")
+	}
+	if err := s.n.StageRestore(b.Data, b.Password); err != nil {
+		return nil, err
+	}
+	s.Restart()
+	return nil, nil
 }
 
 func (s *Server) spool(to identity.ID, name string, src io.Reader) error {

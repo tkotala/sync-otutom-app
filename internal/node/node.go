@@ -135,6 +135,9 @@ func Start(o Options) (*Node, error) {
 	if os.Getenv("GOGC") == "" {
 		debug.SetGCPercent(50) // běží pořád na pozadí: méně paměti je víc než trocha procesoru
 	}
+	if err := applyRestore(o.Dir); err != nil {
+		return nil, fmt.Errorf("obnovu ze zálohy nejde dokončit: %w", err)
+	}
 	id, err := identity.LoadOrCreate(o.Dir)
 	if err != nil {
 		return nil, err
@@ -259,7 +262,16 @@ func (n *Node) save() {
 	if n.closed {
 		return
 	}
+	c := n.snapshot()
+	if err := saveConfig(n.dir, c); err != nil {
+		n.log.Log("nastavení nejde uložit: %v", err)
+	}
+}
+
+// snapshot je kopie nastavení, na kterou se smí sahat bez zámku.
+func (n *Node) snapshot() Config {
 	n.mu.Lock()
+	defer n.mu.Unlock()
 	c := n.cfg
 	c.Peers = make([]PeerConfig, len(n.cfg.Peers))
 	for i, p := range n.cfg.Peers {
@@ -270,10 +282,7 @@ func (n *Node) save() {
 	for k, v := range n.cfg.Finished {
 		c.Finished[k] = v
 	}
-	n.mu.Unlock()
-	if err := saveConfig(n.dir, c); err != nil {
-		n.log.Log("nastavení nejde uložit: %v", err)
-	}
+	return c
 }
 
 // peerCfg volat se zámkem.
@@ -385,6 +394,7 @@ func (n *Node) monitor() {
 		n.enforce()
 		n.pruneRedundant()
 		n.btTick()
+		n.placed()
 		n.stalled()
 		every := 5 * time.Minute
 		if n.waiting() {
@@ -856,6 +866,11 @@ func (n *Node) addConn(c *conn, hello wire.Msg) bool {
 		n.mu.Unlock()
 		return false
 	}
+	var stale []*conn
+	if hello.Gen > pc.Gen { // zařízení se obnovilo ze zálohy, dosavadní spojení vedou k jeho staré kopii
+		pc.Gen, stale = hello.Gen, slices.Clone(c.p.conns)
+	}
+	n.cfg.GenNew = false
 	c.seq = n.seq.Add(1)
 	c.p.conns = append(c.p.conns, c)
 	c.p.last = ""
@@ -879,6 +894,9 @@ func (n *Node) addConn(c *conn, hello wire.Msg) bool {
 	}
 	name, best := pc.Name, c.p.best() == c
 	n.mu.Unlock()
+	for _, x := range stale {
+		x.close("zařízení bylo obnoveno jinde")
+	}
 	n.log.Log("%s: spojeno přes %s %s (%s)", name, c.kind, c.raddr, map[bool]string{true: "navázáno odsud", false: "navázala druhá strana"}[c.dial])
 	go c.writeLoop()
 	go c.readLoop()

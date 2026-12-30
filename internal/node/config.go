@@ -30,6 +30,7 @@ type PeerConfig struct {
 	Addrs []Addr      `json:"addrs"`
 	Ver   string      `json:"ver,omitempty"`  // verze aplikace z posledního pozdravu
 	Plat  string      `json:"plat,omitempty"` // druh instalačky, viz relExt
+	Gen   int64       `json:"gen,omitempty"`  // nejvyšší pořadí obnovy, se kterým se zařízení ohlásilo, viz backup.go
 }
 
 type Config struct {
@@ -56,6 +57,10 @@ type Config struct {
 	Bans        map[string]Ban    `json:"bans,omitempty"`        // zákazy internetu od hotspotů: místní síť -> zákaz
 	Lang        string            `json:"lang,omitempty"`        // jazyk rozhraní, prázdný = podle systému
 	Finished    map[string]string `json:"finished,omitempty"`    // dokončené příjmy: klíč přenosu -> soubor
+	Gen         int64             `json:"gen,omitempty"`         // pořadí obnovy ze zálohy, viz backup.go
+	GenNew      bool              `json:"genNew,omitempty"`      // obnoveno a ještě nás nikdo nepřijal
+	Unplaced    []string          `json:"unplaced,omitempty"`    // obnovené složky, které tu ještě nemají místo
+	BackupAt    time.Time         `json:"backupAt,omitzero"`     // poslední uložená záloha nastavení
 }
 
 func loadConfig(dir string, def Config) (Config, error) {
