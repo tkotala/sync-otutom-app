@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Робота застосунку</string>
+    <string name="spoustim">Запуск</string>
+    <string name="uvod">Перш ніж почати, дозвольте:</string>
+    <string name="soubory">1. Доступ до файлів</string>
+    <string name="soubory_proc">Застосунок читає файли в папках, які ви додаєте, і надсилає їх на спарені пристрої та у сховище, навіть коли його закрито. До нас вони не потрапляють. Отримані файли зберігаються в папці «Sync OtuTom», а журнали — у Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Сповіщення</string>
+    <string name="oznameni_proc">Показує, що застосунок працює і що він робить.</string>
+    <string name="baterie">3. Робота з вимкненим екраном</string>
+    <string name="baterie_proc">Без винятку для оптимізації батареї система розриває з’єднання, коли екран вимикається.</string>
+    <string name="baterie_navod">Відкриється список застосунків: виберіть Усі застосунки, знайдіть Sync OtuTom і виберіть Не оптимізувати.</string>
+    <string name="povoleno">дозволено</string>
+    <string name="pokracovat">Продовжити</string>
+    <string name="chyba">Не вдалося запустити застосунок: %1$s</string>
+    <string name="qr_chyba">Застосунок не має доступу до камери. Дозвольте його в налаштуваннях телефону або введіть код вручну.</string>
+    <string name="qr">Наведіть на QR-код на іншому пристрої</string>
+    <string name="sparovat_nadpis">Спарувати пристрій?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nПідтвердьте лише код, який ви щойно відсканували самі.</string>
+    <string name="sparovat">Спарувати</string>
+    <string name="zrusit">Скасувати</string>
+</resources>

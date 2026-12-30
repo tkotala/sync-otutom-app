@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Uygulama çalışması</string>
+    <string name="spoustim">Başlatılıyor</string>
+    <string name="uvod">Başlamadan önce lütfen şunlara izin verin:</string>
+    <string name="soubory">1. Dosya erişimi</string>
+    <string name="soubory_proc">Uygulama, eklediğiniz klasörlerdeki dosyaları okur ve kapalıyken bile eşleştirilmiş cihazlarınıza ve depolamanıza gönderir. Bize asla ulaşmazlar. Alınan dosyalar “Sync OtuTom” klasörüne, günlükler ise Download/Quick Share/Logy konumuna kaydedilir.</string>
+    <string name="oznameni">2. Bildirimler</string>
+    <string name="oznameni_proc">Uygulamanın çalıştığını ve ne yaptığını gösterir.</string>
+    <string name="baterie">3. Ekran kapalıyken çalışma</string>
+    <string name="baterie_proc">Pil optimizasyonu muafiyeti olmadan sistem, ekran kapanınca bağlantıyı keser.</string>
+    <string name="baterie_navod">Uygulama listesi açılır: Tüm uygulamalar\'ı seçin, Sync OtuTom\'u bulun ve Optimize etme\'yi seçin.</string>
+    <string name="povoleno">izin verildi</string>
+    <string name="pokracovat">Devam</string>
+    <string name="chyba">Uygulama başlatılamadı: %1$s</string>
+    <string name="qr_chyba">Uygulamanın kamera erişimi yok. Telefon ayarlarından izin verin ya da kodu yazın.</string>
+    <string name="qr">Diğer cihazdaki QR koduna doğrultun</string>
+    <string name="sparovat_nadpis">Cihaz eşleştirilsin mi?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nYalnızca az önce kendi taradığınız kodu onaylayın.</string>
+    <string name="sparovat">Eşleştir</string>
+    <string name="zrusit">İptal</string>
+</resources>

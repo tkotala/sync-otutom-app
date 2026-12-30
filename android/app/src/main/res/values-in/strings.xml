@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Aplikasi berjalan</string>
+    <string name="spoustim">Memulai</string>
+    <string name="uvod">Sebelum memulai, izinkan:</string>
+    <string name="soubory">1. Akses file</string>
+    <string name="soubory_proc">Aplikasi membaca file di folder yang Anda tambahkan dan mengirimkannya ke perangkat yang dipasangkan dan penyimpanan, bahkan saat ditutup. File itu tidak pernah sampai ke kami. File yang diterima disimpan ke folder “Sync OtuTom” dan log disimpan ke Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notifikasi</string>
+    <string name="oznameni_proc">Menunjukkan bahwa aplikasi berjalan dan apa yang dilakukannya.</string>
+    <string name="baterie">3. Berjalan dengan layar mati</string>
+    <string name="baterie_proc">Tanpa pengecualian pengoptimalan baterai, sistem memutus koneksi saat layar mati.</string>
+    <string name="baterie_navod">Daftar aplikasi terbuka: pilih Semua aplikasi, temukan Sync OtuTom, lalu pilih Jangan optimalkan.</string>
+    <string name="povoleno">diizinkan</string>
+    <string name="pokracovat">Lanjutkan</string>
+    <string name="chyba">Aplikasi tidak dapat dimulai: %1$s</string>
+    <string name="qr_chyba">Aplikasi tidak memiliki akses kamera. Izinkan di pengaturan ponsel, atau ketik kodenya.</string>
+    <string name="qr">Arahkan ke kode QR di perangkat lain</string>
+    <string name="sparovat_nadpis">Pasangkan perangkat?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nKonfirmasi hanya kode yang baru saja Anda pindai sendiri.</string>
+    <string name="sparovat">Pasangkan</string>
+    <string name="zrusit">Batal</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Lietotnes darbošanās</string>
+    <string name="spoustim">Sāk darboties</string>
+    <string name="uvod">Pirms sākam, lūdzu, atļaujiet:</string>
+    <string name="soubory">1. Piekļuve failiem</string>
+    <string name="soubory_proc">Lietotne nolasa failus mapēs, kuras pievienojat, un nosūta tos uz jūsu pārī savienotajām ierīcēm un krātuvi, arī kad tā ir aizvērta. Tie nekad nenonāk pie mums. Saņemtie faili tiek saglabāti mapē “Sync OtuTom”, bet žurnāli — Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Paziņojumi</string>
+    <string name="oznameni_proc">Parāda, ka lietotne darbojas un ko tā dara.</string>
+    <string name="baterie">3. Darbošanās ar izslēgtu ekrānu</string>
+    <string name="baterie_proc">Bez akumulatora optimizācijas izņēmuma sistēma pārtrauc savienojumu, kad ekrāns izslēdzas.</string>
+    <string name="baterie_navod">Atveras lietotņu saraksts: izvēlieties Visas lietotnes, atrodiet Sync OtuTom un izvēlieties Neoptimizēt.</string>
+    <string name="povoleno">atļauts</string>
+    <string name="pokracovat">Turpināt</string>
+    <string name="chyba">Lietotni neizdevās palaist: %1$s</string>
+    <string name="qr_chyba">Lietotnei nav piekļuves kamerai. Atļaujiet piekļuvi tālruņa iestatījumos vai tā vietā ievadiet kodu.</string>
+    <string name="qr">Pavērsiet kameru pret QR kodu otrā ierīcē</string>
+    <string name="sparovat_nadpis">Savienot ierīci pārī?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nApstipriniet tikai kodu, kuru tikko noskenējāt.</string>
+    <string name="sparovat">Savienot pārī</string>
+    <string name="zrusit">Atcelt</string>
+</resources>

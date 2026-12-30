@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">アプリの実行中</string>
+    <string name="spoustim">起動中</string>
+    <string name="uvod">始める前に、以下を許可してください：</string>
+    <string name="soubory">1. ファイルへのアクセス</string>
+    <string name="soubory_proc">アプリは追加したフォルダー内のファイルを読み取り、アプリが閉じていてもペア設定済みのデバイスとストレージへ送信します。ファイルが開発者に届くことはありません。受信したファイルは「Sync OtuTom」フォルダーに、ログはDownload/Quick Share/Logyに保存されます。</string>
+    <string name="oznameni">2. 通知</string>
+    <string name="oznameni_proc">アプリが実行中であることと、何をしているかを表示します。</string>
+    <string name="baterie">3. 画面オフ時の実行</string>
+    <string name="baterie_proc">バッテリーの最適化の除外がないと、画面がオフになるとシステムが接続を切断します。</string>
+    <string name="baterie_navod">アプリの一覧が開きます。「すべてのアプリ」を選び、Sync OtuTomを探して「最適化しない」を選択してください。</string>
+    <string name="povoleno">許可済み</string>
+    <string name="pokracovat">続行</string>
+    <string name="chyba">アプリを起動できませんでした：%1$s</string>
+    <string name="qr_chyba">アプリにカメラへのアクセス権がありません。スマートフォンの設定で許可するか、代わりにコードを入力してください。</string>
+    <string name="qr">もう一方のデバイスのQRコードにカメラを向けてください</string>
+    <string name="sparovat_nadpis">デバイスをペア設定しますか？</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nたった今ご自身でスキャンしたコードのみを確認してください。</string>
+    <string name="sparovat">ペア設定</string>
+    <string name="zrusit">キャンセル</string>
+</resources>

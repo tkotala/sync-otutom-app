@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Работа на приложението</string>
+    <string name="spoustim">Стартиране</string>
+    <string name="uvod">Преди да започнем, моля, разрешете:</string>
+    <string name="soubory">1. Достъп до файлове</string>
+    <string name="soubory_proc">Приложението чете файловете в папките, които добавите, и ги изпраща към сдвоените ви устройства и хранилището, дори когато е затворено. Те никога не достигат до нас. Получените файлове се запазват в папката „Sync OtuTom“, а дневниците – в Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Известия</string>
+    <string name="oznameni_proc">Показва, че приложението работи и какво прави.</string>
+    <string name="baterie">3. Работа при изключен екран</string>
+    <string name="baterie_proc">Без изключение от оптимизирането на батерията системата прекъсва връзката при изключване на екрана.</string>
+    <string name="baterie_navod">Отваря се списък с приложения: изберете Всички приложения, намерете Sync OtuTom и изберете Не оптимизиране.</string>
+    <string name="povoleno">разрешено</string>
+    <string name="pokracovat">Продължаване</string>
+    <string name="chyba">Приложението не можа да стартира: %1$s</string>
+    <string name="qr_chyba">Приложението няма достъп до камерата. Разрешете достъпа в настройките на телефона или вместо това въведете кода.</string>
+    <string name="qr">Насочете камерата към QR кода на другото устройство</string>
+    <string name="sparovat_nadpis">Да се сдвои ли устройството?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nПотвърдете само код, който сами сте сканирали току-що.</string>
+    <string name="sparovat">Сдвояване</string>
+    <string name="zrusit">Отказ</string>
+</resources>

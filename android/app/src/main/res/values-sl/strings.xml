@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Delovanje aplikacije</string>
+    <string name="spoustim">Zaganjam</string>
+    <string name="uvod">Preden začnemo, prosimo dovolite:</string>
+    <string name="soubory">1. Dostop do datotek</string>
+    <string name="soubory_proc">Aplikacija bere datoteke v mapah, ki jih vanjo dodate, in jih pošilja na vaše seznanjene naprave in v shrambo, tudi ko je aplikacija zaprta. Do nas nikoli ne pridejo. Prejete datoteke shrani v mapo »Sync OtuTom«, dnevnike pa v Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Obvestila</string>
+    <string name="oznameni_proc">Prikaže, da aplikacija deluje in kaj počne.</string>
+    <string name="baterie">3. Delovanje z ugasnjenim zaslonom</string>
+    <string name="baterie_proc">Brez izjeme pri optimizaciji baterije sistem povezavo prekine, ko se zaslon ugasne.</string>
+    <string name="baterie_navod">Odpre se seznam aplikacij: izberite Vse aplikacije, poiščite Sync OtuTom in izberite Ne optimiziraj.</string>
+    <string name="povoleno">dovoljeno</string>
+    <string name="pokracovat">Nadaljuj</string>
+    <string name="chyba">Aplikacije ni bilo mogoče zagnati: %1$s</string>
+    <string name="qr_chyba">Aplikacija nima dostopa do kamere. Dovolite ga v nastavitvah telefona ali vnesite kodo.</string>
+    <string name="qr">Uperite v kodo QR na drugi napravi</string>
+    <string name="sparovat_nadpis">Seznaniti napravo?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nPotrdite samo kodo, ki ste jo pravkar sami skenirali.</string>
+    <string name="sparovat">Seznani</string>
+    <string name="zrusit">Prekliči</string>
+</resources>

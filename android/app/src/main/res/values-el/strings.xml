@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Εκτέλεση εφαρμογής</string>
+    <string name="spoustim">Εκκίνηση</string>
+    <string name="uvod">Πριν ξεκινήσουμε, επιτρέψτε παρακαλώ:</string>
+    <string name="soubory">1. Πρόσβαση σε αρχεία</string>
+    <string name="soubory_proc">Η εφαρμογή διαβάζει αρχεία στους φακέλους που προσθέτετε και τα στέλνει στις αντιστοιχισμένες συσκευές και την αποθήκευσή σας, ακόμη και όταν είναι κλειστή. Δεν φτάνουν ποτέ σε εμάς. Τα ληφθέντα αρχεία αποθηκεύονται στον φάκελο «Sync OtuTom» και τα αρχεία καταγραφής στο Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Ειδοποιήσεις</string>
+    <string name="oznameni_proc">Δείχνει ότι η εφαρμογή εκτελείται και τι κάνει.</string>
+    <string name="baterie">3. Λειτουργία με κλειστή οθόνη</string>
+    <string name="baterie_proc">Χωρίς εξαίρεση από τη βελτιστοποίηση μπαταρίας, το σύστημα διακόπτει τη σύνδεση όταν σβήνει η οθόνη.</string>
+    <string name="baterie_navod">Ανοίγει μια λίστα εφαρμογών: επιλέξτε Όλες οι εφαρμογές, βρείτε το Sync OtuTom και επιλέξτε Να μην βελτιστοποιηθεί.</string>
+    <string name="povoleno">επιτρέπεται</string>
+    <string name="pokracovat">Συνέχεια</string>
+    <string name="chyba">Δεν ήταν δυνατή η εκκίνηση της εφαρμογής: %1$s</string>
+    <string name="qr_chyba">Η εφαρμογή δεν έχει πρόσβαση στην κάμερα. Επιτρέψτε την στις ρυθμίσεις του τηλεφώνου ή πληκτρολογήστε τον κωδικό.</string>
+    <string name="qr">Στρέψτε το στον κωδικό QR στην άλλη συσκευή</string>
+    <string name="sparovat_nadpis">Αντιστοίχιση συσκευής;</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nΕπιβεβαιώστε μόνο κωδικό που έχετε μόλις σαρώσει εσείς.</string>
+    <string name="sparovat">Αντιστοίχιση</string>
+    <string name="zrusit">Ακύρωση</string>
+</resources>

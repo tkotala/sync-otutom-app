@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Ứng dụng đang chạy</string>
+    <string name="spoustim">Đang khởi động</string>
+    <string name="uvod">Trước khi bắt đầu, bạn vui lòng cho phép:</string>
+    <string name="soubory">1. Quyền truy cập tệp</string>
+    <string name="soubory_proc">Ứng dụng đọc tệp trong các thư mục bạn thêm vào và gửi chúng đến các thiết bị đã ghép nối và lưu trữ của bạn, ngay cả khi ứng dụng đã đóng. Chúng không bao giờ đến được với chúng tôi. Tệp nhận được lưu vào thư mục “Sync OtuTom”, còn nhật ký lưu vào Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Thông báo</string>
+    <string name="oznameni_proc">Cho biết ứng dụng đang chạy và đang làm gì.</string>
+    <string name="baterie">3. Chạy khi tắt màn hình</string>
+    <string name="baterie_proc">Nếu không có miễn trừ tối ưu hóa pin, hệ thống sẽ ngắt kết nối khi màn hình tắt.</string>
+    <string name="baterie_navod">Danh sách ứng dụng sẽ mở ra: chọn Tất cả ứng dụng, tìm Sync OtuTom và chọn Không tối ưu hóa.</string>
+    <string name="povoleno">được phép</string>
+    <string name="pokracovat">Tiếp tục</string>
+    <string name="chyba">Không thể khởi động ứng dụng: %1$s</string>
+    <string name="qr_chyba">Ứng dụng không có quyền truy cập máy ảnh. Hãy cho phép quyền này trong Cài đặt điện thoại, hoặc nhập mã thay vào đó.</string>
+    <string name="qr">Hướng vào mã QR trên thiết bị kia</string>
+    <string name="sparovat_nadpis">Ghép nối thiết bị?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nChỉ xác nhận mã bạn vừa tự quét.</string>
+    <string name="sparovat">Ghép nối</string>
+    <string name="zrusit">Hủy</string>
+</resources>

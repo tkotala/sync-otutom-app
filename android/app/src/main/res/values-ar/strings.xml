@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">التطبيق قيد التشغيل</string>
+    <string name="spoustim">جارٍ البدء</string>
+    <string name="uvod">قبل أن نبدأ، اسمح من فضلك بما يلي:</string>
+    <string name="soubory">1. الوصول إلى الملفات</string>
+    <string name="soubory_proc">يقرأ التطبيق الملفات في المجلدات التي تضيفها ويرسلها إلى أجهزتك المقترنة والتخزين لديك، حتى عندما يكون مغلقًا. لا تصل إلينا أبدًا. تُحفظ الملفات المستلمة في مجلد «Sync OtuTom» والسجلات في Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. الإشعارات</string>
+    <string name="oznameni_proc">يُظهر أن التطبيق يعمل وما الذي يفعله.</string>
+    <string name="baterie">3. التشغيل والشاشة مطفأة</string>
+    <string name="baterie_proc">بدون استثناء من تحسين البطارية يقطع النظام الاتصال عند إطفاء الشاشة.</string>
+    <string name="baterie_navod">تُفتح قائمة التطبيقات: اختر جميع التطبيقات، وابحث عن Sync OtuTom واختر عدم التحسين.</string>
+    <string name="povoleno">مسموح</string>
+    <string name="pokracovat">متابعة</string>
+    <string name="chyba">تعذر بدء التطبيق: %1$s</string>
+    <string name="qr_chyba">ليس للتطبيق وصول إلى الكاميرا. اسمح به في إعدادات الهاتف، أو اكتب الرمز بدلًا من ذلك.</string>
+    <string name="qr">وجّه الكاميرا نحو رمز QR على الجهاز الآخر</string>
+    <string name="sparovat_nadpis">إقران الجهاز؟</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nأكّد فقط الرمز الذي مسحته بنفسك للتو.</string>
+    <string name="sparovat">إقران</string>
+    <string name="zrusit">إلغاء</string>
+</resources>

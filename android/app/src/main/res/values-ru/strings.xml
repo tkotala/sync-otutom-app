@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Работа приложения</string>
+    <string name="spoustim">Запуск</string>
+    <string name="uvod">Прежде чем начать, разрешите, пожалуйста:</string>
+    <string name="soubory">1. Доступ к файлам</string>
+    <string name="soubory_proc">Приложение читает файлы в папках, которые вы добавляете, и отправляет их на сопряжённые устройства и в хранилище, даже когда оно закрыто. К нам они не попадают. Принятые файлы сохраняются в папку «Sync OtuTom», а журналы — в Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Уведомления</string>
+    <string name="oznameni_proc">Показывает, что приложение работает и что оно делает.</string>
+    <string name="baterie">3. Работа с выключенным экраном</string>
+    <string name="baterie_proc">Без исключения из оптимизации батареи система разрывает соединение при выключении экрана.</string>
+    <string name="baterie_navod">Откроется список приложений: выберите «Все приложения», найдите Sync OtuTom и выберите «Не оптимизировать».</string>
+    <string name="povoleno">разрешено</string>
+    <string name="pokracovat">Продолжить</string>
+    <string name="chyba">Не удалось запустить приложение: %1$s</string>
+    <string name="qr_chyba">У приложения нет доступа к камере. Разрешите его в настройках телефона или введите код.</string>
+    <string name="qr">Наведите на QR-код на другом устройстве</string>
+    <string name="sparovat_nadpis">Сопрячь устройство?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nПодтверждайте только код, который вы только что отсканировали сами.</string>
+    <string name="sparovat">Сопрячь</string>
+    <string name="zrusit">Отмена</string>
+</resources>

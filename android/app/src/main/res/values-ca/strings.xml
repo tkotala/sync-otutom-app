@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Aplicació en execució</string>
+    <string name="spoustim">Iniciant</string>
+    <string name="uvod">Abans de començar, permet:</string>
+    <string name="soubory">1. Accés als fitxers</string>
+    <string name="soubory_proc">L’aplicació llegeix els fitxers de les carpetes que hi afegeixes i els envia als teus dispositius aparellats i al teu emmagatzematge, fins i tot quan està tancada. A nosaltres no ens arriben mai. Els fitxers rebuts es desen a la carpeta “Sync OtuTom” i els registres a Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Notificacions</string>
+    <string name="oznameni_proc">Mostra que l’aplicació està en marxa i què està fent.</string>
+    <string name="baterie">3. Funcionament amb la pantalla apagada</string>
+    <string name="baterie_proc">Sense una exempció d’optimització de la bateria, el sistema talla la connexió quan s’apaga la pantalla.</string>
+    <string name="baterie_navod">S’obre una llista d’aplicacions: tria Totes les aplicacions, troba Sync OtuTom i selecciona No optimitzis.</string>
+    <string name="povoleno">permès</string>
+    <string name="pokracovat">Continua</string>
+    <string name="chyba">No s’ha pogut iniciar l’aplicació: %1$s</string>
+    <string name="qr_chyba">L’aplicació no té accés a la càmera. Permet-ho a la configuració del telèfon o escriu el codi.</string>
+    <string name="qr">Apunta al codi QR de l’altre dispositiu</string>
+    <string name="sparovat_nadpis">Aparellar el dispositiu?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nConfirma només un codi que hagis escanejat tu mateix just ara.</string>
+    <string name="sparovat">Aparella</string>
+    <string name="zrusit">Cancel·la</string>
+</resources>

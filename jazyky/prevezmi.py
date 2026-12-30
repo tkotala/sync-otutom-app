@@ -6,7 +6,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 D = Path(__file__).resolve().parent
 Z = Path(sys.argv[1]); zdroj = json.loads((Z / 'zdroj.json').read_text('utf-8')); nazvy = json.loads((Z / 'jazyky.json').read_text('utf-8'))
-ANDROID = {'no': 'nb'}  # norština bokmål se v telefonu jmenuje jinak
+ANDROID = {'no': 'nb', 'id': 'in'}  # norština bokmål a indonéština se v telefonu jmenují jinak
 def xml(s): return escape(s).replace('\\', '\\\\').replace('\\\\n', '\\n').replace('\n', '\\n').replace("'", "\\'").replace('"', '\\"')
 for k in sys.argv[2:]:
     t = json.loads((Z / f'{k}.json').read_text('utf-8'))

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Рад апликације</string>
+    <string name="spoustim">Покретање</string>
+    <string name="uvod">Пре него што почнемо, дозволите:</string>
+    <string name="soubory">1. Приступ датотекама</string>
+    <string name="soubory_proc">Апликација чита датотеке у фасциклама које додате и шаље их на ваше упарене уређаје и складиште, чак и када је затворена. Оне никада не стижу до нас. Примљене датотеке се чувају у фасцикли „Sync OtuTom“, а дневници у Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Обавештења</string>
+    <string name="oznameni_proc">Приказује да апликација ради и шта ради.</string>
+    <string name="baterie">3. Рад са искљученим екраном</string>
+    <string name="baterie_proc">Без изузећа од оптимизације батерије систем прекида везу када се екран искључи.</string>
+    <string name="baterie_navod">Отвориће се листа апликација: изаберите Све апликације, пронађите Sync OtuTom и изаберите Не оптимизуј.</string>
+    <string name="povoleno">дозвољено</string>
+    <string name="pokracovat">Настави</string>
+    <string name="chyba">Апликација није могла да се покрене: %1$s</string>
+    <string name="qr_chyba">Апликација нема приступ камери. Дозволите га у подешавањима телефона или унесите код.</string>
+    <string name="qr">Усмерите камеру на QR код на другом уређају</string>
+    <string name="sparovat_nadpis">Упарити уређај?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nПотврдите само код који сте управо сами скенирали.</string>
+    <string name="sparovat">Упари</string>
+    <string name="zrusit">Откажи</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Alkalmazás futása</string>
+    <string name="spoustim">Indítás</string>
+    <string name="uvod">Mielőtt elkezdjük, kérjük, engedélyezze:</string>
+    <string name="soubory">1. Fájlhozzáférés</string>
+    <string name="soubory_proc">Az alkalmazás beolvassa a hozzáadott mappákban lévő fájlokat, és elküldi azokat a párosított eszközeire és tárhelyére akkor is, ha be van zárva. Hozzánk soha nem jutnak el. A fogadott fájlok a „Sync OtuTom” mappába, a naplók a Download/Quick Share/Logy mappába mentődnek.</string>
+    <string name="oznameni">2. Értesítések</string>
+    <string name="oznameni_proc">Jelzi, hogy az alkalmazás fut, és éppen mit csinál.</string>
+    <string name="baterie">3. Futás kikapcsolt képernyővel</string>
+    <string name="baterie_proc">Akkumulátor-optimalizálás alóli kivétel nélkül a rendszer megszakítja a kapcsolatot, amikor a képernyő kikapcsol.</string>
+    <string name="baterie_navod">Megnyílik az alkalmazások listája: válassza a Minden alkalmazás lehetőséget, keresse meg a Sync OtuTom alkalmazást, majd válassza a Ne optimalizálja elemet.</string>
+    <string name="povoleno">engedélyezve</string>
+    <string name="pokracovat">Folytatás</string>
+    <string name="chyba">Nem sikerült elindítani az alkalmazást: %1$s</string>
+    <string name="qr_chyba">Az alkalmazásnak nincs kamerahozzáférése. Engedélyezze a telefon beállításaiban, vagy írja be a kódot.</string>
+    <string name="qr">Irányítsa a kamerát a másik eszközön lévő QR-kódra</string>
+    <string name="sparovat_nadpis">Párosítja az eszközt?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nCsak olyan kódot hagyjon jóvá, amelyet épp most saját maga olvasott be.</string>
+    <string name="sparovat">Párosítás</string>
+    <string name="zrusit">Mégse</string>
+</resources>

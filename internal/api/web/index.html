@@ -40,23 +40,26 @@ small,.dim{color:var(--dim)}small{font-size:14px}
 .qr{display:block;margin:0 auto;width:min(260px,80%);background:#fff;padding:8px;border-radius:8px;image-rendering:pixelated}
 pre{font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;margin:0}
 #msg{position:fixed;z-index:3;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:648px;margin:auto;background:var(--fg);color:var(--bg);border-radius:10px;padding:12px}
-.pickrow{display:block;width:100%;text-align:left;margin-bottom:6px;overflow-wrap:anywhere}
+.pickrow{display:block;width:100%;text-align:start;margin-bottom:6px;overflow-wrap:anywhere}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;margin:0}.chk input{width:22px;height:22px;flex:none}
 summary{min-height:44px;padding:10px 0;cursor:pointer}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .acc{color:var(--acc)}
-.state{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.state{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border-radius:14px;padding:12px 14px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
 .state>div,.r>div{flex:1;min-width:0;overflow-wrap:anywhere}.state .name{font-size:18px}.state small,.r small{display:block}
 .list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}.list:empty{display:none}
-.r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:60px;padding:9px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}.r:first-child{border-top:0}
+.r{display:flex;gap:12px;align-items:center;width:100%;text-align:start;min-height:60px;padding:9px 14px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}.r:first-child{border-top:0}
 a.r{color:inherit;text-decoration:none;box-sizing:border-box}.r .dot{flex:none;width:11px;height:11px;border-radius:50%;background:#f08c00}label.r{cursor:pointer}.r>svg:last-child{width:18px;height:18px;color:var(--dim)}.r input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--acc)}.r select{width:auto;max-width:55%}
 .r:focus-visible{outline-offset:-3px}
 .seg{display:flex;gap:4px;background:var(--line);border-radius:12px;padding:3px;margin-bottom:10px}.seg button{flex:1;border:0;background:none;border-radius:9px;padding:8px 4px}.seg [aria-pressed=true]{background:var(--card);font-weight:600}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.btns button{flex:1 1 140px}
 nav{position:fixed;z-index:2;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;max-width:200px;min-height:62px;border:0;border-radius:0;background:none;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px;font-size:14px;color:var(--dim)}nav [aria-current=page]{color:var(--acc);font-weight:600}nav button:focus-visible{outline-offset:-3px}
-@media(min-width:900px){nav{right:auto;top:0;width:170px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding-top:60px}nav button{flex:none}main{padding-bottom:40px;margin-left:max(170px,calc(50% - 340px))}#msg{bottom:16px}}
+@media(min-width:900px){nav{inset-inline-end:auto;top:0;width:170px;flex-direction:column;justify-content:flex-start;border-top:0;border-inline-end:1px solid var(--line);padding-top:60px}nav button{flex:none}main{padding-bottom:40px;margin-inline-start:max(170px,calc(50% - 340px))}#msg{bottom:16px}}
 [hidden]{display:none!important}
+/* jazyky psané zprava doleva: šipky se zrcadlí, kódy a výpisy zůstávají zleva, adresa v políčku se řídí svým obsahem */
+[dir=rtl] .flip{transform:scaleX(-1)}
+[dir=rtl] :is(.code,pre,#code){direction:ltr}[dir=rtl] pre{text-align:left}[dir=rtl] :is(input[type=text],input[type=search],textarea){unicode-bidi:plaintext;text-align:right}
 .locked nav,.locked header,.locked main>:not(#login){display:none}
 </style>
 </head>
@@ -102,7 +105,10 @@ const LANG = /*JAZYK*/{ code: 'cs' }/*KONEC*/;
 const CS = LANG.code === 'cs', LOC = LANG.code;
 document.documentElement.lang = LOC;
 document.documentElement.dir = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/.test(LOC) ? 'rtl' : 'ltr';
-const fill = (t, a) => a.length ? t.replace(/\{(\d)\}/g, (m, i) => a[i] ?? m) : t;
+// Cesta, jméno nebo adresa uvnitř textu psaného zprava doleva dostane vlastní směr, jinak by se lomítka a závorky přeházely.
+const RTL = document.documentElement.dir === 'rtl', ARAB = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+const iso = s => RTL && typeof s === 'string' && /\p{L}/u.test(s) ? (ARAB.test(s) ? '\u2067' : '\u2066') + s + '\u2069' : s;
+const fill = (t, a) => a.length ? t.replace(/\{(\d)\}/g, (m, i) => iso(a[i]) ?? m) : t;
 const T = (cs, en, ...a) => fill(CS ? cs : LANG.texts?.[en] || en, a);
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 const forms = l => { const p = new Intl.PluralRules(l), k = p.resolvedOptions().pluralCategories; const o = FORMS.filter(x => k.includes(x)); return n => o.indexOf(p.select(n)); };
@@ -142,7 +148,7 @@ function el(tag, props, ...kids) {
   for (const [k, v] of Object.entries(props || {})) {
     if (k === 'on') e.onclick = v; else if (k in e) e[k] = v; else e.setAttribute(k, v);
   }
-  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== '') e.append(k);
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== '') e.append(RTL && typeof k === 'string' && !k.includes('\n') ? k.split(' · ').map(iso).join(' · ') : k);
   return e;
 }
 // Ikony jedním tahem; text vedle nich vždy říká totéž, samotná ikona má aria-label na tlačítku.
@@ -152,7 +158,7 @@ const PATHS = { ok: 'M5 13l4 4L19 7', down: 'M12 4v12m-5-5l5 5 5-5M5 20h14', up:
   bt: 'M7 8l10 8-5 4V4l5 4-10 8', run: 'M13 3L5 14h6l-1 7 8-11h-6z', log: 'M6 3h9l4 4v14H6zM9 12h6M9 16h6', info: 'M12 11v5m0-8v.01M12 3a9 9 0 100 18 9 9 0 000-18z', name: 'M4 20h4L19 9l-4-4L4 16z' };
 function icon(k, cls) {
   const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); p.setAttribute('d', PATHS[k]); s.append(p); return s;
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (k === 'go' || k === 'back') cls = (cls ? cls + ' ' : '') + 'flip'; if (cls) s.setAttribute('class', cls); p.setAttribute('d', PATHS[k]); s.append(p); return s;
 }
 // Řádek seznamu: ikona, název, jedna věta o stavu. Klepnutím se otevře podrobnost.
 const row = (k, cls, name, note, on, x, dot) => el('button', { className: 'r', type: 'button', on, ...x }, icon(k, cls), el('div', {}, el('div', { className: 'name' }, name), note), dot ? el('span', { className: 'dot', role: 'img', ariaLabel: T('Je tu něco nového', 'Something new') }) : null, icon('go'));

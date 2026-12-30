@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Sync OtuTom</string>
+    <string name="kanal">Rakenduse töötamine</string>
+    <string name="spoustim">Käivitamine</string>
+    <string name="uvod">Enne alustamist lubage palun:</string>
+    <string name="soubory">1. Juurdepääs failidele</string>
+    <string name="soubory_proc">Rakendus loeb failid kaustadest, mille te lisate, ja saadab need teie seotud seadmetesse ja salvestusruumi, isegi kui see on suletud. Need ei jõua kunagi meieni. Vastuvõetud failid salvestatakse kausta „Sync OtuTom” ja logid kausta Download/Quick Share/Logy.</string>
+    <string name="oznameni">2. Märguanded</string>
+    <string name="oznameni_proc">Näitab, et rakendus töötab ja mida see teeb.</string>
+    <string name="baterie">3. Töötamine väljalülitatud ekraaniga</string>
+    <string name="baterie_proc">Ilma aku optimeerimise erandita katkestab süsteem ühenduse, kui ekraan lülitub välja.</string>
+    <string name="baterie_navod">Avaneb rakenduste loend: valige Kõik rakendused, leidke Sync OtuTom ja valige Ära optimeeri.</string>
+    <string name="povoleno">lubatud</string>
+    <string name="pokracovat">Jätka</string>
+    <string name="chyba">Rakendust ei õnnestunud käivitada: %1$s</string>
+    <string name="qr_chyba">Rakendusel puudub juurdepääs kaamerale. Lubage see telefoni seadetes või sisestage selle asemel kood.</string>
+    <string name="qr">Suunake kaamera teise seadme QR-koodile</string>
+    <string name="sparovat_nadpis">Kas siduda seade?</string>
+    <string name="sparovat_text">%1$s (%2$s)\n\nKinnitage ainult kood, mille olete just ise skaneerinud.</string>
+    <string name="sparovat">Seo</string>
+    <string name="zrusit">Tühista</string>
+</resources>
