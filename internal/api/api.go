@@ -209,6 +209,7 @@ type body struct {
 	Password  string            `json:"password"`
 	LAN       bool              `json:"lan"`
 	Keep      int               `json:"keep"`
+	Paths     []string          `json:"paths"`
 }
 
 func (s *Server) call(r *http.Request) (any, error) {
@@ -320,6 +321,8 @@ func (s *Server) call(r *http.Request) (any, error) {
 		return nil, s.n.RemoveFolder(b.ID)
 	case "/api/folder/decide":
 		return nil, s.n.DecideFolder(b.ID, b.Remove)
+	case "/api/folder/stuck":
+		return nil, s.n.SettleFolder(b.ID, b.Act, b.Paths)
 	case "/api/folder/gone", "/api/server/gone":
 		return s.n.GoneFiles(b.ID, r.URL.Path == "/api/server/gone")
 	case "/api/folder/place":

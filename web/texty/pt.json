@@ -239,5 +239,6 @@
 "q6": "Como passo para um telemóvel novo ou para a versão do Google Play?",
 "a6": "Na aplicação, abre Definições, Cópia de segurança das Definições e guarda uma cópia de segurança protegida por palavra-passe. Copia o ficheiro da cópia de segurança para o telemóvel novo e depois desinstala a aplicação do antigo. Antes de passares para a versão do Google Play, desinstala a versão do site; a cópia de segurança e os teus ficheiros ficam no telemóvel. Na nova aplicação, escolhe Restaurar a partir de uma cópia de segurança e introduz a palavra-passe. Os teus ficheiros não fazem parte da cópia de segurança.",
 "n6": "Podes guardar as tuas definições numa cópia de segurança protegida por palavra-passe e restaurá-las depois de reinstalar ou num telemóvel novo, sem voltar a emparelhar.",
-"n7": "A aplicação fala 48 línguas (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "A aplicação fala 48 línguas (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Um ficheiro cujo nome um dispositivo não permite já não bloqueia a pasta. A aplicação mostra-o e escolhes: ignorá-lo nesse dispositivo, mudar-lhe o nome em todos os dispositivos ou apagá-lo em todos os dispositivos."
 }

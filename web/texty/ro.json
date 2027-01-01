@@ -239,5 +239,6 @@
 "q6": "Cum trec pe un telefon nou sau la versiunea din Google Play?",
 "a6": "În aplicație, deschide Setări, Copie de rezervă pentru setări și salvează o copie de rezervă protejată cu parolă. Copiază fișierul cu copia de rezervă pe telefonul nou, apoi dezinstalează aplicația de pe telefonul vechi. Înainte de a trece la versiunea din Google Play, dezinstalează versiunea de pe site; copia de rezervă și fișierele tale rămân pe telefon. În aplicația nouă, alege Restabilește dintr-o copie de rezervă și introdu parola. Fișierele tale nu fac parte din copia de rezervă.",
 "n6": "Poți salva setările într-o copie de rezervă protejată cu parolă și le poți restabili după reinstalare sau pe un telefon nou, fără să asociezi din nou.",
-"n7": "Aplicația vorbește 48 de limbi (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Aplicația vorbește 48 de limbi (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Un fișier al cărui nume nu este permis de un dispozitiv nu mai ține dosarul pe loc. Aplicația îl afișează și tu alegi: omite-l pe acel dispozitiv, redenumește-l pe toate dispozitivele sau șterge-l pe toate dispozitivele."
 }

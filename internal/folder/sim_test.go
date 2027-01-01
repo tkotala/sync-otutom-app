@@ -35,6 +35,7 @@ type sim struct {
 	alive map[string]string // obsah, který uživatel nikde nepřepsal ani nesmazal -> kde vznikl
 	log   []string
 	where string // poslední místa sledovaného obsahu
+	names bool   // poslední zařízení některé názvy nedovolí a uživatel o nich rozhoduje
 	calm  bool   // závěrečné srovnání: žádné pády, výpadky ani změny
 }
 
@@ -112,7 +113,11 @@ func (d *simDev) open(first bool) {
 			c.Peers = append(c.Peers, p.name)
 		}
 	}
-	f, err := Open(c, Options{DB: filepath.Join(filepath.Dir(d.root), d.name+".db"), Name: func() string { return d.name }, Net: d,
+	var bad func(string) string
+	if d.strict() {
+		bad = winBad
+	}
+	f, err := Open(c, Options{bad: bad, DB: filepath.Join(filepath.Dir(d.root), d.name+".db"), Name: func() string { return d.name }, Net: d,
 		Log: func(format string, a ...any) { d.s.say(d.name+"   "+format, a...) }, Reset: first,
 		workers: 1, racy: 8 * time.Millisecond, manual: true, fail: d.hook})
 	if err != nil {
@@ -172,8 +177,14 @@ func (d *simDev) gone(p string) {
 
 var simNames = []string{"a", "b", "c", "A", "d.txt", "e.txt"}
 
+func (d *simDev) strict() bool { return d.s.names && d == d.s.devs[len(d.s.devs)-1] }
+
 func (d *simDev) somewhere() string {
-	p := simNames[d.s.r.IntN(len(simNames))]
+	l := simNames
+	if d.s.names && !d.strict() {
+		l = append([]string{"nul", "co?", "con.txt"}, l...)
+	}
+	p := l[d.s.r.IntN(len(l))]
 	if dirs := d.files(true); len(dirs) > 0 && d.s.r.IntN(3) > 0 {
 		p = dirs[d.s.r.IntN(len(dirs))] + "/" + p
 	}
@@ -332,8 +343,51 @@ func (d *simDev) pull() {
 	}
 }
 
+// choose: uživatel rozhodne o souborech, které zařízení kvůli názvu nepřevezme.
+func (d *simDev) choose(act string) {
+	var all []string
+	for _, x := range d.f.Status().Stuck {
+		if (act == Undo) == (x.Act == Skip) && (act == Undo || x.Act == "") && (d.s.calm || d.s.r.IntN(3) > 0) {
+			all = append(all, x.Path)
+		}
+	}
+	if len(all) == 0 {
+		return
+	}
+	d.s.say("%s rozhodl %s: %q", d.name, act, all)
+	if act == Remove {
+		for _, o := range d.s.devs {
+			for _, q := range o.files(false) {
+				if slices.ContainsFunc(all, func(p string) bool { return q == p || under(q, p) }) {
+					o.gone(q)
+				}
+			}
+		}
+	}
+	d.engine("rozhodnutí", func() {
+		if err := d.f.Settle(act, all); err != nil && !d.f.dead.Load() {
+			d.s.fatal("%s: %s %q: %v", d.name, act, all, err)
+		}
+	})
+}
+
 func (s *sim) step() {
 	d := s.devs[s.r.IntN(len(s.devs))]
+	if s.names && s.r.IntN(8) == 0 { // ať je o čem rozhodovat: něco přijde, ale ne všechno a ne od všech
+		last := s.devs[len(s.devs)-1]
+		if d != last {
+			d.engine("porovnání", d.scan)
+		}
+		for range s.r.IntN(12) {
+			last.deliver()
+		}
+		if !last.f.whole.Load() {
+			last.engine("porovnání", last.scan)
+		}
+		last.engine("převzetí", last.pull)
+		last.choose([]string{Skip, Rename, Rename, Remove, Undo}[s.r.IntN(5)])
+		return
+	}
 	switch k := s.r.IntN(100); {
 	case k < 25:
 		d.user()
@@ -395,7 +449,9 @@ func (s *sim) settle() {
 	for round := range 40 {
 		time.Sleep(time.Millisecond)
 		for _, d := range s.devs {
-			clear(d.f.back)
+			for _, b := range d.f.back { // nečekat, ale počet pokusů nechat: po třetím se uvolní mazání, na které čeká nový soubor
+				b.until = time.Time{}
+			}
 			d.engine("porovnání", d.scan)
 			for _, p := range s.devs {
 				if p != d {
@@ -414,6 +470,10 @@ func (s *sim) settle() {
 		}
 		for _, d := range s.devs {
 			d.engine("převzetí", d.pull)
+			if d.strict() { // na konci se vše přejmenuje, ať se dá porovnat
+				d.choose(Undo)
+				d.choose(Rename)
+			}
 		}
 		want := s.devs[0].tree()
 		ok := true
@@ -443,8 +503,8 @@ func (s *sim) settle() {
 	s.fatal("zařízení se nesrovnala:\n%s", b.String())
 }
 
-func runSim(t *testing.T, seed uint64) {
-	s := &sim{t: t, r: rand.New(rand.NewPCG(seed, 1)), alive: map[string]string{}}
+func runSim(t *testing.T, seed uint64, names bool) {
+	s := &sim{t: t, names: names, r: rand.New(rand.NewPCG(seed, 1)), alive: map[string]string{}}
 	base := t.TempDir()
 	for i := range 2 + s.r.IntN(3) {
 		d := &simDev{s: s, name: string(rune('P' + i))}
@@ -463,6 +523,17 @@ func runSim(t *testing.T, seed uint64) {
 			d.f.Close()
 		}
 	}()
+	if names {
+		defer func() {
+			n := map[string]int{}
+			for _, l := range s.log {
+				if i := strings.Index(l, " rozhodl "); i > 0 {
+					n[strings.SplitN(l[i+9:], ":", 2)[0]]++
+				}
+			}
+			t.Log("rozhodnutí", n)
+		}()
+	}
 	for range 2 {
 		s.calm = false
 		for range 60 + s.r.IntN(240) {
@@ -478,9 +549,14 @@ func runSim(t *testing.T, seed uint64) {
 	}
 }
 
-func TestNahodne(t *testing.T) {
+func TestNahodne(t *testing.T) { randomRuns(t, false) }
+
+// Jedno zařízení nedovolí některé názvy; uživatel je za běhu vynechává, přejmenovává a maže.
+func TestNahodneNazvy(t *testing.T) { randomRuns(t, true) }
+
+func randomRuns(t *testing.T, names bool) {
 	if *seed1 != 0 {
-		runSim(t, *seed1)
+		runSim(t, *seed1, names)
 		return
 	}
 	n := *seeds
@@ -495,7 +571,7 @@ func TestNahodne(t *testing.T) {
 		seed := base + uint64(i)
 		t.Run(fmt.Sprint(seed), func(t *testing.T) {
 			t.Parallel()
-			runSim(t, seed)
+			runSim(t, seed, names)
 		})
 	}
 }

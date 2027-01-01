@@ -82,6 +82,7 @@ nav button{flex:1;max-width:200px;min-height:62px;border:0;border-radius:0;backg
 <section id="fo" hidden></section>
 <section id="gone" hidden></section>
 <section id="gonedir" hidden></section>
+<section id="stuck" hidden></section>
 <section id="peer" hidden><div id="pLive"></div><div id="pSet"></div></section>
 <section id="sd" hidden></section>
 <section id="what" hidden></section>
@@ -224,6 +225,7 @@ let path = [{ v: 'home' }], arg;
 const VIEWS = {
   home: [() => T('Složky', 'Folders'), () => drawHome()], dev: [() => T('Zařízení', 'Devices'), () => drawDev()], set: [() => T('Nastavení', 'Settings'), () => drawSet()],
   st: [() => ST[arg].name(), () => drawSet()], fd: [() => folderOf(arg)?.name || T('Složka', 'Folder'), () => drawFd()], fo: [() => FO[arg.k].name(), () => drawFo()], peer: [() => peerOf(arg)?.name || T('Zařízení', 'Device'), () => drawPeer()],
+  stuck: [() => T('Co s tím?', 'What to do?'), () => drawStuck()],
   gone: [() => T('Co zmizelo', 'What disappeared'), () => drawGone()], gonedir: [() => base(arg) || T('Přímo ve složce', 'Directly in the folder'), () => drawGoneDir()],
   sd: [() => T('Síťový disk nebo server', 'Network drive or server'), () => drawSd()], what: [() => T('Co chceš připojit?', 'What do you want to connect?'), () => drawWhat()], add: [() => T('Připojit zařízení', 'Connect a device'), () => drawAdd()],
   diag: [() => T('Diagnostika', 'Diagnostics'), () => drawDiag()], fol: [() => T('Nová složka', 'New folder'), () => drawFol()], pick: [() => T('Vybrat složku', 'Choose folder'), () => {}], srv: [() => T('Síťový disk nebo server', 'Network drive or server'), () => drawSrv()], ctl: [() => T('Ovládání na dálku', 'Remote control'), () => {}],
@@ -638,6 +640,8 @@ function updateCard() {
 
 // ---- složky ----
 const count = n => n.toLocaleString(LOC);
+const askWord = n => N(n, '{0} soubor čeká na rozhodnutí|{0} soubory čekají na rozhodnutí|{0} souboru čeká na rozhodnutí|{0} souborů čeká na rozhodnutí', '{0} file needs your decision|{0} files need your decision');
+const otherProb = f => f.problemCount - (f.stuckCount || 0); // starší verze na druhém konci stuckCount nezná
 const filesWord = n => N(n, '{0} soubor|{0} soubory|{0} souboru|{0} souborů', '{0} file|{0} files');
 const days = n => N(n, '{0} den|{0} dny|{0} dne|{0} dní', '{0} day|{0} days');
 const MODE = { '': T('Obousměrně', 'Both ways'), odesilat: T('Jen odesílat', 'Send only'), prijimat: T('Jen přijímat', 'Receive only') };
@@ -684,7 +688,7 @@ const folderIcon = (f, cls) => unplaced(f) ? ['ask', 'warn'] : f.problemCount &&
 const folderBar = f => f.state === 'prenasim' ? el('div', { className: 'bar' }, el('i', { style: 'width:' + (f.allBytes ? 100 * (f.allBytes - f.leftBytes) / f.allBytes : 0).toFixed(1) + '%' })) : null;
 function folderRow(f, names) {
   const [cls, text] = folderLine(f, names);
-  return row(...folderIcon(f, cls), f.name, [folderBar(f), el('small', { className: cls === 'bad' || cls === 'warn' ? cls : '' }, text), f.problemCount ? el('small', { className: 'warn' }, T('Nejde synchronizovat: {0}', 'Cannot sync: {0}', filesWord(f.problemCount))) : null], () => go('fd', f.id));
+  return row(...folderIcon(f, cls), f.name, [folderBar(f), el('small', { className: cls === 'bad' || cls === 'warn' ? cls : '' }, text), f.stuckCount ? el('small', { className: 'warn' }, askWord(f.stuckCount)) : null, otherProb(f) ? el('small', { className: 'warn' }, T('Nejde synchronizovat: {0}', 'Cannot sync: {0}', filesWord(otherProb(f)))) : null], () => go('fd', f.id));
 }
 function drawFolders(names) {
   put($('offers'), state.offers.map(o => el('div', { className: 'card' }, el('div', { className: 'name' }, o.name),
@@ -709,7 +713,8 @@ function drawFd() {
     f.guard ? el('div', { className: 'btns' },
       el('button', { className: 'main', on: act(() => api('folder/decide', { id: f.id, remove: false })) }, T('Obnovit je sem', 'Restore them here')),
       el('button', { className: 'bad', on: act(async () => { if (confirm(T('Smazat je i na ostatních zařízeních? Zůstanou v koši složky.', 'Delete them on other devices too? They stay in the folder trash.'))) await api('folder/decide', { id: f.id, remove: true }); }) }, T('Smazat i jinde', 'Delete everywhere'))) : null,
-    f.problemCount ? el('div', { className: 'card' }, el('details', {}, el('summary', { className: 'warn' }, T('Nejde synchronizovat: {0}', 'Cannot sync: {0}', filesWord(f.problemCount))), ...f.problems.map(p => el('div', { style: 'overflow-wrap:anywhere;margin-bottom:6px' }, p.path, ' ', small(p.why))))) : null,
+    ...stuckCards(f, names),
+    otherProb(f) ? el('div', { className: 'card' }, el('details', {}, el('summary', { className: 'warn' }, T('Nejde synchronizovat: {0}', 'Cannot sync: {0}', filesWord(otherProb(f)))), ...f.problems.filter(p => !(f.stuck || []).some(s => s.path === p.path)).map(p => el('div', { style: 'overflow-wrap:anywhere;margin-bottom:6px' }, p.path, ' ', small(p.why))))) : null,
     el('div', { className: 'btns' }, el('button', { id: 'fPause', on: saveFolder(f.id, { paused: !f.paused }) }, f.paused ? T('Pokračovat', 'Resume') : T('Pozastavit', 'Pause')),
       el('button', { on: act(async () => { await api('folder/rescan', { id: f.id }); msg(T('Porovnávám', 'Comparing')); }) }, T('Porovnat znovu', 'Compare again')))]);
   const c = pickCfg(f), servers = state.servers.filter(s => s.folder === f.id);
@@ -723,6 +728,39 @@ function drawFd() {
       state.bluetooth || c.bt ? chkRow('fBT', c.bt, T('Když není síť, synchronizovat přes Bluetooth', 'Use Bluetooth when there is no network'), state.bluetooth ? T('Jen soubory do {0} MB, větší počkají na síť. Zapni to u téhle složky i na druhém telefonu nebo tabletu.', 'Only files up to {0} MB; larger ones wait for the network. Turn it on for this folder on the other phone or tablet too.', state.bluetooth.max) : '',
         e => { if (e.target.checked && state.bluetooth?.err === 'nepovoleno') nat()?.bluetooth?.(); saveFolder(f.id, { bt: e.target.checked })(); }) : null),
     el('div', { className: 'btns' }, el('button', { className: 'bad', on: act(async () => { if (!confirm(T('Přestat složku synchronizovat? Soubory zůstanou, kde jsou.', 'Stop syncing this folder? Files stay where they are.'))) return; await api('folder/remove', { id: f.id }); go('home'); }) }, T('Přestat synchronizovat', 'Stop syncing')))]);
+}
+// Co tu kvůli názvu nejde převzít. Volba platí i po restartu; vypnuté zařízení ji provede, až se připojí.
+const stuckSize = s => s.dir ? filesWord(s.files) + ' · ' + size(s.bytes) : size(s.bytes);
+const on = names => s => s.peers.map(id => names[id] || '?').join(', ');
+const anyPath = t => el('div', { style: 'overflow-wrap:anywhere' }, t);
+function stuckCards(f, names) {
+  const all = f.stuck || [], skip = all.filter(s => s.act === 'vynechat'), run = all.filter(s => s.act && s.act !== 'vynechat');
+  return [
+    f.stuckCount ? el('div', { className: 'card' }, el('div', { className: 'name warn' }, askWord(f.stuckCount)), small(T('Jejich název tohle zařízení nedovoluje. Ostatní soubory se synchronizují dál.', 'This device does not allow their names. All other files keep syncing.')),
+      el('div', { className: 'btns' }, el('button', { id: 'bStuck', className: 'main', on: () => go('stuck', f.id) }, T('Rozhodnout', 'Decide')))) : null,
+    run.length ? el('div', { className: 'card' }, ...run.map(s => el('div', { style: 'margin-bottom:6px' }, anyPath(s.path), small((s.act === 'smazat' ? T('Smazat všude', 'Delete on all devices') : T('Přejmenovat všude na {0}', 'Rename on all devices to {0}', base(s.to))) + ' · ' + T('čeká na {0}', 'waiting for {0}', on(names)(s)))))) : null,
+    skip.length ? el('div', { className: 'card' }, el('details', { id: 'dSkip' }, el('summary', {}, T('Vynecháno na tomhle zařízení: {0}', 'Skipped on this device: {0}', filesWord(skip.reduce((n, s) => n + Math.max(1, s.files), 0)))),
+      ...skip.map(s => el('div', { style: 'margin-bottom:10px' }, anyPath(s.path), small(s.why), el('div', { className: 'btns' }, el('button', { on: act(() => api('folder/stuck', { id: f.id, act: 'vratit', paths: [s.path] })) }, T('Rozhodnout znovu', 'Decide again'))))))) : null];
+}
+function drawStuck() {
+  const f = folderOf(arg), names = Object.fromEntries(state.peers.map(p => [p.id, p.name])), l = (f?.stuck || []).filter(s => !s.act);
+  if (!l.length) return back();
+  const note = s => [stuckSize(s), s.why, T('je na: {0}', 'it is on: {0}', on(names)(s))].join(' · '), one = l.length === 1;
+  const picked = () => one ? l : l.filter((s, i) => $('sk' + i).checked), from = x => [...new Set(x.flatMap(s => s.peers.map(id => names[id] || '?')))].join(', ');
+  const off = x => { const o = [...new Set(x.flatMap(s => s.peers))].filter(id => !peerOf(id)?.conns.some(c => c.best)).map(id => names[id] || '?'); return o.length ? ' ' + T('Nepřipojené zařízení to udělá, až se připojí: {0}.', 'A device that is offline will do it once it connects: {0}.', o.join(', ')) : ''; };
+  const all = x => x.length === l.length && f.stuckCount > l.length ? [] : x.map(s => s.path); // ukazuje se jich nejvýš 200
+  const run = (a, ask) => act(async () => { const x = picked(); if (!x.length) return msg(T('Vyber aspoň jeden soubor', 'Choose at least one file')); if (ask && !confirm(ask(x))) return; await api('folder/stuck', { id: f.id, act: a, paths: all(x) }); back(); });
+  const what = x => x.length === 1 ? x[0].path : filesWord(x.reduce((n, s) => n + Math.max(1, s.files), 0));
+  const choice = (id, cls, name, text, on) => el('div', { style: 'margin-top:16px' }, el('div', { className: 'btns', style: 'margin:0' }, el('button', { id, className: cls, on }, name)), text ? small(text) : null);
+  $('stuck').replaceChildren(
+    list(...l.map((s, i) => one ? el('div', { className: 'r' }, el('div', {}, el('div', { className: 'name', style: 'overflow-wrap:anywhere' }, s.path), small(note(s)))) : chkRow('sk' + i, true, anyPath(s.path), note(s)))),
+    choice('skSkip', 'main', T('Vynechat na tomhle zařízení', 'Skip on this device'), T('Jinde zůstane beze změny. Vzít zpět to jde na stránce složky.', 'It stays unchanged elsewhere. You can undo this on the folder page.'), run('vynechat')),
+    ...f.mode === 'prijimat' ? [el('p', { className: 'dim' }, T('Přejmenovat nebo smazat všude odsud nejde, složka tady jen přijímá.', 'You cannot rename or delete on all devices from here because this folder only receives.'))] : [
+      choice('skRename', '', T('Přejmenovat všude', 'Rename on all devices'), one && l[0].to ? T('Nový název bude {0}. Nic se nepřepíše.', 'The new name will be {0}. Nothing is overwritten.', base(l[0].to)) : T('Nepovolené znaky se nahradí, například nul bude _nul. Nic se nepřepíše.', 'Forbidden characters are replaced, for example nul becomes _nul. Nothing is overwritten.'),
+        run('prejmenovat', x => T('Přejmenovat všude: {0}?', 'Rename on all devices: {0}?', what(x)) + off(x))),
+      choice('skDelete', 'bad', T('Smazat všude', 'Delete on all devices'), T('Zůstane v koši složky, odkud jde obnovit.', 'It stays in the folder trash, where you can restore it.'),
+        run('smazat', x => T('Smazat všude: {0}? Smaže se na: {1}. Zůstane tam v koši složky.', 'Delete on all devices: {0}? It will be deleted on: {1}. It stays there in the folder trash.', what(x), from(x)) + off(x)))],
+    choice('skCancel', '', T('Zrušit', 'Cancel'), T('Nic se nezmění, rozhodnout můžeš později.', 'Nothing changes, you can decide later.'), () => back()));
 }
 // Prohlédnout, co zmizelo: u rozhodnutí souhrn, po klepnutí se složky procházejí jako ve správci souborů.
 let goneList = null, goneSeen = {};

@@ -1290,5 +1290,21 @@
  {
   "cs": "zálohovat a obnovit nastavení jde jen přímo v aplikaci na tomhle zařízení",
   "en": "settings can be backed up and restored only directly in the app on this device"
+ },
+ {
+  "cs": "neznámá volba",
+  "en": "unknown choice"
+ },
+ {
+  "cs": "složka tady jen přijímá, změny odsud se ostatním neposílají",
+  "en": "this folder only receives here, changes made here aren't sent to others"
+ },
+ {
+  "cs": "vhodný název se nenašel",
+  "en": "no suitable name was found"
+ },
+ {
+  "cs": "systém tenhle název nedovoluje",
+  "en": "the system doesn't allow this name"
  }
 ]

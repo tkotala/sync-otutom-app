@@ -239,5 +239,6 @@
 "q6": "Hvordan flytter jeg til en ny telefon eller til versionen fra Google Play?",
 "a6": "I appen skal du åbne Indstillinger, Sikkerhedskopi af indstillinger og gemme en adgangskodebeskyttet sikkerhedskopi. Kopier sikkerhedskopifilen til den nye telefon, og afinstaller derefter appen fra den gamle. Før du skifter til versionen fra Google Play, skal du afinstallere versionen fra webstedet; sikkerhedskopien og dine filer bliver på telefonen. I den nye app skal du vælge Gendan fra en sikkerhedskopi og indtaste adgangskoden. Dine filer er ikke en del af sikkerhedskopien.",
 "n6": "Du kan gemme dine indstillinger i en adgangskodebeskyttet sikkerhedskopi og gendanne dem efter en ny installation eller på en ny telefon uden at parre igen.",
-"n7": "Appen taler 48 sprog (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Appen taler 48 sprog (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "En fil, hvis navn en enhed ikke tillader, blokerer ikke længere mappen. Appen viser den, og du vælger: spring den over på den enhed, omdøb den på alle enheder eller slet den på alle enheder."
 }

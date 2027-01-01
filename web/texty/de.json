@@ -239,5 +239,6 @@
 "q6": "Wie wechsle ich auf ein neues Telefon oder auf die Version aus Google Play?",
 "a6": "Öffne in der App „Einstellungen“, rufe „Sicherung der Einstellungen“ auf und speichere eine passwortgeschützte Sicherung. Kopiere die Sicherungsdatei auf das neue Telefon und deinstalliere dann die App auf dem alten. Bevor du auf die Version aus Google Play wechselst, deinstalliere die Version von der Website; die Sicherung und deine Dateien bleiben auf dem Telefon. Wähle in der neuen App „Aus einer Sicherung wiederherstellen“ und gib das Passwort ein. Deine Dateien sind nicht Teil der Sicherung.",
 "n6": "Du kannst deine Einstellungen in einer passwortgeschützten Sicherung speichern und sie nach einer Neuinstallation oder auf einem neuen Telefon wiederherstellen, ohne erneut zu koppeln.",
-"n7": "Die App spricht 48 Sprachen (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Die App spricht 48 Sprachen (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Eine Datei, deren Namen ein Gerät nicht erlaubt, hält den Ordner nicht mehr auf. Die App zeigt sie an und du wählst: auf dem Gerät überspringen, überall umbenennen oder überall löschen."
 }

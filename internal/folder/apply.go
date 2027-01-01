@@ -170,7 +170,7 @@ func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 		return errRetry
 	}
 	// Dřív než se na soubor sáhne: na „nul“ se ve Windows nejde ani zeptat.
-	if why := badName(p); why != "" && (!d.e.Del || !filepath.IsLocal(filepath.FromSlash(p))) {
+	if why := f.bad(p); why != "" && (!d.e.Del || !filepath.IsLocal(filepath.FromSlash(p))) {
 		return errors.New(why)
 	}
 	if !d.e.Del {
@@ -213,7 +213,7 @@ func (f *Folder) apply(root *os.Root, p string, ready *prepared) error {
 	if !d.e.Del {
 		if _, err := root.Lstat(filepath.FromSlash(parent)); missing(err) {
 			if err := root.MkdirAll(filepath.FromSlash(parent), 0o755); err != nil {
-				return fmt.Errorf("%w: %v", errBlocked, err)
+				return fmt.Errorf("%w: %w", errBlocked, err)
 			}
 			f.queueScan(parent)
 		}

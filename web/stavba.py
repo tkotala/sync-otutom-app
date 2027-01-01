@@ -20,7 +20,7 @@ ZDROJE = (('Syncthing: FAQ', 'https://docs.syncthing.net/users/faq.html'), ('Syn
           ('Resilio Sync: Encrypted folders', 'https://help.resilio.com/hc/en-us/articles/207370466-Encrypted-folders'),
           ('Resilio Sync: Relay Server', 'https://help.resilio.com/hc/en-us/articles/204754779-What-is-a-Relay-Server'), ('Resilio Sync: Nested folders', 'https://help.resilio.com/hc/en-us/articles/205506159-Is-it-possible-to-share-a-nested-folder-separately'),
           ('Resilio Sync: SMB file shares', 'https://help.resilio.com/hc/en-us/articles/207755736-Sync-and-SMB-file-shares'), ('Resilio Sync: Licensing', 'https://help.resilio.com/hc/en-us/articles/31116248751123-Licensing-in-Resilio-Sync-3-0'))
-NOVINKY = (('2026-12-30', 'n7'), ('2026-12-30', 'n6'), ('2026-12-30', 'n5'), ('2026-12-29', 'n4'), ('2026-12-28', 'n3'), ('2026-12-27', 'n2'), ('2026-12-26', 'n1'))  # nejnovější první, text je v texty/<jazyk>.json
+NOVINKY = (('2027-01-01', 'n8'), ('2026-12-30', 'n7'), ('2026-12-30', 'n6'), ('2026-12-30', 'n5'), ('2026-12-29', 'n4'), ('2026-12-28', 'n3'), ('2026-12-27', 'n2'), ('2026-12-26', 'n1'))  # nejnovější první, text je v texty/<jazyk>.json
 # Články k novinkám, jen anglicky; aplikace si jejich nadpisy bere z /news/feed.xml a adresu skládá z id (internal/node/news.go).
 CLANKY = json.load(open(os.environ.get('AKTUALITY', f'{D}/aktuality.json')))
 if [x['n'] for x in CLANKY] != [n for _, n in NOVINKY]: sys.exit('aktuality.json nesedí s NOVINKY')

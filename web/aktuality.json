@@ -1,5 +1,20 @@
 [
  {
+  "id": "file-name-not-allowed",
+  "n": "n8",
+  "title": "Decide what happens to files a device cannot store",
+  "popis": [
+   "Some names work on a phone or on Linux but not on Windows, for example nul, con or a name with a question mark. Such a file used to keep the folder waiting.",
+   "Now the rest of the folder finishes, and the app shows the file with its real size, the reason and the devices that have it. Your choice also applies to a device that is offline: it follows as soon as it connects."
+  ],
+  "navod": [
+   "Open the folder that says a file needs your decision and tap Decide.",
+   "Choose Skip on this device, Rename on all devices or Delete on all devices.",
+   "To take back a skipped file, open Skipped on this device on the folder page and tap Decide again."
+  ],
+  "tip": "Not sure? Skip on this device is the safe choice. Nothing changes on your other devices."
+ },
+ {
   "id": "16-more-languages",
   "n": "n7",
   "title": "16 more languages, 48 in total",

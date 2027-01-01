@@ -13,7 +13,7 @@ function stav(t) {
   return { name: t.demo_me, received: '/Download', keep: 30, switches: { lan: true, tailscale: true, internet: true }, internet: { allowed: true }, update: { mine: '2026-12-28 22.27 a', auto: true, checked: true },
     peers: ids.map((id, i) => ({ id, name: nm[i], short: id, state: '', ver: '', upd: 'nejnovejsi', why: '', addrs: [{ host: '192.168.1.' + (20 + i), port: 1, source: '' }], conns: i < 2 ? [{ best: true, kind: i ? 'Tailscale' : 'LAN', addr: '' }] : [] })),
     folders: [f('photos', t.demo_photos, { state: 'prenasim', allBytes: 5200 * MB, leftBytes: 1300 * MB, left: 312, rate: 38 * MB, current: [{ path: 'IMG_2041.jpg' }] }), f('docs', t.demo_docs, { guard: 214 }), f('music', t.demo_music, {}), f('recipes', t.demo_recipes, {}), f('books', t.demo_books, {})],
-    servers: [{ id: 's', folder: 'photos', type: 'smb', addr: '192.168.1.40', path: 'photos', state: 'hotovo', last: T0, current: [], problems: [] }], far: [{ id: 'r', name: t.demo_srv, addr: '192.168.1.21:28482' }],
+    servers: [{ id: 's', folder: 'photos', type: 'smb', addr: '192.168.1.40', path: 'photos', state: 'hotovo', last: T0, current: [], problems: [] }], far: [{ id: 'r', name: t.demo_srv, addr: '192.168.1.21:28482' }], backup: { dir: '' },
     offers: [], nearby: [], transfers: [], networks: [t.demo_wifi], limits: { networks: [], charging: true }, power: true, log: { dir: '/Logs', days: 7 }, access: { on: false }, bluetooth: { max: 20 } };
 }
 (async () => {

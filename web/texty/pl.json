@@ -239,5 +239,6 @@
 "q6": "Jak przejść na nowy telefon lub na wersję z Google Play?",
 "a6": "W aplikacji otwórz „Ustawienia”, „Kopia zapasowa ustawień” i zapisz kopię zapasową chronioną hasłem. Skopiuj plik kopii zapasowej na nowy telefon, a potem odinstaluj aplikację ze starego. Przed przejściem na wersję z Google Play odinstaluj wersję ze strony internetowej; kopia zapasowa i twoje pliki zostaną w telefonie. W nowej aplikacji wybierz „Przywróć z kopii zapasowej” i wpisz hasło. Twoje pliki nie są częścią kopii zapasowej.",
 "n6": "Możesz zapisać swoje ustawienia w kopii zapasowej chronionej hasłem i przywrócić je po ponownej instalacji lub na nowym telefonie, bez ponownego parowania.",
-"n7": "Aplikacja mówi w 48 językach (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Aplikacja mówi w 48 językach (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Plik, którego nazwy nie dopuszcza jakieś urządzenie, nie wstrzymuje już całego folderu. Aplikacja go pokaże, a ty wybierzesz: pominąć go na danym urządzeniu, zmienić nazwę na wszystkich urządzeniach albo usunąć go na wszystkich urządzeniach."
 }

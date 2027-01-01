@@ -479,6 +479,15 @@ func (n *Node) DecideFolder(id string, remove bool) error {
 	return f.Decide(remove)
 }
 
+// SettleFolder provede volbu pro soubory, které tu kvůli názvu nejde převzít.
+func (n *Node) SettleFolder(id, act string, paths []string) error {
+	f := n.folder(id)
+	if f == nil {
+		return errors.New("neznámá složka")
+	}
+	return f.Settle(act, paths)
+}
+
 // GoneFiles ukáže, na které zmizelé soubory se složka nebo server ptá.
 func (n *Node) GoneFiles(id string, server bool) (*folder.Gone, error) {
 	if server {

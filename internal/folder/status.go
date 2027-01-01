@@ -51,7 +51,9 @@ type Status struct {
 	Logs      int               `json:"logs,omitempty"` // logů, které počkají na společné odeslání
 	Problems  []Problem         `json:"problems"`
 	Count     int               `json:"problemCount"`
-	Remote    map[string]Remote `json:"remote"` // kolik zbývá ostatním
+	Stuck     []Stuck           `json:"stuck"`                // co tu kvůli názvu nejde převzít: čeká na rozhodnutí (bez act), nebo už rozhodnuté
+	StuckN    int               `json:"stuckCount,omitempty"` // tolik souborů čeká na rozhodnutí; jsou i v problems a problemCount, starší rozhraní jinou zprávu neumí
+	Remote    map[string]Remote `json:"remote"`               // kolik zbývá ostatním
 	LastDone  time.Time         `json:"lastDone,omitzero"`
 }
 
@@ -61,10 +63,19 @@ type Remote struct {
 }
 
 func (f *Folder) Status() Status {
-	s := Status{Config: f.Config(), Rate: f.rate.PerSec(), Sent: f.sent.PerSec(), Current: []Current{}, Problems: []Problem{}, Remote: map[string]Remote{}}
+	s := Status{Config: f.Config(), Rate: f.rate.PerSec(), Sent: f.sent.PerSec(), Current: []Current{}, Problems: []Problem{}, Stuck: []Stuck{}, Remote: map[string]Remote{}}
 	if f.ready.Load() && !f.dead.Load() {
 		f.st.db.View(func(tx *bolt.Tx) error {
 			s.Files, s.Bytes = getNum(tx, "files"), getNum(tx, "bytes")
+			for _, c := range choices(tx) {
+				if c.Wait = c.Done; c.Act != Skip {
+					c.Peers = slices.DeleteFunc(c.Peers, func(p string) bool { return !slices.Contains(s.Peers, p) })
+					if c.Done && len(c.Peers) == 0 {
+						continue
+					}
+				}
+				s.Stuck = append(s.Stuck, c.Stuck)
+			}
 			return nil
 		})
 	}
@@ -93,6 +104,15 @@ func (f *Folder) Status() Status {
 	for p, why := range f.probs {
 		s.Problems = append(s.Problems, Problem{p, why})
 	}
+	ask := make([]Stuck, 0, len(f.stuck))
+	for _, x := range f.stuck {
+		ask = append(ask, *x)
+		s.StuckN += x.count()
+		s.Problems = append(s.Problems, Problem{x.Path, x.Why})
+	}
+	s.Count += s.StuckN
+	slices.SortFunc(s.Stuck, func(a, b Stuck) int { return strings.Compare(a.Path, b.Path) })
+	s.Stuck = append(ask[:min(200, len(ask))], s.Stuck[:min(200, len(s.Stuck))]...)
 	slices.SortFunc(s.Problems, func(a, b Problem) int { return strings.Compare(a.Path, b.Path) })
 	s.Problems = s.Problems[:min(50, len(s.Problems))]
 	for p, m := range f.remote {

@@ -184,6 +184,8 @@ func (a *App) status() string {
 			return f.Name + ": porovnávám"
 		case f.Sent > 0:
 			return fmt.Sprintf("%s: odesílám · %.1f MB/s", f.Name, float64(f.Sent)/1e6)
+		case f.StuckN > 0:
+			return f.Name + ": potřebuji rozhodnutí"
 		}
 	}
 	for _, x := range s.Servers {

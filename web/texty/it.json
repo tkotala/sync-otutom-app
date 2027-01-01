@@ -239,5 +239,6 @@
 "q6": "Come passo a un nuovo telefono o alla versione di Google Play?",
 "a6": "Nell’app apri Impostazioni, poi Backup delle impostazioni e salva un backup protetto da password. Copia il file di backup sul nuovo telefono, poi disinstalla l’app da quello vecchio. Prima di passare alla versione di Google Play, disinstalla la versione dal sito web; il backup e i tuoi file restano sul telefono. Nella nuova app scegli Ripristina da un backup e inserisci la password. I tuoi file non fanno parte del backup.",
 "n6": "Puoi salvare le tue impostazioni in un backup protetto da password e ripristinarle dopo una nuova installazione o su un nuovo telefono, senza associare di nuovo.",
-"n7": "L’app parla 48 lingue (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "L’app parla 48 lingue (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Un file il cui nome non è consentito su un dispositivo non blocca più la cartella. L’app lo mostra e scegli: saltarlo su quel dispositivo, rinominarlo su tutti i dispositivi o eliminarlo su tutti i dispositivi."
 }

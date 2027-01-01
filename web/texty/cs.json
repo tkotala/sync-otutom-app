@@ -239,5 +239,6 @@
 "q6": "Jak přejdu na nový telefon nebo na verzi z Obchodu Play?",
 "a6": "V aplikaci otevři Nastavení, Záloha nastavení a ulož zálohu pod heslem. Na nový telefon soubor se zálohou zkopíruj a na starém pak aplikaci odinstaluj. Před přechodem na verzi z Obchodu Play odinstaluj verzi z webu, záloha i tvoje soubory v telefonu zůstanou. V nové aplikaci zvol Obnovit ze zálohy a zadej heslo. Tvoje soubory v záloze nejsou.",
 "n6": "Nastavení jde uložit do zálohy pod heslem a obnovit po nové instalaci nebo na novém telefonu, bez nového párování.",
-"n7": "Aplikace mluví 48 jazyky (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Aplikace mluví 48 jazyky (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Soubor, jehož název některé zařízení nedovoluje, už nezdržuje celou složku. Aplikace ho ukáže a ty zvolíš: vynechat na tom zařízení, přejmenovat všude, nebo smazat všude."
 }

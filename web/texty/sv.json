@@ -239,5 +239,6 @@
 "q6": "Hur flyttar jag över till en ny telefon eller till Google Play-versionen?",
 "a6": "I appen öppnar du Inställningar, Säkerhetskopia av inställningar och sparar en lösenordsskyddad säkerhetskopia. Kopiera säkerhetskopian till den nya telefonen och avinstallera sedan appen från den gamla. Innan du byter till Google Play-versionen avinstallerar du versionen från webbplatsen; säkerhetskopian och dina filer stannar i telefonen. I den nya appen väljer du Återställ från säkerhetskopia och anger lösenordet. Dina filer ingår inte i säkerhetskopian.",
 "n6": "Du kan spara dina inställningar i en lösenordsskyddad säkerhetskopia och återställa dem efter en ny installation eller på en ny telefon, utan att parkoppla igen.",
-"n7": "Appen talar 48 språk (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Appen talar 48 språk (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "En fil vars namn en enhet inte tillåter blockerar inte längre mappen. Appen visar den och du väljer: hoppa över den på den enheten, byta namn på den på alla enheter eller radera den på alla enheter."
 }

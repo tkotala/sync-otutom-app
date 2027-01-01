@@ -239,5 +239,6 @@
 "q6": "How do I move to a new phone or to the version from Google Play?",
 "a6": "In the app, open Settings, Settings backup and save a password-protected backup. Copy the backup file to the new phone, then uninstall the app from the old one. Before moving to the version from Google Play, uninstall the version from the website; the backup and your files stay on the phone. In the new app, choose Restore from a backup and enter the password. Your files are not part of the backup.",
 "n6": "You can save your settings to a password-protected backup and restore them after reinstalling or on a new phone, without pairing again.",
-"n7": "The app speaks 48 languages (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "The app speaks 48 languages (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "A file whose name a device does not allow no longer holds up the folder. The app shows it and you choose: skip it on that device, rename it on all devices or delete it on all devices."
 }

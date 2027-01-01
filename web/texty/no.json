@@ -239,5 +239,6 @@
 "q6": "Hvordan går jeg over til en ny telefon eller til versjonen fra Google Play?",
 "a6": "I appen åpner du Innstillinger, velger Sikkerhetskopi av innstillinger og lagrer en passordbeskyttet sikkerhetskopi. Deretter kopierer du sikkerhetskopifilen til den nye telefonen og avinstallerer appen fra den gamle. Før du går over til versjonen fra Google Play, avinstallerer du versjonen fra nettstedet; sikkerhetskopien og filene dine blir værende på telefonen. I den nye appen velger du Gjenopprett fra en sikkerhetskopi og skriver inn passordet. Filene dine er ikke med i sikkerhetskopien.",
 "n6": "Du kan lagre innstillingene dine i en passordbeskyttet sikkerhetskopi og gjenopprette dem etter ny installasjon eller på en ny telefon, uten å pare på nytt.",
-"n7": "Appen snakker 48 språk (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "Appen snakker 48 språk (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "En fil med et navn som en enhet ikke tillater, forsinker ikke lenger hele mappen. Appen viser den, og du velger: hoppe over på den enheten, gi nytt navn på alle enheter eller slette den på alle enheter."
 }

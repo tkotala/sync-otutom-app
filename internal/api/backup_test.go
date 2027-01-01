@@ -58,6 +58,9 @@ func TestResume(t *testing.T) {
 	} else {
 		b.Close()
 	}
+	if r, err := http.Get("http://" + s.host); err == nil { // zavřít jde až server, který opravdu běží
+		r.Body.Close()
+	}
 	s.http.Close()
 	b, err := Resume(s.n, old, 0, nil)
 	if err != nil || b.URL() != old {

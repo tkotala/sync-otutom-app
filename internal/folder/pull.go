@@ -119,6 +119,9 @@ func (f *Folder) choose(l *record, all []remote) decision {
 type plan struct {
 	dirs, files, dels, rmdirs []task
 	merge                     []string
+	asDirs                    []task            // podsložky, které tu mají dostat jiný název
+	stuck                     map[string]*Stuck // co tu nemůže být a uživatel o tom ještě nerozhodl
+	chosen                    map[string]bool   // rozhodnuté, ale ještě ne celé převzaté
 	files64, bytes            int64
 }
 
@@ -126,6 +129,8 @@ type task struct {
 	path string
 	size int64
 	key  string
+	at   string // viz job.at
+	del  bool
 }
 
 // look projde všechny nabídky a roztřídí je.
@@ -133,15 +138,18 @@ func (f *Folder) look() (*plan, error) {
 	if err := f.step("nabídky"); err != nil {
 		return nil, err
 	}
-	p := &plan{}
+	p := &plan{stuck: map[string]*Stuck{}, chosen: map[string]bool{}}
 	pending := map[string]bool{} // obsah, který se teprve vytvoří
-	stuck := map[string]bool{}
+	stuck, failing := map[string]bool{}, map[string]bool{}
 	f.mu.Lock()
 	for q, b := range f.back {
 		stuck[q] = b.n >= 3
+		failing[q] = stuck[q] && f.probs[q] != "" // zkouší se dál, ale kvůli němu složka nevypadá, že přenáší
 	}
 	f.mu.Unlock()
+	hard := f.hard()
 	err := f.st.db.View(func(tx *bolt.Tx) error {
+		ch := choices(tx)
 		c := tx.Bucket(bNeed).Cursor()
 		var cur string
 		var list []remote
@@ -154,10 +162,29 @@ func (f *Folder) look() (*plan, error) {
 			case doMerge:
 				p.merge = append(p.merge, cur)
 			case doApply:
-				t := task{cur, d.e.Size, d.e.key()}
-				p.files64++
-				p.bytes += d.e.Size
+				t := task{path: cur, size: d.e.Size, key: d.e.key(), del: d.e.Del}
+				if !d.e.Del && (d.rec == nil || d.rec.Del) {
+					if at, why := f.blocked(cur, hard, ch); at != "" {
+						switch act := ch[at].Act; {
+						case act == Skip:
+							list = list[:0]
+							return
+						case act != Rename || ch[at].Done || f.cfg().Mode != Both:
+							stuckAdd(p.stuck, at, why, cur, &d.e, list)
+							list = list[:0]
+							return
+						}
+						t.at = at
+						p.chosen[at] = true
+					}
+				}
+				if !failing[cur] {
+					p.files64++
+					p.bytes += d.e.Size
+				}
 				switch {
+				case d.e.Dir && t.at != "":
+					p.asDirs = append(p.asDirs, t)
 				case d.e.Dir:
 					p.dirs = append(p.dirs, t)
 				case !d.e.Del:
@@ -196,6 +223,7 @@ func (f *Folder) look() (*plan, error) {
 	// Smazání počká, dokud se jeho obsah někde vytváří: může to být přejmenování.
 	p.dels = slices.DeleteFunc(p.dels, func(t task) bool { return pending[t.key] })
 	slices.Reverse(p.rmdirs) // nejdřív vnořené
+	slices.Reverse(p.asDirs)
 	return p, err
 }
 
@@ -234,6 +262,7 @@ func (f *Folder) pull() time.Duration {
 	}
 	n.waiting = 0
 	f.mu.Unlock()
+	f.setStuck(p)
 
 	root, err := f.open()
 	if err != nil {
@@ -263,17 +292,18 @@ func (f *Folder) pull() time.Duration {
 	f.queued = false
 	f.resumeFirst(root, p.files)
 	p.files = f.logsLast(p.files)
-	small := func(list []task) {
+	small := func(list []task, do func(task) error) {
 		for _, t := range list {
 			if f.held(t.path) || f.stopped() {
 				continue
 			}
-			if err := f.apply(root, t.path, nil); f.after(t, err) {
+			if f.after(t, do(t)) {
 				again = true
 			}
 		}
 	}
-	small(p.dirs)
+	apply := func(t task) error { return f.apply(root, t.path, nil) }
+	small(p.dirs, apply)
 	for _, t := range p.files {
 		if f.stopped() || f.replan(start) {
 			again = true
@@ -283,8 +313,9 @@ func (f *Folder) pull() time.Duration {
 			continue
 		}
 	}
-	small(p.dels)
-	small(p.rmdirs)
+	small(p.dels, apply)
+	small(p.rmdirs, apply)
+	small(p.asDirs, func(t task) error { return f.dirAs(root, t) })
 	f.tell()
 	if again {
 		return 10 * time.Millisecond
@@ -337,6 +368,9 @@ func (f *Folder) held(p string) bool {
 		return true
 	}
 	b := f.back[p]
+	if b != nil && b.hard {
+		return true
+	}
 	if b == nil || time.Now().After(b.until) {
 		return false
 	}
@@ -383,6 +417,10 @@ func (f *Folder) after(t task, err error) bool {
 		f.setErr(err)
 		return false
 	}
+	refused := !t.del && nameError(t.path, err)
+	if refused && t.at != "" { // ani nový název neprošel, ať uživatel rozhodne jinak
+		f.st.db.Update(func(tx *bolt.Tx) error { return dropChoice(tx, t.at) })
+	}
 	f.mu.Lock()
 	b := f.back[t.path]
 	if b == nil {
@@ -394,7 +432,14 @@ func (f *Folder) after(t task, err error) bool {
 	if errors.Is(err, errRetry) || errors.Is(err, errChanged) {
 		wait = f.o.racy / 4 * time.Duration(min(b.n, 40))
 	}
-	b.why, b.short = err.Error(), 0
+	b.why, b.short, b.hard = err.Error(), 0, refused
+	if refused {
+		b.why = "systém tenhle název nedovoluje"
+		delete(f.probs, t.path)
+		f.mu.Unlock()
+		poke(f.wakePull)
+		return false
+	}
 	var full *spaceError
 	if errors.As(err, &full) {
 		b.short, wait = full.missing, time.Minute
@@ -417,7 +462,7 @@ func (f *Folder) after(t task, err error) bool {
 
 // begin zařadí soubor ke stažení; čeká na volné místo.
 func (f *Folder) begin(t task) bool {
-	j := &job{path: t.path, size: t.size, key: t.key}
+	j := &job{path: t.path, size: t.size, key: t.key, at: t.at}
 	big := t.size >= f.o.big
 	if big { // velké jeden po druhém, ať je každý co nejdřív celý
 		select {
@@ -488,13 +533,21 @@ func (f *Folder) fetchAndApply(j *job) error {
 		return err
 	}
 	defer root.Close()
+	if j.at != "" {
+		return f.takeAs(root, j)
+	}
 	var d decision
 	f.st.db.View(func(tx *bolt.Tx) error { d = f.decide(tx, j.path); return nil })
 	if d.do != doApply || !d.e.file() || d.e.key() != j.key {
 		return errRetry
 	}
-	if why := badName(j.path); why != "" { // dřív, než se kvůli tomu cokoli stáhne
+	if why := f.bad(j.path); why != "" { // dřív, než se kvůli tomu cokoli stáhne
 		return errors.New(why)
+	}
+	if d.rec == nil || d.rec.Del {
+		if err := f.tryName(root, j.path); err != nil {
+			return err
+		}
 	}
 	if ok, err := f.rename(root, &d); ok || err != nil {
 		return err

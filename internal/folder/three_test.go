@@ -175,7 +175,7 @@ func TestRozdelanyPrvni(t *testing.T) {
 	defer r.Close()
 	key := func(c string) string { return strings.Repeat(c, 32) }
 	r.WriteFile(tmpDir+"/"+partName(key("c")), []byte("x"), 0o644)
-	files := []task{{"a", 2 << 20, key("a")}, {"b", 10, key("b")}, {"c", 2 << 20, key("c")}}
+	files := []task{{path: "a", size: 2 << 20, key: key("a")}, {path: "b", size: 10, key: key("b")}, {path: "c", size: 2 << 20, key: key("c")}}
 	g.f["A"].resumeFirst(r, files)
 	if files[0].path != "c" || files[1].path != "a" || files[2].path != "b" {
 		t.Fatalf("pořadí %v", files)

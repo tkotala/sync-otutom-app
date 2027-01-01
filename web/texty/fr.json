@@ -239,5 +239,6 @@
 "q6": "Comment passer à un nouveau téléphone ou à la version de Google Play ?",
 "a6": "Dans l’application, ouvrez Paramètres, puis Sauvegarde des paramètres, et enregistrez une sauvegarde protégée par mot de passe. Copiez le fichier de sauvegarde sur le nouveau téléphone, puis désinstallez l’application de l’ancien. Avant de passer à la version de Google Play, désinstallez la version du site web ; la sauvegarde et vos fichiers restent sur le téléphone. Dans la nouvelle application, choisissez Restaurer à partir d’une sauvegarde et saisissez le mot de passe. Vos fichiers ne font pas partie de la sauvegarde.",
 "n6": "Vous pouvez enregistrer vos paramètres dans une sauvegarde protégée par mot de passe et les restaurer après une réinstallation ou sur un nouveau téléphone, sans nouvelle association.",
-"n7": "L’application parle 48 langues (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어)."
+"n7": "L’application parle 48 langues (+ Bahasa Melayu, Filipino, Shqip, Македонски, עברית, اردو, فارسی, मराठी, हिन्दी, বাংলা, தமிழ், తెలుగు, ไทย, 简体中文, 繁體中文, 한국어).",
+"n8": "Un fichier dont un appareil n’autorise pas le nom ne bloque plus le dossier. L’application l’affiche et vous choisissez : l’ignorer sur cet appareil-là, le renommer partout ou le supprimer partout."
 }

@@ -29,6 +29,7 @@ func (r running) look() look {
 		Folders   []struct {
 			Name, State string
 			LeftBytes   int64
+			StuckCount  int
 		}
 		Peers []struct{ State string }
 	}
@@ -36,7 +37,7 @@ func (r running) look() look {
 		return look{text: "neběží"}
 	}
 	l := look{ok: true, paused: s.Limits.Paused, auto: s.Autostart, ver: s.Update.Mine}
-	left, up := int64(0), 0
+	left, up, ask := int64(0), 0, ""
 	for _, f := range s.Folders {
 		switch f.State {
 		case folder.Asking:
@@ -45,6 +46,9 @@ func (r running) look() look {
 			l.text = f.Name + ": složka není dostupná"
 		}
 		left += f.LeftBytes
+		if f.StuckCount > 0 {
+			ask = f.Name + ": potřebuji rozhodnutí"
+		}
 	}
 	for _, p := range s.Peers {
 		if p.State == "spojeno" {
@@ -57,6 +61,8 @@ func (r running) look() look {
 	case l.text != "":
 	case left > 0:
 		l.text = fmt.Sprintf("zbývá %.1f MB", float64(left)/1e6)
+	case ask != "":
+		l.text = ask
 	case up == 0:
 		l.text = "čekám na zařízení"
 	default:

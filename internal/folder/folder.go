@@ -103,6 +103,7 @@ type Options struct {
 	Near  func() []*Folder
 	Locks *Locks
 
+	bad      func(p string) string // místo badName, pro zkoušky
 	workers  int
 	big      int64         // od téhle velikosti je soubor velký
 	partAge  time.Duration // jak staré nepotřebné stahování se smí smazat
@@ -167,7 +168,8 @@ type Folder struct {
 	scanned  map[string]bool   // z nich ty, které našlo procházení
 	inflight map[string]*job
 	back     map[string]*backoff
-	rescans  int // kolikrát uživatel nechal porovnat znovu; starší pokus pak nic neodkládá
+	stuck    []*Stuck // co tu kvůli názvu nejde převzít a čeká na uživatele
+	rescans  int      // kolikrát uživatel nechal porovnat znovu; starší pokus pak nic neodkládá
 	need     need
 	remote   map[string]Msg  // poslední stat od zařízení
 	ups      map[string]int  // kolikrát zařízení začalo znovu vydávat
@@ -190,6 +192,7 @@ type job struct {
 	size int64
 	have atomic.Int64
 	key  string
+	at   string // část cesty, kterou uživatel nechal přejmenovat
 
 	granted bool // místo na disku má slíbené; hlídá f.mu
 }
@@ -199,6 +202,7 @@ type backoff struct {
 	n     int
 	why   string
 	short int64 // tolik místa chybí
+	hard  bool  // systém odmítl název, bez změny to znovu nezkoušet
 }
 
 type inMsg struct {
@@ -748,11 +752,15 @@ func (f *Folder) gotIndex(peer string, m Msg) (more bool, err error) {
 			more = t.Seq < m.Max // opožděná nebo opakovaná dávka
 			return nil
 		}
+		ch := choices(tx)
 		for i := range m.Entries {
 			e := &m.Entries[i]
 			if e.check() != nil {
 				bad++
 				continue
+			}
+			if err := heard(tx, ch, peer, e); err != nil {
+				return err
 			}
 			k := needKey(e.Path, peer)
 			if r := get(tx, e.Path); r != nil {
